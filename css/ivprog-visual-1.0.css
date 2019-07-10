@@ -997,3 +997,7 @@ div.ui.checkbox.transition.visible {
 	margin-left: 1px;
 	margin-right: 1px;
 }
+
+.disabled {
+	pointer-events: none;
+}
