@@ -17,7 +17,8 @@ export function initTextEditor (element) {
     matchBrackets: true,
     autoCloseBrackets: true,
     fixedGutter: true,
-    styleActiveLine: true
+    styleActiveLine: true,
+    readOnly: true
   });
 }
 
