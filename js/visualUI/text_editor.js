@@ -23,7 +23,7 @@ export function initTextEditor (element) {
 }
 
 export function disable (flag) {
-  codeEditor.setOption({readOnly: flag})
+  codeEditor.setOption("readOnly", flag);
   updateEditor();
 }
 
