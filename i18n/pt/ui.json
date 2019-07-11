@@ -28,6 +28,7 @@
   "new_variable": "variavel",
   "new_global": "global",
   "new_function": "nova_funcao",
+  "matrix": "matriz",
   "vector": "vetor",
   "text_comment_start": "Comentário inicial da função...",
   "text_comment_main": "Esta é a função principal...",
