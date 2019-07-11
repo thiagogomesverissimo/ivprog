@@ -95,6 +95,7 @@ export class IVProgParser {
   }
 
   parseProgram () {
+    this.consumeNewLines();
     const token = this.getToken();
     let globalVars = [];
     let functions = [];

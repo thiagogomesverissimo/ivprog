@@ -1,8 +1,10 @@
 import * as CodeMirror from "codemirror";
 import "codemirror/addon/edit/closebrackets";
 import "codemirror/addon/edit/matchbrackets";
-import "codemirror/addon/edit/matchbrackets";
+// import "codemirror/addon/hint/show-hint";
+// import "codemirror/addon/hint/anyword-hint";
 import "codemirror/addon/selection/active-line";
+import "./../util/editorMode2"
 
 let codeEditor = null;
 
@@ -13,6 +15,8 @@ export function initTextEditor (element) {
   }
   codeEditor = CodeMirror.fromTextArea(document.getElementById(id), {
     value: "",
+    mode: "text/x-ivprog",
+    indentUnit: 4,
     lineNumbers: true,
     matchBrackets: true,
     autoCloseBrackets: true,
