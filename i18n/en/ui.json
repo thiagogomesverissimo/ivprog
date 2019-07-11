@@ -25,6 +25,7 @@
   "new_variable": "variable",
   "new_global": "global",
   "new_function": "new_function",
+  "matrix": "matrix",
   "vector": "vector",
   "text_comment_start": "Initial comment of function...",
   "text_comment_main": "This is the main function...",
