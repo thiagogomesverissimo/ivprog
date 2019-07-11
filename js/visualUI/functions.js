@@ -478,8 +478,6 @@ function updateProgramObjDrag () {
     }
   });
 
-  console.log(function_index);
-
   const path_target = [];
   $(evento_drag.item).parentsUntil(".all_functions").each(function () {
     if ($(this).hasClass('command_container')) {
@@ -857,10 +855,6 @@ export function initVisualUI () {
   });
 
   TextEditor.initTextEditor("ivprog-text-editor");
-  if (settingsProgrammingTypes == "textual") {
-    TextEditor.disable(false);
-  }
-  
 }
 
 export function setTestCases (testCases) {
