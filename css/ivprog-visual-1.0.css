@@ -1009,3 +1009,8 @@ div.ui.checkbox.transition.visible {
 .disabled {
 	pointer-events: none;
 }
+
+.dimmer_content_message {
+	color: white;
+	display: none;
+}
