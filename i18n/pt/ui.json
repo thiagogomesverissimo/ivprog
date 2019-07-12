@@ -112,5 +112,8 @@
   "tooltip_terminal_clear":"Limpa o terminal removendo todos os textos",
   "tooltip_terminal_show":"Exibe o terminal caso esteja escondido",
   "tooltip_terminal_hide":"Esconde o terminal caso não esteja escondido",
-  "text_ivprog_version":"Versão"
+  "text_ivprog_version":"Versão",
+  "text_teacher_filter": "Filtro",
+  "text_teacher_filter_active": "Ativado",
+  "text_teacher_filter_help": "Ao ativar o filtro, as modificações do iVProg estarão bloqueadas."
 }

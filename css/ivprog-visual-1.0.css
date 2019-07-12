@@ -1014,3 +1014,8 @@ div.ui.checkbox.transition.visible {
 	color: white;
 	display: none;
 }
+
+.circular.inverted.teal.question.icon {
+	font-size: 12px;
+	margin-left: 10px;
+}
