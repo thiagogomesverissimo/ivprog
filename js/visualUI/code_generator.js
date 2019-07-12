@@ -41,19 +41,19 @@ function functionsCode (function_obj) {
 
 	switch (function_obj.return_type) {
 		case Types.INTEGER:
-			ret += LocalizedStrings.getUI('integer');
+			ret += LocalizedStrings.getUI('type_integer');
 			break;
 		case Types.REAL:
-			ret += LocalizedStrings.getUI('real');
+			ret += LocalizedStrings.getUI('type_real');
 			break;
 		case Types.TEXT:
-			ret += LocalizedStrings.getUI('text');
+			ret += LocalizedStrings.getUI('type_text');
 			break;
 		case Types.BOOLEAN:
-			ret += LocalizedStrings.getUI('boolean');
+			ret += LocalizedStrings.getUI('type_boolean');
 			break;
 		case Types.VOID:
-			ret += LocalizedStrings.getUI('void');
+			ret += LocalizedStrings.getUI('type_void');
 			break;
 	}
 	ret += ' ';
@@ -241,7 +241,7 @@ function repeatNtimesCode (command_obj, indentation) {
 
 	if (command_obj.var_attribution) {
 		ret += variableValueMenuCode(command_obj.var_attribution);
-		ret += ' = ';
+		ret += ' <- ';
 		ret += variableValueMenuCode(command_obj.expression1);
 	}
 	ret += ' ; ';
@@ -264,7 +264,7 @@ function repeatNtimesCode (command_obj, indentation) {
 
 	if (command_obj.var_incrementation) {
 		ret += variableValueMenuCode(command_obj.var_incrementation);
-		ret += ' = ';
+		ret += ' <- ';
 		ret += variableValueMenuCode(command_obj.expression3.itens[0]);
 
 		switch (command_obj.expression3.itens[1]) {
@@ -547,7 +547,7 @@ function attributionsCode (command_obj, indentation) {
 		ret += '\t';
 	}
 
-	ret += variableValueMenuCode(command_obj.variable) + ' = ';
+	ret += variableValueMenuCode(command_obj.variable) + ' <- ';
 
 	/*for (var i = 0; i < command_obj.expression.length; i++) {
 		ret += elementExpressionCode(command_obj.expression[i]);
@@ -597,15 +597,15 @@ function elementExpressionCode (expression_obj) {
 					break;
 
 				case Models.LOGIC_COMPARISON.and:
-					ret += ' ' + LocalizedStrings.getUI('and') + ' ';
+					ret += ' ' + LocalizedStrings.getUI('logic_operator_and') + ' ';
 					break;
 
 				case Models.LOGIC_COMPARISON.or:
-					ret += ' ' + LocalizedStrings.getUI('or') + ' ';
+					ret += ' ' + LocalizedStrings.getUI('logic_operator_or') + ' ';
 					break;
 
 				case Models.LOGIC_COMPARISON.not:
-					ret += ' ' + LocalizedStrings.getUI('not') + ' ';
+					ret += ' ' + LocalizedStrings.getUI('logic_operator_not') + ' ';
 					break;
 
 				case Models.ARITHMETIC_COMPARISON.greater_than:
@@ -673,7 +673,7 @@ function variableValueMenuCode (variable_obj, is_return = false) {
 			if (variable_obj.function_called.name) {
 				ret += variable_obj.function_called.name + ' ( ';
 			} else {
-				ret += LocalizedStrings.getUI(variable_obj.function_called.category)+'.'+LocalizedStrings.getUI(variable_obj.function_called.identifier) + ' ( ';
+				ret += LocalizedStrings.translateInternalFunction(variable_obj.function_called.identifier,variable_obj.function_called.category) + ' ( ';
 			}
 
 			if (variable_obj.parameters_list) {
@@ -759,16 +759,16 @@ function parametersCode (parameter_obj) {
 	var ret = '';
 	switch (parameter_obj.type) {
 		case Types.INTEGER:
-			ret += ' '+LocalizedStrings.getUI('integer')+' ';
+			ret += ' '+LocalizedStrings.getUI('type_integer')+' ';
 			break;
 		case Types.REAL:
-			ret += ' '+LocalizedStrings.getUI('real')+' ';
+			ret += ' '+LocalizedStrings.getUI('type_real')+' ';
 			break;
 		case Types.TEXT:
-			ret += ' '+LocalizedStrings.getUI('text')+' ';
+			ret += ' '+LocalizedStrings.getUI('type_text')+' ';
 			break;
 		case Types.BOOLEAN:
-			ret += ' '+LocalizedStrings.getUI('boolean')+' ';
+			ret += ' '+LocalizedStrings.getUI('type_boolean')+' ';
 			break;
 	}
 	ret += parameter_obj.name + '';
@@ -793,16 +793,16 @@ function variablesCode (variable_obj) {
 	}
 	switch (temp.type) {
 		case Types.INTEGER:
-			ret += LocalizedStrings.getUI('integer')+' ';
+			ret += LocalizedStrings.getUI('type_integer')+' ';
 			break;
 		case Types.REAL:
-			ret += LocalizedStrings.getUI('real')+' ';
+			ret += LocalizedStrings.getUI('type_real')+' ';
 			break;
 		case Types.TEXT:
-			ret += LocalizedStrings.getUI('text')+' ';
+			ret += LocalizedStrings.getUI('type_text')+' ';
 			break;
 		case Types.BOOLEAN:
-			ret += LocalizedStrings.getUI('boolean')+' ';
+			ret += LocalizedStrings.getUI('type_boolean')+' ';
 			break;
 	}
 	ret += temp.name + ' ';
@@ -812,7 +812,7 @@ function variablesCode (variable_obj) {
 
 		switch (temp.type) {
 			case Types.INTEGER:
-				ret += '= {';
+				ret += '<- {';
 				for (var j = 0; j < temp.value.length; j++) {
 					ret += temp.value[j];
 					if ((j + 1) < temp.value.length) {
@@ -822,7 +822,7 @@ function variablesCode (variable_obj) {
 				ret += '}';
 				break;
 			case Types.REAL:
-				ret += '= {';
+				ret += '<- {';
 				for (var j = 0; j < temp.value.length; j++) {
 					ret += temp.value[j].toFixed(2);
 					if ((j + 1) < temp.value.length) {
@@ -832,7 +832,7 @@ function variablesCode (variable_obj) {
 				ret += '}';
 				break;
 			case Types.TEXT:
-				ret += '= {';
+				ret += '<- {';
 				for (var j = 0; j < temp.value.length; j++) {
 					ret += '"'+temp.value[j]+'"';
 					if ((j + 1) < temp.value.length) {
@@ -842,12 +842,12 @@ function variablesCode (variable_obj) {
 				ret += '}';
 				break;
 			case Types.BOOLEAN:
-				ret += '= {';
+				ret += '<- {';
 				for (var j = 0; j < temp.value.length; j++) {
 					if (temp.value[j]) {
-						ret += LocalizedStrings.getUI("true");
+						ret += LocalizedStrings.getUI('logic_value_true');
 					} else {
-						ret += LocalizedStrings.getUI("false");
+						ret += LocalizedStrings.getUI('logic_value_false');
 					}
 					if ((j + 1) < temp.value.length) {
 						ret += ', ';
@@ -862,7 +862,7 @@ function variablesCode (variable_obj) {
 
 		switch (temp.type) {
 			case Types.INTEGER:
-				ret += '= {';
+				ret += '<- {';
 
 				for (var j = 0; j < temp.rows; j++) {
 					ret += '{';
@@ -884,7 +884,7 @@ function variablesCode (variable_obj) {
 				ret += '}';
 				break;
 			case Types.REAL:
-				ret += '= {';
+				ret += '<- {';
 
 				for (var j = 0; j < temp.rows; j++) {
 					ret += '{';
@@ -906,7 +906,7 @@ function variablesCode (variable_obj) {
 				ret += '}';
 				break;
 			case Types.TEXT:
-				ret += '= {';
+				ret += '<- {';
 
 				for (var j = 0; j < temp.rows; j++) {
 					ret += '{';
@@ -927,16 +927,16 @@ function variablesCode (variable_obj) {
 				ret += '}';
 				break;
 			case Types.BOOLEAN:
-				ret += '= {';
+				ret += '<- {';
 				for (var j = 0; j < temp.rows; j++) {
 					ret += '{';
 
 					for (var k = 0; k < temp.columns; k++) {
 						
 						if (temp.value[j][k]) {
-							ret += LocalizedStrings.getUI("true");
+							ret += LocalizedStrings.getUI('logic_value_true');
 						} else {
-							ret += LocalizedStrings.getUI("false");
+							ret += LocalizedStrings.getUI('logic_value_false');
 						}
 
 						if ((k + 1) < temp.columns) {
@@ -956,20 +956,20 @@ function variablesCode (variable_obj) {
 
 		switch (temp.type) {
 			case Types.INTEGER:
-				ret += '= ' + temp.value;
+				ret += '<- ' + temp.value;
 				break;
 			case Types.REAL:
-				ret += '= ' + temp.value.toFixed(2);
+				ret += '<- ' + temp.value.toFixed(2);
 				break;
 			case Types.TEXT:
-				ret += '= "' + temp.value + '"';
+				ret += '<- "' + temp.value + '"';
 				break;
 			case Types.BOOLEAN:
-				ret += '= ';
+				ret += '<- ';
 				if (temp.value) {
-					ret += LocalizedStrings.getUI("true");
+					ret += LocalizedStrings.getUI('logic_value_true');
 				} else {
-					ret += LocalizedStrings.getUI("false");
+					ret += LocalizedStrings.getUI('logic_value_false');
 				}
 				break;
 		}
@@ -994,16 +994,16 @@ function globalsCode () {
 			}
 			switch (temp.type) {
 				case Types.INTEGER:
-					ret += LocalizedStrings.getUI('integer');
+					ret += LocalizedStrings.getUI('type_integer');
 					break;
 				case Types.REAL:
-					ret += LocalizedStrings.getUI('real');
+					ret += LocalizedStrings.getUI('type_real');
 					break;
 				case Types.TEXT:
-					ret += LocalizedStrings.getUI('text');
+					ret += LocalizedStrings.getUI('type_text');
 					break;
 				case Types.BOOLEAN:
-					ret += LocalizedStrings.getUI('boolean');
+					ret += LocalizedStrings.getUI('type_boolean');
 					break;
 			}
 			ret += ' ' + temp.name + ' ';
@@ -1013,7 +1013,7 @@ function globalsCode () {
 
 				switch (temp.type) {
 					case Types.INTEGER:
-						ret += '= {';
+						ret += '<- {';
 						for (var j = 0; j < temp.value.length; j++) {
 							ret += temp.value[j];
 							if ((j + 1) < temp.value.length) {
@@ -1023,7 +1023,7 @@ function globalsCode () {
 						ret += '}';
 						break;
 					case Types.REAL:
-						ret += '= {';
+						ret += '<- {';
 						for (var j = 0; j < temp.value.length; j++) {
 							ret += temp.value[j].toFixed(2);
 							if ((j + 1) < temp.value.length) {
@@ -1033,7 +1033,7 @@ function globalsCode () {
 						ret += '}';
 						break;
 					case Types.TEXT:
-						ret += '= {';
+						ret += '<- {';
 						for (var j = 0; j < temp.value.length; j++) {
 							ret += '"'+temp.value[j]+'"';
 							if ((j + 1) < temp.value.length) {
@@ -1043,12 +1043,12 @@ function globalsCode () {
 						ret += '}';
 						break;
 					case Types.BOOLEAN:
-						ret += '= {';
+						ret += '<- {';
 						for (var j = 0; j < temp.value.length; j++) {
 							if (temp.value[j]) {
-								ret += LocalizedStrings.getUI("true");
+								ret += LocalizedStrings.getUI('logic_value_true');
 							} else {
-								ret += LocalizedStrings.getUI("false");
+								ret += LocalizedStrings.getUI('logic_value_false');
 							}
 							if ((j + 1) < temp.value.length) {
 								ret += ', ';
@@ -1063,7 +1063,7 @@ function globalsCode () {
 
 				switch (temp.type) {
 					case Types.INTEGER:
-						ret += '= {';
+						ret += '<- {';
 
 						for (var j = 0; j < temp.rows; j++) {
 							ret += '{';
@@ -1085,7 +1085,7 @@ function globalsCode () {
 						ret += '}';
 						break;
 					case Types.REAL:
-						ret += '= {';
+						ret += '<- {';
 
 						for (var j = 0; j < temp.rows; j++) {
 							ret += '{';
@@ -1107,7 +1107,7 @@ function globalsCode () {
 						ret += '}';
 						break;
 					case Types.TEXT:
-						ret += '= {';
+						ret += '<- {';
 
 						for (var j = 0; j < temp.rows; j++) {
 							ret += '{';
@@ -1128,16 +1128,16 @@ function globalsCode () {
 						ret += '}';
 						break;
 					case Types.BOOLEAN:
-						ret += '= {';
+						ret += '<- {';
 						for (var j = 0; j < temp.rows; j++) {
 							ret += '{';
 
 							for (var k = 0; k < temp.columns; k++) {
 								
 								if (temp.value[j][k]) {
-									ret += LocalizedStrings.getUI("true");
+									ret += LocalizedStrings.getUI('logic_value_true');
 								} else {
-									ret += LocalizedStrings.getUI("false");
+									ret += LocalizedStrings.getUI('logic_value_false');
 								}
 
 								if ((k + 1) < temp.columns) {
@@ -1157,20 +1157,20 @@ function globalsCode () {
 
 				switch (temp.type) {
 					case Types.INTEGER:
-						ret += '= ' + temp.value;
+						ret += '<- ' + temp.value;
 						break;
 					case Types.REAL:
-						ret += '= ' + temp.value.toFixed(2);
+						ret += '<- ' + temp.value.toFixed(2);
 						break;
 					case Types.TEXT:
-						ret += '= "' + temp.value + '"';
+						ret += '<- "' + temp.value + '"';
 						break;
 					case Types.BOOLEAN:
-						ret += '= ';
+						ret += '<- ';
 						if (temp.value) {
-							ret += LocalizedStrings.getUI("true");;
+							ret += LocalizedStrings.getUI('logic_value_true');;
 						} else {
-							ret += LocalizedStrings.getUI("false");;
+							ret += LocalizedStrings.getUI('logic_value_false');;
 						}
 						break;
 				}

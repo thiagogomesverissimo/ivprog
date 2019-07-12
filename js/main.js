@@ -6,6 +6,14 @@ import * as LocalizedStringsService from './services/localizedStringsService';
 import { i18nHelper } from "./services/i18nHelper";
 import { ActionTypes, getLogs, getLogsAsString, registerClick, registerUserEvent, parseLogs } from "./services/userLog";
 import { prepareActivityToStudentHelper, autoEval } from "./util/iassignHelpers";
+import * as CodeEditorAll from "./visualUI/text_editor";
+
+const CodeEditor = {
+  setCode: CodeEditorAll.setCode,
+  getCode: CodeEditorAll.getCode,
+  updateEditor: CodeEditorAll.updateEditor,
+  disable: CodeEditorAll.disable
+};
 
 const i18n = i18nHelper.i18n
 const LocalizedStrings = LocalizedStringsService.getInstance();
@@ -27,5 +35,6 @@ export {
   registerClick,
   registerUserEvent,
   parseLogs,
-  ActionTypes
+  ActionTypes,
+  CodeEditor
 }

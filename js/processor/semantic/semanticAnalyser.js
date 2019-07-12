@@ -467,8 +467,10 @@ export class SemanticAnalyser {
       }
       if(cmd.ifFalse instanceof IfThenElse) {
         return this.checkCommands(type, cmd.ifTrue.commands, optional) && this.checkCommand(type, cmd.ifFalse, optional);
-      } else {
+      } else if(cmd.ifFalse != null) {
         return this.checkCommands(type, cmd.ifTrue.commands, optional) && this.checkCommands(type, cmd.ifFalse.commands,optional);
+      } else {
+        return this.checkCommands(type, cmd.ifTrue.commands, optional);
       }
 
     } else if (cmd instanceof FunctionCall) {
