@@ -4,7 +4,8 @@ import "codemirror/addon/edit/matchbrackets";
 // import "codemirror/addon/hint/show-hint";
 // import "codemirror/addon/hint/anyword-hint";
 import "codemirror/addon/selection/active-line";
-import "./../util/editorMode2"
+import { CodeEditorMode } from "./../util/editorMode2"
+CodeEditorMode(CodeMirror);
 
 let codeEditor = null;
 
@@ -14,6 +15,7 @@ export function initTextEditor (element) {
     id = element.substring(1);
   }
   codeEditor = CodeMirror.fromTextArea(document.getElementById(id), {
+    theme: "ttcn",
     value: "",
     mode: "text/x-ivprog",
     indentUnit: 4,
