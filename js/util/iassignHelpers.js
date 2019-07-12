@@ -49,7 +49,8 @@ export function prepareActivityToStudentHelper (ilm_cont) {
     settingsDataTypes: content.settings_data_types,
     settingsCommands: content.settings_commands,
     settingsFunctions: content.settings_functions,
-    algorithmInIlm: content.algorithm_in_ilm
+    algorithmInIlm: content.algorithm_in_ilm,
+    settingsFilter: content.settings_filter
   }
 }
 

@@ -29,4 +29,8 @@ export function renderAlgorithm () {
 
 	setTimeout(function(){ window.block_render = false; }, 100);
 	console.log('fim do render');
+
+	if (settingsFilter && settingsFilter[0]) {
+      blockAllEditingOptions();
+    } 
 }

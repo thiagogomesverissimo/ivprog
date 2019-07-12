@@ -139,5 +139,8 @@
   "$castInt": "to_integer",
   "$castBool": "to_logic",
   "$castString": "to_string",
-  "text_ivprog_version":"Version"
+  "text_ivprog_version":"Version",
+  "text_teacher_filter": "Filter",
+  "text_teacher_filter_active": "Activate",
+  "text_teacher_filter_help": "When filter is activated, all iVProg modifications will be blocked."
 }
