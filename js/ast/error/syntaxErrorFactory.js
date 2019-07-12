@@ -68,5 +68,9 @@ export const SyntaxErrorFactory = Object.freeze({
   duplicate_variable: (token) => {
     const context = [token.text, token.line, token.column];
     return new SyntaxError(LocalizedStrings.getError("duplicate_variable", context));
+  },
+  invalid_character: (text, line, column) => {
+    const context = [text, line];
+    return new SyntaxError(LocalizedStrings.getError("invalid_character", context));
   }
 });
