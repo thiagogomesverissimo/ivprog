@@ -72,5 +72,9 @@ export const SyntaxErrorFactory = Object.freeze({
   invalid_character: (text, line, column) => {
     const context = [text, line];
     return new SyntaxError(LocalizedStrings.getError("invalid_character", context));
+  },
+  annonymous_array_literal: (token) => {
+    const context = [token.line];
+    return new SyntaxError(LocalizedStrings.getError("annonymous_array_literal", context));
   }
 });
