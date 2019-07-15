@@ -1,6 +1,7 @@
 import { LanguageService } from "../services/languageService";
 import { Types } from "./types";
 import Decimal from "decimal.js";
+import { Config } from "../util/config";
 
 export function toInt (str) {
   return new Decimal(str);
@@ -50,6 +51,7 @@ export function convertBoolToString (bool) {
 }
 
 export function convertToString(value, type) {
+  console.log(value);
   switch (type.ord) {
     case Types.INTEGER.ord:
       return value.toString();
@@ -57,7 +59,7 @@ export function convertToString(value, type) {
       if (value.dp() <= 0) {
         return value.toFixed(1);  
       } else {
-        return value.toNumber();
+        return value.toFixed(Config.decimalPlaces);
       }
     }
     case Types.BOOLEAN.ord:
