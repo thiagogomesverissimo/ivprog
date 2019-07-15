@@ -343,18 +343,18 @@ export class IVProgParser {
       throw SyntaxErrorFactory.const_not_init(sourceInfo);
     }
     if(equalsToken.type === this.lexerClass.EQUAL) {
-      this.pos++;
+      this.pos += 1
       initial = this.parseArrayLiteral(typeString);
     }
-    if(dimensions === 1) {
-      if(initial == null && dim1 == null) {
-        // cannot infer dimension
-        throw new Error("cannot infer dimension 1");
+    if(initial == null && dim1 == null) {
+      if(dimensions > 1) {
+        throw SyntaxErrorFactory.cannot_infer_matrix_line(idString, sourceInfo);
       }
-    } else {
-      if(initial == null && (dim1 == null || dim2 == null)) {
-        // cannot infer dimension
-        throw new Error("cannot infer dimension 2");
+      throw SyntaxErrorFactory.cannot_infer_vector_size(idString, sourceInfo);
+    }
+    if(dimensions > 1) {
+      if(initial == null &&  dim2 == null) {
+        throw SyntaxErrorFactory.cannot_infer_matrix_column(idString, sourceInfo);
       }
     }
 
@@ -455,6 +455,7 @@ export class IVProgParser {
     this.checkOpenCurly();
     const beginArray = this.getToken();
     if (this.parsingArrayDimension >= 2) {
+      // TODO better message
       throw SyntaxErrorFactory.token_missing_list(`Array dimensions exceed maximum size of 2 at line ${beginArray.line}`);
     }
     this.pos += 1;
@@ -481,10 +482,6 @@ export class IVProgParser {
     const type = new CompoundType(typeString, dataDim);
     const exp = new Expressions.ArrayLiteral(type, data);
     exp.sourceInfo = sourceInfo;
-    if(!exp.isValid) {
-      // invalid array
-      throw new Error("invalid array");
-    }
     return exp;
   }
 
@@ -498,6 +495,7 @@ export class IVProgParser {
       this.checkOpenCurly();
       const beginArray = this.getToken();
       if (this.parsingArrayDimension >= 2) {
+        // TODO better message
         throw SyntaxErrorFactory.token_missing_list(`Array dimensions exceed maximum size of 2 at line ${beginArray.line}`);
       }
       this.pos += 1;
@@ -509,13 +507,13 @@ export class IVProgParser {
       const endArray = this.getToken();
       this.pos += 1;
       this.parsingArrayDimension -= 1;
+      const sourceInfo = SourceInfo.createSourceInfoFromList(beginArray, endArray);
       if(lastSize == null) {
         lastSize = data.length;
       } else if (lastSize !== data.length) {
         const expString = this.inputStream.getText(beginArray.start, endArray.stop);
-        throw new Error("Invalid size: " + expString);
+        throw SyntaxErrorFactory.invalid_matrix_literal_line(expString, sourceInfo);
       }
-      const sourceInfo = SourceInfo.createSourceInfoFromList(beginArray, endArray);
       const type = new CompoundType(typeString, 1);
       const exp = new Expressions.ArrayLiteral(type, data);
       exp.sourceInfo = sourceInfo;
