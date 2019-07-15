@@ -96,5 +96,13 @@ export const SyntaxErrorFactory = Object.freeze({
   cannot_infer_vector_size: (name, sourceInfo) => {
     const context = [name, sourceInfo.line];
     return createError("cannot_infer_vector_size", context);
+  },
+  matrix_to_vector_attr: (name, exp, sourceInfo) => {
+    const context = [sourceInfo.line, exp, name];
+    return createError("matrix_to_vector_attr", context);
+  },
+  vector_to_matrix_attr: (name, exp, sourceInfo) => {
+    const context = [sourceInfo.line, exp, name];
+    return createError("vector_to_matrix_attr", context);
   }
 });
