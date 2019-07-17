@@ -117,7 +117,10 @@ function getEvaluation () {
     // Observe que a chamada parte do iLM para o iTarefa
     //parent.getEvaluationCallback(window.studentGrade);
 
-    runCodeAssessment();
+    var canRunAssessment = runCodeAssessment();
+    if(canRunAssessment === -1) {
+      parent.getEvaluationCallback(-1);
+    }
   }
 }
 
