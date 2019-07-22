@@ -472,12 +472,15 @@ function generateOutputs () {
   // código:
   var code_teacher = window.generator();
   // array com as entradas já inseridas:
-
   var test_cases = JSON.parse(prepareTestCases().replace('"testcases" :', ''));
+  ivprogCore.autoGenerateTestCaseOutput(code_teacher, test_cases).catch(function (error) {
+    showAlert("Houve um erro durante a execução do seu programa: "+error.message);
+  });
   
 }
 
 function outputGenerated (test_cases) {
+  console.log(test_cases);
   var fields = $('.text_area_output');
   for (var i = 0; i < test_cases.length; i++) {
     $(fields[i]).val(test_cases[i].output);
