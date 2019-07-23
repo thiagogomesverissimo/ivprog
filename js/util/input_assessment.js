@@ -21,4 +21,8 @@ export class InputAssessment extends Input {
       throw new Error(LocalizedStrings.getError("exceeded_input_request"));
     }
   }
+
+  isInputAvailable () {
+    return this.index < this.input_list.length;
+  }
 }

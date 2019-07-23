@@ -53,7 +53,7 @@ export class IVProgAssessment {
     prog.registerInput(input);
     prog.registerOutput(output);
     const startTime = Date.now()
-    return prog.interpretAST().then( _ => {
+    return prog.interpretAST().then( () => {
       const millis = Date.now() - startTime;
       if (input.inputList.length !== input.index) {
         outerThis.showErrorMessage('test_case_few_reads', name+1);
