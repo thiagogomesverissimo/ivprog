@@ -46,7 +46,7 @@ export class OutputMatching {
     return this.program.interpretAST().then( sto => {
       const final_time = Date.now() - start_time;
       if(input.isInputAvailable()) {
-        return {status:"failed", grade:0, error_msg: refThis.getErrorMessage('test_case_few_reads', this.name+1),
+        return {status:1, grade:0, error_msg: refThis.getErrorMessage('test_case_few_reads', this.name+1),
           store:sto, time: final_time};
       }
       const result = gen_output.list.map((g_out, i) => {
@@ -62,9 +62,9 @@ export class OutputMatching {
         }
       }
       const grade = result.reduce((prev, val) => prev + val.grade, 0) / result.length;
-      return {status: "ok", grade: grade, error_msg: "", store: sto, time: final_time, results: result};
+      return {status: 0, grade: grade, error_msg: "", store: sto, time: final_time, results: result};
     }).catch(error => {
-      return {status:"failed", grade:0, error_msg: refThis.getErrorMessage('test_case_failed_exception', this.name + 1, error.message),
+      return {status:1, grade:0, error_msg: refThis.getErrorMessage('test_case_failed_exception', this.name + 1, error.message),
         store:null, time: null};
     });
   }
@@ -115,7 +115,7 @@ export class OutputMatching {
     let g_output_clean = g_output;
     if (OutputMatching.NUM_IN_STRING_REGEX.test(e_ouput)) {
       const expected_numbers = e_ouput.match(OutputMatching.NUM_IN_STRING_REGEX);
-      const generated_numbers = g_output.match(OutputMatching.NUM_IN_STRING_REGEX);
+      const generated_numbers = g_output.match(OutputMatching.NUM_IN_STRING_REGEX) || [];
       const result = generated_numbers.map((val, i) => {
         if(i >= expected_numbers.length) {
           return OutputResult.createNumberResult(null, val, 0);
@@ -136,7 +136,7 @@ export class OutputMatching {
     } 
     if(OutputMatching.BOOLEAN_IN_STRING_REGEX.test(e_ouput)) {
       const expected_bools = e_ouput.match(OutputMatching.BOOLEAN_IN_STRING_REGEX);
-      const generated_bools = g_output.match(OutputMatching.BOOLEAN_IN_STRING_REGEX);
+      const generated_bools = g_output.match(OutputMatching.BOOLEAN_IN_STRING_REGEX) || [];
       const result = generated_bools.map((val, i) => {
         if(i >= expected_bools.length) {
           return OutputResult.createBoolResult(null, val, 0);

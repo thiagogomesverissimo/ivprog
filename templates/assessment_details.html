@@ -1,0 +1,48 @@
+<html>
+  <head>
+    <style>
+      .stringdiff-insert {
+        color: green
+      }
+      .stringdiff-delete {
+        text-decoration: line-through;
+        color: red;
+      }
+    </style>
+  </head>
+<body>
+  <div>
+    <div>
+      <h2>Teste 1</h2>
+      <p>Elapsed time: <span>15ms</span></p>
+      <p>Grade: <span>98.60%</span></p>
+    </div>
+    <div>
+      <h3>Input</h3>
+      <ul>
+        <li>1 ; 2 ; 3 ; 4 ; 5</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Output</h3>
+      <table>
+        <tr>
+          <th>Expected</th>
+          <th>Generated</th>
+          <th>Result</th>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>4</td>
+          <td>✓</td>
+        </tr>
+        <tr>
+          <td>Um texto</td>
+          <td>Um testo</td>
+          <td><span class='stringdiff-equal'>Um te</span><span class='stringdiff-delete'>s</span><span class='stringdiff-insert'>x</span><span class='stringdiff-equal'>to</span></td>
+          </tr>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
