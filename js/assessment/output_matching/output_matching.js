@@ -3,6 +3,7 @@ import { InputAssessment } from "../../util/input_assessment";
 import { OutputTest } from "../../util/outputTest";
 import { Config } from "../../util/config";
 import { levenshteinDistance } from "../../util/utils";
+import { OutputAssessmentResult } from './assessment_result';
 import * as TypeParser from "./../../typeSystem/parsers";
 import * as LocalizedStringsService from "../../services/localizedStringsService";
 import * as OutputResult from "./output_result";
@@ -46,8 +47,8 @@ export class OutputMatching {
     return this.program.interpretAST().then( sto => {
       const final_time = Date.now() - start_time;
       if(input.isInputAvailable()) {
-        return {status:1, grade:0, error_msg: refThis.getErrorMessage('test_case_few_reads', this.name+1),
-          store:sto, time: final_time};
+        return new OutputAssessmentResult(this.name, 1, input.input_list,
+          null, sto, final_time, refThis.getErrorMessage('test_case_few_reads', this.name+1))
       }
       const result = gen_output.list.map((g_out, i) => {
         if(i >= this.expected_output.length) {
@@ -61,11 +62,10 @@ export class OutputMatching {
           result.push(new OutputResult.OutputMatchResult(e_out, null, 0, this.getPotentialOutputType(e_out)));
         }
       }
-      const grade = result.reduce((prev, val) => prev + val.grade, 0) / result.length;
-      return {status: 0, grade: grade, error_msg: "", store: sto, time: final_time, results: result};
+      return new OutputAssessmentResult(this.name, 0,  input.input_list, result, sto, final_time);
     }).catch(error => {
-      return {status:1, grade:0, error_msg: refThis.getErrorMessage('test_case_failed_exception', this.name + 1, error.message),
-        store:null, time: null};
+      return new OutputAssessmentResult(this.name, 1,  input.input_list, null, null,
+        null, refThis.getErrorMessage('test_case_failed_exception', this.name + 1, error.message))
     });
   }
 
