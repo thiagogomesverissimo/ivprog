@@ -253,3 +253,16 @@ export function levenshteinDistance (a, b) {
   }
   return matrix[b.length][a.length];
 }
+
+let win = null
+export function openAssessmentDetail (event) {
+  event.preventDefault();
+  const page_code = event.currentTarget.dataset.page;
+  if(win != null) {
+    win.close()
+  }
+  win = window.open("", "DetailWindow", "width=800,height=600");
+  win.document.open();
+  win.document.write(page_code);
+  win.document.close();
+}

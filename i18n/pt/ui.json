@@ -121,7 +121,7 @@
   "assessment-detail-grade-label": "Nota",
   "assessment-detail-input-label": "Entradas",
   "assessment-detail-output-label": "Saídas",
-  "assessment-detail-expected-label": "Esperadas",
-  "assessment-detail-generated-label": "Geradas",
+  "assessment-detail-expected-label": "Esperava",
+  "assessment-detail-generated-label": "Gerou",
   "assessment-detail-result-label": "Resultado"
 }

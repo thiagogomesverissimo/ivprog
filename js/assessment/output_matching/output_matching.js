@@ -65,7 +65,7 @@ export class OutputMatching {
       return new OutputAssessmentResult(this.name, 0,  input.input_list, result, sto, final_time);
     }).catch(error => {
       return new OutputAssessmentResult(this.name, 1,  input.input_list, null, null,
-        null, refThis.getErrorMessage('test_case_failed_exception', this.name + 1, error.message))
+        null, refThis.getErrorMessage('test_case_exception', this.name + 1, error.message))
     });
   }
 
