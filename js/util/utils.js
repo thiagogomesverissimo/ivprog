@@ -261,7 +261,7 @@ export function openAssessmentDetail (event) {
   if(win != null) {
     win.close()
   }
-  win = window.open("", "DetailWindow", "width=800,height=600");
+  win = window.open("", "DetailWindow", "width=550,height=600");
   win.document.open();
   win.document.write(page_code);
   win.document.close();

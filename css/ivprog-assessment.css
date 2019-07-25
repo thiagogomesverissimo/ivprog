@@ -68,4 +68,4 @@ p.assessment-failed-execution {padding-left: 1rem;}
 .assessment-failed-case {color:#FF1212}
 .assessment-input-unread {color: #d02929}
 .assessment-number-result-failed, .assessment-bool-result-failed {color: #d02929}
-.assessment-number-result, .assessment-bool-result {color: #22a222}
+.assessment-number-result, .assessment-bool-result, .assessment-string-result {color: #22a222}

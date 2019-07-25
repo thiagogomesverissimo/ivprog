@@ -51,7 +51,6 @@ export function convertBoolToString (bool) {
 }
 
 export function convertToString(value, type) {
-  console.log(value);
   switch (type.ord) {
     case Types.INTEGER.ord:
       return value.toString();
