@@ -8,6 +8,7 @@ import { ActionTypes, getLogs, getLogsAsString, registerClick, registerUserEvent
 import { prepareActivityToStudentHelper, autoEval } from "./util/iassignHelpers";
 import { openAssessmentDetail } from "./util/utils";
 import * as CodeEditorAll from "./visualUI/text_editor";
+import {autoGenerateTestCaseOutput} from './util/auto_gen_output';
 
 const CodeEditor = {
   setCode: CodeEditorAll.setCode,
@@ -38,5 +39,6 @@ export {
   parseLogs,
   ActionTypes,
   CodeEditor,
-  openAssessmentDetail
+  openAssessmentDetail,
+  autoGenerateTestCaseOutput
 }

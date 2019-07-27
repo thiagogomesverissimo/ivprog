@@ -124,5 +124,7 @@
   "assessment-detail-expected-label": "Esperava",
   "assessment-detail-generated-label": "Gerou",
   "assessment-detail-result-label": "Resultado",
-  "assessment-detail-title": "Caso de Teste $0"
+  "assessment-detail-title": "Caso de Teste $0",
+  "text_teacher_generate_outputs": "Gerar saídas",
+  "text_teacher_generate_outputs_algorithm": "Antes de gerar as saídas, elabore um algoritmo!"
 }
