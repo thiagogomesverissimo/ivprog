@@ -186,3 +186,10 @@
   margin: 0;
   line-height: 1rem;
 }
+
+.assessment-div-detail:hover {
+  cursor: pointer;
+}
+.assessment-div-detail:hover > span {
+  text-decoration: underline;
+}
