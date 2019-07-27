@@ -32,23 +32,13 @@ export class IVProgAssessment {
           grade += result.grade;
           if(result.grade == 1) {
             outerRef.writeToConsole(DOMConsole.INFO, StringTypes.MESSAGE,'test_case_success',
-              result.name+1, result.generateOutput());
+              result.name + 1, result.generateOutput());
           } else if (result.status == 1) {
             outerRef.writeToConsole(DOMConsole.ERR, StringTypes.ERROR,'test_case_failed_exception',
-              result.name+1,
-              result.error_msg,
-              result.generateOutput());
+              result.name + 1, result.error_msg, result.generateOutput());
           } else {
-            const inputs = result.inputs.map(input => input.value);
-            const outputs = result.results;
-            const expected_output = outputs.map(r => r.expected || '').filter( str => (''+str).length > 0);
-            const generated_output = outputs.map(r => r.generated || '').filter( str => (''+str).length > 0);
             outerRef.writeToConsole(DOMConsole.ERR, StringTypes.ERROR,'test_case_failed',
-              result.name+1,
-              inputs.join(LocalizedStrings.getUI('text_join_assessment_outputs')),
-              expected_output.join(LocalizedStrings.getUI('text_join_assessment_outputs')),
-              generated_output.join(LocalizedStrings.getUI('text_join_assessment_outputs')),
-              result.generateOutput());
+              result.name + 1, result.generateOutput());
           }
         }
         grade /= results.length;
