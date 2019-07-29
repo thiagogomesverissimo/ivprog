@@ -4,7 +4,7 @@ import * as Commands from './commands/';
 import * as AstHelpers from "./ast_helpers";
 import { toInt, toString, toBool, toReal } from './../typeSystem/parsers';
 import { Types } from "./../typeSystem/types";
-import { CompoundType } from "./../typeSystem/compoundType";
+import { ArrayType } from "../typeSystem/array_type";
 import { SourceInfo } from './sourceInfo';
 import { convertFromString } from './operators';
 import { SyntaxErrorFactory } from './error/syntaxErrorFactory';
@@ -358,10 +358,10 @@ export class IVProgParser {
       }
     }
 
-    if(dimensions === 1 && !initial.isVector) {
+    if(dimensions === 1 && initial != null && !initial.isVector) {
       const expString = initial.toString();
       throw SyntaxErrorFactory.matrix_to_vector_attr(idString, expString, initial.sourceInfo);
-    } else if (dimensions > 1 && initial.isVector) {
+    } else if (dimensions > 1 && initial != null && initial.isVector) {
       const expString = initial.toString();
       throw SyntaxErrorFactory.vector_to_matrix_attr(idString, expString, initial.sourceInfo);
     }
@@ -378,7 +378,7 @@ export class IVProgParser {
       } 
     }
     const declaration = new Commands.ArrayDeclaration(idString,
-      new CompoundType(typeString, dimensions), n_lines, n_columns, initial, isConst);
+      new ArrayType(typeString, dimensions), n_lines, n_columns, initial, isConst);
     declaration.sourceInfo = sourceInfo;
     const commaToken = this.getToken();
     if(commaToken.type === this.lexerClass.COMMA) {
@@ -489,7 +489,7 @@ export class IVProgParser {
     } else if(data.length == 1) {
       console.log("Talvez uma variável seja uma melhor opção");
     }
-    const type = new CompoundType(typeString, dataDim);
+    const type = new ArrayType(typeString, dataDim);
     const exp = new Expressions.ArrayLiteral(type, data);
     exp.sourceInfo = sourceInfo;
     return exp;
@@ -524,7 +524,7 @@ export class IVProgParser {
         const expString = this.inputStream.getText(beginArray.start, endArray.stop);
         throw SyntaxErrorFactory.invalid_matrix_literal_line(expString, sourceInfo);
       }
-      const type = new CompoundType(typeString, 1);
+      const type = new ArrayType(typeString, 1);
       const exp = new Expressions.ArrayLiteral(type, data);
       exp.sourceInfo = sourceInfo;
       list.push(exp);
@@ -598,7 +598,7 @@ export class IVProgParser {
     const commandsBlock = this.parseCommandBlock();
     let returnType = funType;
     if(dimensions > 0) {
-      returnType = new CompoundType(funType, dimensions);
+      returnType = new ArrayType(funType, dimensions);
     }
     const func = new Commands.Function(functionID, returnType, formalParams, commandsBlock);
     if (functionID === null && !func.isMain) {
@@ -638,7 +638,7 @@ export class IVProgParser {
       }
       let type = null;
       if(dimensions > 0) {
-        type = new CompoundType(typeString, dimensions);
+        type = new ArrayType(typeString, dimensions);
       } else {
         type = typeString;
       }
