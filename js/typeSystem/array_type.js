@@ -32,7 +32,7 @@ export class ArrayType extends Type {
 
   canAccept (another) {
     if(another instanceof ArrayType) {
-      return this.dimensions > another.dimensions && this.innerType.isCompatible(another.innerType);
+      return false;// return this.dimensions > another.dimensions && this.innerType.isCompatible(another.innerType);
     } else {
       return this.dimensions == 1 && this.innerType.isCompatible(another);
     }
