@@ -2,8 +2,8 @@
 **/
 export default {
   main_function: "inicio",
-  $read: "leia",
-  $write: "escreva",
+  $read: "entrada",
+  $write: "saida",
   $numElements: "total_de_elementos",
   $matrixLines: "total_de_linhas",
   $matrixColumns: "total_de_colunas",
