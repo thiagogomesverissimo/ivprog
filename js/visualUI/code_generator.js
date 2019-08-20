@@ -237,32 +237,33 @@ function repeatNtimesCode (command_obj, indentation) {
 		ret += '\t';
 	}
 
-	ret += LocalizedStrings.getUI('text_for') + ' ( ';
+	ret += LocalizedStrings.getUI('text_for') + ' ';
 
 	if (command_obj.var_attribution) {
 		ret += variableValueMenuCode(command_obj.var_attribution);
-		ret += ' <- ';
+		ret += ' de ';
 		ret += variableValueMenuCode(command_obj.expression1);
 	}
-	ret += ' ; ';
-
 
 	if (command_obj.expression2) {
-		/*switch (command_obj.expression2.expression.type) {
-			case Models.EXPRESSION_TYPES.exp_logic:
-				ret += logicExpressionCode(command_obj.expression2.expression);
-				break;
-			case Models.EXPRESSION_TYPES.exp_arithmetic:
-				ret += arithmeticExpressionCode(command_obj.expression2.expression);
-				break;
-		}*/
-
-		ret += elementExpressionCode(command_obj.expression2);
+		ret += ' ate ';
+		ret += variableValueMenuCode(command_obj.expression2);
 	}
 
-	ret += ' ; ';
+	if (command_obj.expression3) {
+		ret += ' passo ';
+		switch (command_obj.expression3.itens[1]) {
+			case Models.ARITHMETIC_TYPES.plus:
+				ret += ' +';
+				break;
+			case Models.ARITHMETIC_TYPES.minus:
+				ret += ' -';
+				break;
+		}
+		ret += variableValueMenuCode(command_obj.expression3.itens[2]);
+	}
 
-	if (command_obj.var_incrementation) {
+	/*if (command_obj.var_incrementation) {
 		ret += variableValueMenuCode(command_obj.var_incrementation);
 		ret += ' <- ';
 		ret += variableValueMenuCode(command_obj.expression3.itens[0]);
@@ -286,9 +287,9 @@ function repeatNtimesCode (command_obj, indentation) {
 		}
 
 		ret += variableValueMenuCode(command_obj.expression3.itens[2]);		
-	}
+	}*/
 
-	ret += ' )  { ';
+	ret += ' { ';
 
 	if (command_obj.commands_block) {
 		for (var i = 0; i < command_obj.commands_block.length; i++) {

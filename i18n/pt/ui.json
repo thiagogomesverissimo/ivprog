@@ -46,7 +46,7 @@
   "text_if":"se",
   "text_break":"pare",
   "text_else":"senao",
-  "text_for":"para",
+  "text_for":"repita_para",
   "text_code_while":"enquanto",
   "text_code_do":"faca",
   "text_command_do":"faça",
