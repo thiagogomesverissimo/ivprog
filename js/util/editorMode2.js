@@ -258,7 +258,7 @@ export function CodeEditorMode (CodeMirror) {
     if (typeof words === "function") {
       return words(word);
     } else {
-      return words.propertyIsEnumerable(word);
+      return Object.propertyIsEnumerable.call(words, word);
     }
   }
   const codeConfig = getCodeEditorModeConfig();
@@ -284,7 +284,7 @@ export function CodeEditorMode (CodeMirror) {
     if (typeof mimes == "string") mimes = [mimes];
     var words = [];
     function add(obj) {
-      if (obj) for (var prop in obj) if (obj.hasOwnProperty(prop))
+      if (obj) for (var prop in obj) if (Object.hasOwnProperty.call(obj, prop))
         words.push(prop);
     }
     add(mode.keywords);
