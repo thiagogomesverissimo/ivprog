@@ -13,7 +13,7 @@ import * as Expressions from './../ast/expressions/';
 import { StoreObjectArrayAddress } from './store/storeObjectArrayAddress';
 import { StoreObjectArrayAddressRef } from './store/storeObjectArrayAddressRef';
 import { ArrayType } from './../typeSystem/array_type';
-import { convertToString } from '../typeSystem/parsers';
+import { convertToString, toInt } from '../typeSystem/parsers';
 import { Config } from '../util/config';
 import Decimal from 'decimal.js';
 import { ProcessorErrorFactory } from './error/processorErrorFactory';
@@ -312,12 +312,36 @@ export class IVProgProcessor {
     });
   }
 
+  /**
+   * 
+   * @param {Store} store 
+   * @param {Commands.For} cmd 
+   */
   executeFor (store, cmd) {
-    try {
-      //BEGIN for -> while rewrite
-      const initCmd = cmd.assignment;
-      const condition = cmd.condition;
-      const increment = cmd.increment;
+    //BEGIN for -> while rewrite
+    const initCmd = new Commands.Assign(cmd.for_id, cmd.for_from);
+    initCmd.sourceInfo = cmd.sourceInfo;
+    const is_forward_exp = new Expressions.InfixApp(Operators.GE, cmd.for_to, cmd.for_from);
+    return this.evaluateExpression(store, is_forward_exp).then (result => {
+      const is_forward = result.value;
+      let condition = null;
+      if (is_forward) {
+        condition = new Expressions.InfixApp(Operators.LE, cmd.for_id, cmd.for_to);
+      } else {
+        condition = new Expressions.InfixApp(Operators.GE, cmd.for_id, cmd.for_to);
+      }
+      condition.sourceInfo = cmd.sourceInfo;
+      let pass_value = cmd.for_pass;
+      if(pass_value == null) {
+        if(is_forward) {
+          pass_value = new Expressions.IntLiteral(toInt(1));
+        } else {
+          pass_value = new Expressions.IntLiteral(toInt(-1));
+        }
+      }
+      const increment = new Commands.Assign(cmd.for_id,
+        new Expressions.InfixApp(Operators.ADD, cmd.for_id, pass_value));
+        increment.sourceInfo = cmd.sourceInfo;
       const whileBlock = new Commands.CommandBlock([],
         cmd.commands.concat(increment));
       const forAsWhile = new Commands.While(condition, whileBlock);
@@ -325,9 +349,7 @@ export class IVProgProcessor {
       //END for -> while rewrite
       const newCmdList = [initCmd,forAsWhile];
       return this.executeCommands(store, newCmdList);
-    } catch (error) {
-      return Promise.reject(error);
-    }
+    }).catch(error => Promise.reject(error));
   }
 
   executeDoWhile (store, cmd) {

@@ -322,6 +322,7 @@ export class SemanticAnalyser {
       this.checkCommands(type, cmd.commands, optional);
       return false;
     } else if (cmd instanceof For) {
+      console.log(cmd);
       const var_type = this.evaluateExpressionType(cmd.for_id);
       if (!var_type.isCompatible(Types.INTEGER)) {
         // TODO better error message
@@ -337,10 +338,12 @@ export class SemanticAnalyser {
         // TODO better error message
         throw new Error("o paramentro 'ate' do comando repita_para deve ser do tipo inteiro");
       }
-      const pass_type = this.evaluateExpressionType(cmd.for_pass);
-      if (!pass_type.isCompatible(Types.INTEGER)) {
-        // TODO better error message
-        throw new Error("o paramentro 'passo' do comando repita_para deve ser do tipo inteiro");
+      if (cmd.for_pass != null) {
+        const pass_type = this.evaluateExpressionType(cmd.for_pass);
+        if (!pass_type.isCompatible(Types.INTEGER)) {
+          // TODO better error message
+          throw new Error("o paramentro 'passo' do comando repita_para deve ser do tipo inteiro");
+        }
       }
       this.checkCommands(type, cmd.commands, optional);
       return false;
