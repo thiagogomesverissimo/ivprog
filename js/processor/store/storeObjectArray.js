@@ -73,4 +73,5 @@ export class StoreObjectArray extends StoreObject {
     } 
     return [];
   }
+
 }

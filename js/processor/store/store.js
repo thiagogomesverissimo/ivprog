@@ -69,8 +69,11 @@ export class Store {
         oldObj.updateRef(stoObj);
         return this;
       } else if(oldObj.isCompatible(stoObj)) {
-        stoObj.setID(id);
-        this.store[id] = Object.freeze(stoObj);
+        const newObj = stoObj.copy();
+        stoObj.destroy();
+        newObj.setID(id);
+        this.store[id].destroy();
+        this.store[id] = newObj;
         return this;
       } else {
         const oldType = oldObj.type;
@@ -91,7 +94,7 @@ export class Store {
       throw new Error(`${id} is already defined`);
     }
     stoObj.setID(id);
-    this.store[id] = Object.freeze(stoObj);
+    this.store[id] = stoObj;
     return this;
   }
   /**

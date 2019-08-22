@@ -1,18 +1,19 @@
+import { IType } from "./itype";
 import { Type } from "./type";
 
-export class ArrayType extends Type {
+export class ArrayType implements IType {
 
-  constructor (type, dimensions) {
-    super(null);
+  public innerType: IType;
+
+  constructor (type: Type, public dimensions: number) {
     this.innerType = type;
-    this.dimensions = dimensions;
   }
 
   get isVector () {
     return this.dimensions == 1;
   }
 
-  isCompatible (another) {
+  isCompatible (another: IType): boolean {
     if(another instanceof ArrayType){
       if(this.dimensions !== another.dimensions) {
         return false;
@@ -30,9 +31,17 @@ export class ArrayType extends Type {
     return list;
   }
 
-  canAccept (another) {
+  get value () {
+    return null;
+  }
+
+  get ord () {
+    return null;
+  }
+
+  canAccept (another: IType) {
     if(another instanceof ArrayType) {
-      return false;// return this.dimensions > another.dimensions && this.innerType.isCompatible(another.innerType);
+      return false; // return this.dimensions > another.dimensions && this.innerType.isCompatible(another.innerType);
     } else {
       return this.dimensions == 1 && this.innerType.isCompatible(another);
     }
