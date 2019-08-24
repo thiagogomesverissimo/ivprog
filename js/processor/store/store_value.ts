@@ -4,11 +4,11 @@ import { Type } from "../../typeSystem/type";
 export class StoreValue implements IStoreValue {
   
   public type: Type;
-  public id: String;
+  public id?: String;
   public isConst: boolean;
   public value: any;
 
-  constructor(type: Type, value: any, id:String, isConst = false) {
+  constructor(type: Type, value: any, id?:String, isConst = false) {
     this.type = type;
     this.id = id;
     this.isConst = isConst
@@ -17,6 +17,10 @@ export class StoreValue implements IStoreValue {
 
   get (): any {
     return this.value;
+  }
+
+  inStore () {
+    return this.id != null;
   }
 
 }

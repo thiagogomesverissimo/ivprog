@@ -1,12 +1,13 @@
 import { Location } from "../../memory/location";
 import { Type } from '../../typeSystem/type';
+import { IStoreValue } from "./istore_value";
 
 export class StoreObject {
 
   private _type: Type;
   private _loc_address: number;
   private _readOnly: boolean;
-  private _id : String | null;
+  private _id?: String;
 
   /**
    * 
@@ -18,12 +19,12 @@ export class StoreObject {
     this._loc_address = loc_address;
     this._type = type;
     this._readOnly = readOnly;
-    this._id = null;
+    this._id = undefined;
   }
 
-  setID (id: String | null) {
+  setID (id: String) {
     this._id = id;
-    Location.updateAddress(this._loc_address, this.value, true);
+    Location.updateAddress(this._loc_address, this.value);
   }
 
   get id () {
@@ -63,17 +64,12 @@ export class StoreObject {
     this._readOnly = value;
   }
 
-  isCompatible (another: StoreObject) {
+  isCompatible (another: IStoreValue) {
     return this.type.isCompatible(another.type);
   }
 
   destroy () {
     return Location.deallocate(this._loc_address);
-  }
-
-  copy () {
-    const clone = new StoreObject(this.type, Location.allocate(this.value), this.readOnly);
-    return clone;
   }
 
   get locAddress () {

@@ -46,7 +46,7 @@ export class StoreObjectArray extends StoreObject {
     if (this.value !== null) {
       if( this.isVector) {
         if(this.value.length !== this.lines) {
-          return [StoreObjectArray.WRONG_LINE_NUMBER, this.value.length];;
+          return [StoreObjectArray.WRONG_LINE_NUMBER, this.value.length];
         }
         // const mustBeNull = this.value.find(v => !this.type.canAccept(v.type) );
         // if(!!mustBeNull) {

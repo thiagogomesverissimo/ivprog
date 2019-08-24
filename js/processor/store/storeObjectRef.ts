@@ -1,29 +1,26 @@
 import { StoreObject } from './storeObject';
 import { Location } from '../../memory/location';
+import { IStoreValue } from './istore_value';
 
 export class StoreObjectRef extends StoreObject {
 
-  private refObj: StoreObject;
+  private refObj: String;
 
   /**
    * 
-   * @param {StoreObject} stoObj 
+   * @param {StoreObject} stoValue 
    */
-  constructor (stoObj: StoreObject) {
-    super(stoObj.type, stoObj.locAddress, false);
-    this.refObj = stoObj;
+  constructor (stoValue: IStoreValue, loc_address: number) {
+    super(stoValue.type, loc_address, false);
+    this.refObj = stoValue.id!;
   }
 
   get isRef () {
     return true;
   }
 
-  getRefObj () {
+  getRefObj (): String {
     return this.refObj;
-  }
-
-  updateRef (stoObj: StoreObject) {
-    Location.updateAddress(this.locAddress, stoObj.value);
   }
 
   destroy () {

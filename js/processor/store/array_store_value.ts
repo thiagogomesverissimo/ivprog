@@ -4,13 +4,13 @@ import { Type } from "../../typeSystem/type";
 export class ArrayStoreValue implements IStoreValue {
 
   public type: Type; 
-  public id: String | null;
+  public id?: String;
   public isConst: boolean;
   public lines: number;
   public columns: number;
   public values: any[];
 
-  constructor(type: Type, values: any[], id: String | null, lines: number, columns: number, isConst = false) {
+  constructor(type: Type, values: any[], lines: number, columns: number, id?: String, isConst = false) {
     this.type = type;
     this.id = id;
     this.isConst = isConst
@@ -31,5 +31,9 @@ export class ArrayStoreValue implements IStoreValue {
   setAt (value: any, line:number, column = 0): any {
     const pos = column * this.lines + line;
     this.values[pos] = value;
+  }
+
+  inStore () {
+    return this.id != null;
   }
 }

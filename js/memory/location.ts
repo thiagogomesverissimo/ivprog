@@ -18,6 +18,7 @@ class LocationHolder {
    */
   allocate (value:any) : number {
     const id = this.address_id;
+    // console.log("Allocation address "+ id);
     const address = new Address(id, value);
     this.data.push(address);
     this.address_id += 1;
@@ -43,7 +44,7 @@ class LocationHolder {
    * @param {Number} id 
    * @returns {Address} the address identified by id
    */
-  find (id: number): Address | null {
+  find (id: number): Address | undefined {
     let beg = 0
     let end = this.data.length;
     // console.log("Finding address "+id);
@@ -58,7 +59,7 @@ class LocationHolder {
         end = med
       }
     }
-    return null;
+    return undefined;
   }
 
   getAddressAt (pos: number): Address {
@@ -87,13 +88,12 @@ class LocationHolder {
     return -1;
   }
 
-  updateAddress (id: number, value: any, is_var = false): void {
+  updateAddress (id: number, value: any): void {
     const index = this.findIndex(id);
     if(index === -1) {
       throw new Error("Invalid address..." + id);
     }
     this.data[index].value = value;
-    this.data[index].is_var = is_var;
   }
 
   clear () {
@@ -103,19 +103,8 @@ class LocationHolder {
     this.data = [];
     this.address_id = 0;
   }
-
-  gc (): number {
-    const to_remove = [];
-    for (let i = 0; i < this.data.length; i += 1) {
-      const address = this.data[i];
-      if (!address.is_var) {
-        to_remove.push(address.id);
-      }
-    }
-    to_remove.forEach(x => this.deallocate(x), this);
-    return to_remove.length;
-  }
 }
+
 const inner_ref = new LocationHolder();
 
 export const Location = Object.freeze({
@@ -124,6 +113,5 @@ export const Location = Object.freeze({
   find: inner_ref.find.bind(inner_ref),
   updateAddress: inner_ref.updateAddress.bind(inner_ref),
   clear: inner_ref.clear.bind(inner_ref),
-  gc: inner_ref.gc.bind(inner_ref),
   size: () => inner_ref.data.length
 });
