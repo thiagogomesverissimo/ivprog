@@ -4,11 +4,15 @@ import { StoreObject } from './storeObject';
 import { IType } from '../../typeSystem/itype';
 import { StoreObjectRef } from './storeObjectRef';
 import { ArrayType } from '../../typeSystem/array_type';
-import { ArrayStoreValue } from './array_store_value';
-import { IStoreValue } from './istore_value';
-import { StoreValue } from './store_value';
+import { ArrayStoreValue } from './value/array_store_value';
 import { Location } from '../../memory/location';
-import { StoreValueRef } from './store_value_ref';
+import { StoreObjectArray } from './storeObjectArray';
+import { IStoreValue } from './value/istore_value';
+import { StoreValue } from './value/store_value';
+import { StoreValueAddress } from './value/store_value_address';
+import { StoreValueRef } from './value/store_value_ref';
+import { ArrayStoreValueRef } from './value/array_store_value_ref';
+import { StoreObjectArrayRef } from './store_object_array_ref';
 
 export class Store {
 
@@ -56,7 +60,21 @@ export class Store {
     const val = this.store.get(id)!;
     let result = null
     if (val.type instanceof ArrayType) {
-      result = new ArrayStoreValue(val.type, val.value, 0, 0, val.id, val.readOnly);
+      const array = val as StoreObjectArray;
+      const array_type = array.type as ArrayType;
+      let l = 0, c = 0;
+      const values = array.value.map( v => {
+        if(array.isVector) {
+          return new StoreValueAddress(array_type.innerType, v, l++, undefined, array.id, array.readOnly);  
+        } else {
+          if(c >= array.columns) {
+            c = 0;
+            l += 1;
+          }
+          return new StoreValueAddress(array_type.innerType, v, l, c++, array.id, array.readOnly);  
+        }
+      });
+      result = new ArrayStoreValue(array_type, values, array.lines, array.columns, val.id, val.readOnly);
     } else {
       result = new StoreValue(val.type, val.value, val.id, val.readOnly);
     }
@@ -114,8 +132,26 @@ export class Store {
     // TODO check for array....
     let newObj:StoreObject;
     if(stoValue instanceof StoreValueRef) {
-      // TODO check for array....
-      newObj = new StoreObjectRef(stoValue, stoValue.getRefAddress());
+      newObj = new StoreObjectRef(stoValue);
+    } else if (stoValue instanceof ArrayStoreValueRef) {
+      newObj = new StoreObjectArrayRef(stoValue);
+    } else if (stoValue instanceof ArrayStoreValue) {
+      const columns = stoValue.isVector() ? 0 : stoValue.columns!;
+      const addresses: number[] = [];
+      const all_values = stoValue.get();
+      if(all_values.length > 0) {
+        for(let i = 0; i < stoValue.get().length; i += 1) {
+          const val = all_values[i].get();
+          addresses.push(Location.allocate(val));
+        }
+      } else {
+        let total = stoValue.lines;
+        total = stoValue.isVector() ? total : total * columns;
+        for(let i = 0; i < total; i += 1) {
+          addresses.push(Location.allocate(null));
+        }
+      }
+      newObj = new StoreObjectArray(stoValue.type as ArrayType, stoValue.lines, columns, addresses, stoValue.isConst);
     } else {
       const loc_address = Location.allocate(stoValue.get());
       newObj = new StoreObject(stoValue.type, loc_address, stoValue.isConst);

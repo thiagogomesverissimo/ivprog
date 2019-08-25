@@ -32,11 +32,11 @@ export class ArrayType implements IType {
   }
 
   get value () {
-    return null;
+    return undefined;
   }
 
   get ord () {
-    return null;
+    return undefined;
   }
 
   canAccept (another: IType) {

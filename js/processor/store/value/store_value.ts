@@ -1,14 +1,14 @@
 import { IStoreValue } from "./istore_value";
-import { Type } from "../../typeSystem/type";
+import { IType } from "../../../typeSystem/itype";
 
 export class StoreValue implements IStoreValue {
   
-  public type: Type;
+  public type: IType;
   public id?: String;
   public isConst: boolean;
   public value: any;
 
-  constructor(type: Type, value: any, id?:String, isConst = false) {
+  constructor(type: IType, value: any, id?:String, isConst = false) {
     this.type = type;
     this.id = id;
     this.isConst = isConst

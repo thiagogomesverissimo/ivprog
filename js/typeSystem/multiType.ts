@@ -7,11 +7,11 @@ export class MultiType implements IType {
   }
 
   get value () {
-    return null;
+    return undefined;
   }
 
   get ord () {
-    return null;
+    return undefined;
   }
 
   stringInfo () {

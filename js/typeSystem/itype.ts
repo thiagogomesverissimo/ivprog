@@ -1,8 +1,8 @@
 export interface IType {
 
-  value: String | null;
+  value?: String;
 
-  ord: number | null;
+  ord?: number;
 
   stringInfo (): any[];
 

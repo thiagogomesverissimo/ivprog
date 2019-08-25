@@ -1,5 +1,5 @@
 import { IStoreValue } from "./istore_value";
-import { Type } from "../../typeSystem/type";
+import { Type } from "../../../typeSystem/type";
 
 export class StoreValueRef implements IStoreValue {
 

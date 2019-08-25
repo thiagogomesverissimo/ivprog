@@ -1,6 +1,5 @@
 import { StoreObject } from './storeObject';
-import { Location } from '../../memory/location';
-import { IStoreValue } from './istore_value';
+import { StoreValueRef } from './value/store_value_ref';
 
 export class StoreObjectRef extends StoreObject {
 
@@ -10,8 +9,8 @@ export class StoreObjectRef extends StoreObject {
    * 
    * @param {StoreObject} stoValue 
    */
-  constructor (stoValue: IStoreValue, loc_address: number) {
-    super(stoValue.type, loc_address, false);
+  constructor (stoValue: StoreValueRef) {
+    super(stoValue.type, stoValue.getRefAddress(), false);
     this.refObj = stoValue.id!;
   }
 

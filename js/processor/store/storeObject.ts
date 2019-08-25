@@ -1,10 +1,10 @@
 import { Location } from "../../memory/location";
-import { Type } from '../../typeSystem/type';
-import { IStoreValue } from "./istore_value";
+import { IType } from "../../typeSystem/itype";
+import { IStoreValue } from "./value/istore_value";
 
 export class StoreObject {
 
-  private _type: Type;
+  private _type: IType;
   private _loc_address: number;
   private _readOnly: boolean;
   private _id?: String;
@@ -15,7 +15,7 @@ export class StoreObject {
    * @param {Number} loc_address 
    * @param {Boolean} readOnly 
    */
-  constructor (type: Type, loc_address: number, readOnly = false) {
+  constructor (type: IType, loc_address: number, readOnly = false) {
     this._loc_address = loc_address;
     this._type = type;
     this._readOnly = readOnly;
@@ -24,7 +24,6 @@ export class StoreObject {
 
   setID (id: String) {
     this._id = id;
-    Location.updateAddress(this._loc_address, this.value);
   }
 
   get id () {
