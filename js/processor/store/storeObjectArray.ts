@@ -3,30 +3,36 @@ import { ArrayType } from '../../typeSystem/array_type';
 import { ArrayStoreValue } from './value/array_store_value';
 import { Location } from "../../memory/location";
 import { IStoreValue } from './value/istore_value';
+import { StoreValue } from './value/store_value';
 
 export class StoreObjectArray extends StoreObject {
 
-  static get WRONG_LINE_NUMBER () {
-    return 1;
+  constructor (type: ArrayType, private _lines:number, private _columns:number, loc_address: number, readOnly = false) {
+    super(type, loc_address, readOnly);
   }
 
-  static get WRONG_TYPE () {
-    return 2;
+  get lines () {
+    const num = Location.find(this._lines)!.value;
+    return num;
   }
 
-  static get WRONG_COLUMN_NUMBER () {
-    return 3;
+  getLineAddress () {
+    return this._lines;
   }
 
-  constructor (type: ArrayType, public lines:number, public columns:number, private addresses:number[], readOnly = false) {
-    super(type, -1, readOnly);
+  get columns () {
+    const num = Location.find(this._columns)!.value;
+    return num;
+  }
 
+  getColumnAddress () {
+    return this._columns;
   }
 
   isCompatible (another: IStoreValue): boolean {
     if(another instanceof ArrayStoreValue) {
-      if((this.isVector && another.isVector) ||
-        (!this.isVector && !another.isVector)) {
+      const cols = another.columns == null ? 0 :  another.columns;
+      if(this.lines === another.lines && this.columns === cols) {
           return super.isCompatible(another);
       }
     }
@@ -36,6 +42,7 @@ export class StoreObjectArray extends StoreObject {
   get isVector () {
     return (this.type as ArrayType).dimensions === 1;
   }
+
   /**@override 
      * Returns the list of values stored by this array.
      * All returned values are compatible with @prop{StoreObject.type}
@@ -61,8 +68,17 @@ export class StoreObjectArray extends StoreObject {
     return bool;
   }
 
+  /**
+   * @override
+   * 
+   * Returns the address that contains a list of all addresses of the values present in the array
+   */
   get locAddress (): number {
-    throw new Error("!!!Internal Error: Cannot access locAddress property of StoreObjectArray");
+    return super.locAddress;
+  }
+
+  protected get addresses (): number[] {
+    return Location.find(this.locAddress)!.value;
   }
 
   getAt (line: number, column?: number): any {
@@ -87,8 +103,12 @@ export class StoreObjectArray extends StoreObject {
     return address.value;
   }
 
-  setAt (value: any, line:number, column?: number): void {
-    if(!(this.type as ArrayType).canAccept(value.type)) {
+  setAt (value: StoreValue, line:number, column?: number): void {
+    let used_dims = 1;
+    if(column != null) {
+      used_dims += 1;
+    }
+    if(!(this.type as ArrayType).canAccept(value.type, used_dims)) {
       throw new Error("!!!Internal Error: Attempting to insert an invalid value inside array "+this.id);
     }
     if(this.isVector) {
@@ -101,11 +121,11 @@ export class StoreObjectArray extends StoreObject {
       throw new Error("!!!Internal Error: Attempting to insert a line into matrix "+ this.id );
     }
     const pos = this.getIndexOf(line, column);
-    Location.updateAddress(this.addresses[pos], value);
+    Location.updateAddress(this.addresses[pos], value.get());
   }
 
-  private getIndexOf (line: number, column: number): number {
-    return line * this.lines + column;
+  protected getIndexOf (line: number, column: number): number {
+    return line * this.columns + column;
   }
 
   getLocAddressOf (line: number, column?: number): number | number[] {

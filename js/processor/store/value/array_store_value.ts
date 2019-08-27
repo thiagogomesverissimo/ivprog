@@ -33,7 +33,8 @@ export class ArrayStoreValue implements IStoreValue {
    * @param column 
    */
   getAt (line: number, column?: number): IStoreValue {
-    if(this.isVector) {
+    console.log("Column ", column);
+    if(this.isVector()) {
       if(column != null) {
         throw new Error(this.id + " is not a matrix!");
       }
@@ -47,35 +48,43 @@ export class ArrayStoreValue implements IStoreValue {
       }
       const array_type = this.type as ArrayType
       const vector_type = new ArrayType(array_type.innerType as Type, array_type.dimensions - 1);
-      return new ArrayStoreValue(vector_type, values, this.columns!, undefined, this.id, this.isConst);
+      return new ArrayStoreValue(vector_type, values, this.columns!, 0, this.id, this.isConst);
     }
     const index = line * this.lines + column;
     console.log("Get at: ",index);
     return this.values[index];
   }
 
-  /**
-   * @deprecated
-   * Potential not necessary since array access is occuring directly in the StoreObject
-   * @param line 
-   * @param column 
-   */
   setAt (value: IStoreValue, line:number, column?: number): void {
-    if(!(this.type as ArrayType).canAccept(value.type)) {
+    let used_dims = 1;
+    if(column != null) {
+      used_dims += 1;
+    }
+    let actual_line = line;
+    let actual_column = column;
+    if(!(this.type as ArrayType).canAccept(value.type, used_dims)) {
       throw new Error("!!!Internal Error: Attempting to insert an invalid value inside array "+this.id);
     }
     if(this.isVector) {
       if(column != null) {
         throw new Error(this.id + " is not a matrix!");
       }
-      column = line;
-      line = 0;
+      actual_column = actual_line;
+      actual_line = 0;
     } else if (column == null) {
-      throw new Error("!!!Internal Error: Attempting to insert line into matrix "+ this.id );
+      if(!(value instanceof ArrayStoreValue)) {
+        throw new Error("Attempting to insert a single value as a line of matrix " + this.id);
+      }
+      const actual_values = value.get()
+      for(let i = 0; i < this.columns!; i += 1) {
+        const pos = actual_line * this.columns! + i;
+        const val = actual_values[i]
+        this.values[pos] = new StoreValueAddress(value.type, val.get(), actual_line, i, this.id, this.isConst);
+      }
     }
-    const pos = line * this.lines + column;
-    // TODO - fix this casting
-    this.values[pos] = value as StoreValueAddress;
+    const columns =  this.columns == null ? 0 : this.columns;
+    const pos = actual_line * columns + actual_column!;
+    this.values[pos] = new StoreValueAddress(value.type, value.get(), line, column, this.id, this.isConst);
   }
 
   inStore () {

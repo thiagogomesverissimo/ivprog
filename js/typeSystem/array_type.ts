@@ -39,11 +39,12 @@ export class ArrayType implements IType {
     return undefined;
   }
 
-  canAccept (another: IType) {
+  canAccept (another: IType, used_dims: number) {
+    const free_dims = this.dimensions - used_dims;
     if(another instanceof ArrayType) {
-      return false; // return this.dimensions > another.dimensions && this.innerType.isCompatible(another.innerType);
+      return free_dims == another.dimensions && this.innerType.isCompatible(another.innerType);
     } else {
-      return this.dimensions == 1 && this.innerType.isCompatible(another);
+      return free_dims == 0 && this.innerType.isCompatible(another);
     }
   }
 }
