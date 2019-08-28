@@ -18,7 +18,7 @@ class LocationHolder {
    */
   allocate (value:any) : number {
     const id = this.address_id;
-    console.log("Allocation address "+ id);
+    // console.log("Allocation address "+ id);
     const address = new Address(id, value);
     this.data.push(address);
     this.address_id += 1;
@@ -31,7 +31,7 @@ class LocationHolder {
    */
   deallocate (id: number) : boolean {
     const index = this.findIndex(id);
-    console.log("Deallocation address "+ id);
+    // console.log("Deallocation address "+ id);
     if(index !== -1) {
       this.data.splice(index, 1);
       return true;
@@ -47,7 +47,7 @@ class LocationHolder {
   find (id: number): Address | undefined {
     let beg = 0
     let end = this.data.length;
-    console.log("Finding address "+id);
+    // console.log("Finding address "+id);
     while (beg < end) {
       const med = Math.floor((beg + end)/2);
       const address = this.getAddressAt(med);
