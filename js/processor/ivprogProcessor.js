@@ -1,25 +1,23 @@
 import { Store } from './store/store';
-import { StoreObject } from './store/storeObject';
-import { StoreObjectArray } from './store/storeObjectArray';
-import { StoreObjectRef } from './store/storeObjectRef';
 import { Modes } from './modes';
 import { Context } from './context';
-import { Types } from './../typeSystem/types';
+import { Types, fromOrdToType } from './../typeSystem/types';
 import { Operators } from './../ast/operators';
 import { LanguageDefinedFunction } from './definedFunctions';
 import { resultTypeAfterInfixOp, resultTypeAfterUnaryOp } from './compatibilityTable';
 import * as Commands from './../ast/commands/';
 import * as Expressions from './../ast/expressions/';
-import { StoreObjectArrayAddress } from './store/storeObjectArrayAddress';
-import { StoreObjectArrayAddressRef } from './store/storeObjectArrayAddressRef';
 import { ArrayType } from './../typeSystem/array_type';
 import { convertToString } from '../typeSystem/parsers';
 import { Config } from '../util/config';
-import Decimal from 'decimal.js';
 import { ProcessorErrorFactory } from './error/processorErrorFactory';
 import { RuntimeError } from './error/runtimeError';
-import { Type } from '../typeSystem/type';
-import { Literal } from '../ast/expressions/literal';
+import { Location } from '../memory/location';
+import { StoreValue } from './store/value/store_value';
+import { StoreValueRef } from './store/value/store_value_ref';
+import { ArrayStoreValue } from './store/value/array_store_value';
+import { ArrayStoreValueRef } from './store/value/array_store_value_ref';
+import { StoreValueAddress } from './store/value/store_value_address';
 
 export class IVProgProcessor {
 
@@ -88,6 +86,7 @@ export class IVProgProcessor {
 
   interpretAST () {
     this.prepareState();
+    Location.clear();
     return this.initGlobal().then( _ => {
       const mainFunc = this.findMainFunction();
       if(mainFunc === null) {
@@ -111,13 +110,13 @@ export class IVProgProcessor {
   findFunction (name) {
     if(name.match(/^\$.+$/)) {
       const fun = LanguageDefinedFunction.getFunction(name);
-      if(!!!fun) {
+      if(!fun) {
         throw ProcessorErrorFactory.not_implemented(name);
       }
       return fun;
     } else {
       const val = this.ast.functions.find( v => v.name === name);
-      if (!!!val) {
+      if (!val) {
         throw ProcessorErrorFactory.function_missing(name);
       }
       return val;
@@ -126,88 +125,100 @@ export class IVProgProcessor {
 
   runFunction (func, actualParameters, store) {
     const funcName = func.isMain ? IVProgProcessor.MAIN_INTERNAL_ID : func.name;
-    let funcStore = new Store(funcName);
+    const funcStore = new Store(funcName);
     funcStore.extendStore(this.globalStore);
-    let returnStoreObject = null;
+    let dimensions = 0;
+    let type_ord = 0;
     if(func.returnType instanceof ArrayType) {
-      if(func.returnType.dimensions > 1) {
-        returnStoreObject = new StoreObjectArray(func.returnType,-1,-1,[[]]);
-      } else {
-        returnStoreObject = new StoreObjectArray(func.returnType,-1,null,[]);
-      }
+      // multi dimensional return...
+      dimensions = func.returnType.dimensions;
+      type_ord = func.returnType.innerType.ord;
     } else {
-      returnStoreObject = new StoreObject(func.returnType, null);
+      type_ord = func.returnType.ord;
     }
-    funcStore.insertStore('$', returnStoreObject);
+    funcStore.insertStore("$dim", new StoreValue(Types.INTEGER, dimensions));
+    funcStore.insertStore("$type", new StoreValue(Types.INTEGER, type_ord));
     const newFuncStore$ = this.associateParameters(func.formalParameters, actualParameters, store, funcStore);
-    const outerRef = this;
     return newFuncStore$.then(sto => {
       this.context.push(Context.FUNCTION);
       this.stores.push(sto);
       return this.executeCommands(sto, func.variablesDeclarations)
-        .then(stoWithVars => outerRef.executeCommands(stoWithVars, func.commands)).then(finalSto => {
-          outerRef.stores.pop();
-          outerRef.context.pop();
+        .then(stoWithVars => this.executeCommands(stoWithVars, func.commands)).then(finalSto => {
+          this.stores.pop();
+          this.context.pop();
           return finalSto;
         });
     });
   }
 
-  associateParameters (formalList, actualList, callerStore, calleeStore) {
-    const funcName = calleeStore.name === IVProgProcessor.MAIN_INTERNAL_ID ? 
-      LanguageDefinedFunction.getMainFunctionName() : calleeStore.name;
+  associateParameters (formal_params, effective_params, caller_store, callee_store) {
+    const funcName = callee_store.name === IVProgProcessor.MAIN_INTERNAL_ID ? 
+      LanguageDefinedFunction.getMainFunctionName() : callee_store.name;
 
-    if (formalList.length != actualList.length) {
-      throw ProcessorErrorFactory.invalid_parameters_size(funcName, formalList.length, actualList.length);
+    if (formal_params.length != effective_params.length) {
+      throw ProcessorErrorFactory.invalid_parameters_size(funcName, formal_params.length, effective_params.length);
     }
-    const promises$ = actualList.map(actualParameter => this.evaluateExpression(callerStore, actualParameter));
+    const promises$ = effective_params.map(actual_param => this.evaluateExpression(caller_store, actual_param));
     return Promise.all(promises$).then(values => {
       for (let i = 0; i < values.length; i++) {
-        const stoObj = values[i];
-        // console.log(calleeStore.name);
-        // console.log(stoObj);
-        const exp = actualList[i];
+        const sto_value = values[i];
+        // console.log(callee_store.name);
+        // console.log(sto_value);
+        const exp = effective_params[i];
         let shouldTypeCast = false;
-        const formalParameter = formalList[i];
-        if(!formalParameter.type.isCompatible(stoObj.type)) {
+        const formalParameter = formal_params[i];
+        if(!formalParameter.type.isCompatible(sto_value.type)) {
           if (Config.enable_type_casting && !formalParameter.byRef
-            && Store.canImplicitTypeCast(formalParameter.type, stoObj.type)) {
+            && Store.canImplicitTypeCast(formalParameter.type, sto_value.type)) {
               shouldTypeCast =  true;
           } else {
             throw ProcessorErrorFactory.invalid_parameter_type(funcName, exp.toString());
           }
         }
 
-        if(formalParameter.byRef && !stoObj.inStore) {
+        if(formalParameter.byRef && !sto_value.inStore()) {
           throw ProcessorErrorFactory.invalid_ref(funcName, exp.toString());
         }
 
         if(formalParameter.byRef) {
+          const realObj = caller_store.getStoreObject(sto_value.id);
           let ref = null;
-          if (stoObj instanceof StoreObjectArrayAddress) {
-            ref = new StoreObjectArrayAddressRef(stoObj);
+          if(sto_value instanceof ArrayStoreValue) {
+            // it's a vector or matrix...
+            const values = sto_value.get();
+            const array_type = sto_value.type;
+            const addresses = values.map( v => realObj.getLocAddressOf(v.line, v.column));
+            const columns = sto_value.isVector() ? 0 : sto_value.columns;
+            ref = new ArrayStoreValueRef(array_type, values, addresses, sto_value.lines, columns, realObj.id);
           } else {
-            ref = new StoreObjectRef(stoObj.id, callerStore);
+            if(sto_value instanceof StoreValueAddress) {
+              const line = sto_value.line;
+              const column = sto_value.column;
+              ref = new StoreValueRef(sto_value.type, sto_value.get(),
+                realObj.getLocAddressOf(line, column), realObj.id);
+              ref.setReferenceDimension(realObj.type.dimensions);
+            } else {
+              ref = new StoreValueRef(sto_value.type, sto_value.get(), realObj.locAddress, realObj.id);
+            }
           }
-          calleeStore.insertStore(formalParameter.id, ref);
+          callee_store.insertStore(formalParameter.id, ref);
         } else {
-          let realValue = this.parseStoreObjectValue(stoObj);
+          let realValue = sto_value;
           if (shouldTypeCast) {
             realValue = Store.doImplicitCasting(formalParameter.type, realValue);
           }
-          calleeStore.insertStore(formalParameter.id, realValue);
+          callee_store.insertStore(formalParameter.id, realValue);
         }
       }
-      return calleeStore;
+      return callee_store;
     });
   }
 
   executeCommands (store, cmds) {
     // helper to partially apply a function, in this case executeCommand
-    const outerRef = this;
     const partial = (fun, cmd) => (sto) => fun(sto, cmd);
     return cmds.reduce((lastCommand, next) => {
-      const nextCommand = partial(outerRef.executeCommand.bind(outerRef), next);
+      const nextCommand = partial(this.executeCommand.bind(this), next);
       return lastCommand.then(nextCommand);
     }, Promise.resolve(store));
   }
@@ -222,7 +233,6 @@ export class IVProgProcessor {
     } else if(this.checkContext(Context.BREAKABLE) && store.mode === Modes.BREAK) {
       return Promise.resolve(store);
     }
-
     if (cmd instanceof Commands.Declaration) {
       return this.executeDeclaration(store, cmd);
     } else if (cmd instanceof Commands.ArrayIndexAssign) {
@@ -244,8 +254,7 @@ export class IVProgProcessor {
     } else if (cmd instanceof Commands.Switch) {
       return this.executeSwitch(store, cmd);
     } else if (cmd instanceof Expressions.FunctionCall) {
-      
-      return this.executeFunctionCall(store, cmd);
+      return this.executeFunctionCall(store, cmd);     
     } else if (cmd instanceof Commands.SysCall) {
       return this.executeSysCall(store, cmd);
     } else {
@@ -267,6 +276,7 @@ export class IVProgProcessor {
     }
     return this.runFunction(func, cmd.actualParameters, store)
       .then(sto => {
+        sto.destroy();
         if(!Types.VOID.isCompatible(func.returnType) && sto.mode !== Modes.RETURN) {
           const funcName = func.name === IVProgProcessor.MAIN_INTERNAL_ID ? 
             LanguageDefinedFunction.getMainFunctionName() : func.name;
@@ -274,23 +284,22 @@ export class IVProgProcessor {
         } else {
           return store;
         }
-      })
+      });
   }
 
   executeSwitch (store, cmd) {
     this.context.push(Context.BREAKABLE);
-    const outerRef = this;
     const caseSequence = cmd.cases.reduce( (prev,next) => {
       return prev.then( tuple => {
-        if(outerRef.ignoreSwitchCases(tuple[1])) {
+        if(this.ignoreSwitchCases(tuple[1])) {
           return Promise.resolve(tuple);
         } else if(tuple[0] || next.isDefault) {
-          return outerRef.executeCommands(tuple[1], next.commands)
+          return this.executeCommands(tuple[1], next.commands)
             .then(nSto => Promise.resolve([true, nSto]));
         } else {
           const equalityInfixApp = new Expressions.InfixApp(Operators.EQ, cmd.expression, next.expression);
           equalityInfixApp.sourceInfo = next.sourceInfo;
-          return outerRef.evaluateExpression(tuple[1],equalityInfixApp).then(stoObj => stoObj.value)
+          return this.evaluateExpression(tuple[1],equalityInfixApp).then(stoObj => stoObj.get())
             .then(isEqual => {
               if (isEqual) {
                 return this.executeCommands(tuple[1], next.commands)
@@ -303,7 +312,7 @@ export class IVProgProcessor {
       });
     }, Promise.resolve([false, store]));
     return caseSequence.then(tuple => {
-      outerRef.context.pop();
+      this.context.pop();
       const newStore = tuple[1];
       if (newStore.mode === Modes.BREAK) {
         newStore.mode = Modes.RUN;
@@ -331,36 +340,35 @@ export class IVProgProcessor {
   }
 
   executeDoWhile (store, cmd) {
-    const outerRef = this;
     try {
-      outerRef.loopTimers.push(Date.now());
-      outerRef.context.push(Context.BREAKABLE);
-      const $newStore = outerRef.executeCommands(store, cmd.commands);
+      this.loopTimers.push(Date.now());
+      this.context.push(Context.BREAKABLE);
+      const $newStore = this.executeCommands(store, cmd.commands);
       return $newStore.then(sto => {
         if(sto.mode === Modes.BREAK) {
-          outerRef.context.pop();
+          this.context.pop();
           sto.mode = Modes.RUN;
-          outerRef.loopTimers.pop();
+          this.loopTimers.pop();
           return sto;
         }
-        const $value = outerRef.evaluateExpression(sto, cmd.expression);
+        const $value = this.evaluateExpression(sto, cmd.expression);
         return $value.then(vl => {
           if (!vl.type.isCompatible(Types.BOOLEAN)) {
             return Promise.reject(ProcessorErrorFactory.loop_condition_type_full(cmd.sourceInfo));
           }
-          if (vl.value) {
-            outerRef.context.pop();
-            for (let i = 0; i < outerRef.loopTimers.length; i++) {
-              const time = outerRef.loopTimers[i];
+          if (vl.get()) {
+            this.context.pop();
+            if(this.loopTimers.length > 0) {
+              const time = this.loopTimers[0];
               if(Date.now() - time >= IVProgProcessor.LOOP_TIMEOUT) {
-                outerRef.forceKill = true;
+                this.forceKill = true;
                 return Promise.reject(ProcessorErrorFactory.endless_loop_full(cmd.sourceInfo));
               }
             }
-            return outerRef.executeCommand(sto, cmd);
+            return this.executeCommand(sto, cmd);
           } else {
-            outerRef.context.pop();
-            outerRef.loopTimers.pop();
+            this.context.pop();
+            this.loopTimers.pop();
             return sto;
           }
         })
@@ -371,34 +379,33 @@ export class IVProgProcessor {
   }
 
   executeWhile (store, cmd) {
-    const outerRef = this;
     try {
-      outerRef.loopTimers.push(Date.now());
-      outerRef.context.push(Context.BREAKABLE);
-      const $value = outerRef.evaluateExpression(store, cmd.expression);
+      this.loopTimers.push(Date.now());
+      this.context.push(Context.BREAKABLE);
+      const $value = this.evaluateExpression(store, cmd.expression);
       return $value.then(vl => {
         if(vl.type.isCompatible(Types.BOOLEAN)) {
-          if(vl.value) {
-            const $newStore = outerRef.executeCommands(store, cmd.commands);
+          if(vl.get()) {
+            const $newStore = this.executeCommands(store, cmd.commands);
             return $newStore.then(sto => {
-              outerRef.context.pop();
+              this.context.pop();
               if (sto.mode === Modes.BREAK) {
-                outerRef.loopTimers.pop();
+                this.loopTimers.pop();
                 sto.mode = Modes.RUN;
                 return sto;
               }
-              for (let i = 0; i < outerRef.loopTimers.length; i++) {
-                const time = outerRef.loopTimers[i];
+              if (this.loopTimers.length > 0) {
+                const time = this.loopTimers[0];
                 if(Date.now() - time >= IVProgProcessor.LOOP_TIMEOUT) {
-                  outerRef.forceKill = true;
+                  this.forceKill = true;
                   return Promise.reject(ProcessorErrorFactory.endless_loop_full(cmd.sourceInfo));
                 }
               }
-              return outerRef.executeCommand(sto, cmd);
+              return this.executeCommand(sto, cmd);
             });
           } else {
-            outerRef.context.pop();
-            outerRef.loopTimers.pop();
+            this.context.pop();
+            this.loopTimers.pop();
             return store;
           }
         } else {
@@ -416,7 +423,7 @@ export class IVProgProcessor {
       const $value = this.evaluateExpression(store, cmd.condition);
       return $value.then(vl => {
         if(vl.type.isCompatible(Types.BOOLEAN)) {
-          if(vl.value) {
+          if(vl.get()) {
             return this.executeCommands(store, cmd.ifTrue.commands);
           } else if( cmd.ifFalse !== null){
             if(cmd.ifFalse instanceof Commands.IfThenElse) {
@@ -438,24 +445,28 @@ export class IVProgProcessor {
 
   executeReturn (store, cmd) {
     try {
-      const funcType = store.applyStore('$').type;
+      const return_type_ord = store.applyStore('$type').get();
+      const return_dim = store.applyStore('$dim').get();
+      let funcType = fromOrdToType(return_type_ord).getOrElse(Types.UNDEFINED);
+      if(return_dim > 0) {
+        funcType = new ArrayType(funcType, return_dim);
+      }
       const $value = this.evaluateExpression(store, cmd.expression);
       const funcName = store.name === IVProgProcessor.MAIN_INTERNAL_ID ? 
         LanguageDefinedFunction.getMainFunctionName() : store.name;
-      return $value.then(vl => {
+      return $value.then(value => {
 
-        if(vl === null && funcType.isCompatible(Types.VOID)) {
+        if(value === null && funcType.isCompatible(Types.VOID)) {
           store.mode = Modes.RETURN;
           return Promise.resolve(store);
         }
 
-        if (vl === null || !funcType.isCompatible(vl.type)) {
+        if (value === null || !funcType.isCompatible(value.type)) {
           const stringInfo = funcType.stringInfo();
           const info = stringInfo[0];
           return Promise.reject(ProcessorErrorFactory.invalid_return_type_full(funcName, info.type, info.dim, cmd.sourceInfo));
         } else {
-          let realValue = this.parseStoreObjectValue(vl);
-          store.updateStore('$', realValue);
+          store.insertStore('$', value);
           store.mode = Modes.RETURN;
           return Promise.resolve(store);
         }
@@ -477,9 +488,12 @@ export class IVProgProcessor {
   executeAssign (store, cmd) {
     try {
       const inStore = store.applyStore(cmd.id);
+      if(inStore.isConst) {
+        throw ProcessorErrorFactory.invalid_const_assignment_full(cmd.id, cmd.sourceInfo);
+      }
       const $value = this.evaluateExpression(store, cmd.expression);
       return $value.then( vl => {
-        let realValue = this.parseStoreObjectValue(vl);
+        let realValue = vl;
         if(!inStore.type.isCompatible(realValue.type)) {
           if(Config.enable_type_casting && Store.canImplicitTypeCast(inStore.type, vl.type)) {
             realValue = Store.doImplicitCasting(inStore.type, realValue);
@@ -487,6 +501,14 @@ export class IVProgProcessor {
             const stringInfo = inStore.type.stringInfo()
             const info = stringInfo[0]
             return Promise.reject(ProcessorErrorFactory.incompatible_types_full(info.type, info.dim, cmd.sourceInfo));
+          }
+        }
+
+        if(inStore instanceof ArrayStoreValue) {
+          const columns = realValue.columns == null ? 0 : realValue.columns;
+          if(inStore.lines !== realValue.lines || inStore.columns !== columns){
+            // TODO better error message
+            throw new Error("exp exceeds the number of elements of the vector");
           }
         }
         
@@ -500,27 +522,30 @@ export class IVProgProcessor {
 
   executeArrayIndexAssign (store, cmd) {
     const mustBeArray = store.applyStore(cmd.id);
+    let used_dims = 0;
+    if(mustBeArray.isConst) {
+      throw ProcessorErrorFactory.invalid_const_assignment_full(cmd.id, cmd.sourceInfo);
+    }
     if(!(mustBeArray.type instanceof ArrayType)) {
       return Promise.reject(ProcessorErrorFactory.invalid_array_access_full(cmd.id, cmd.sourceInfo));
     }
     const line$ = this.evaluateExpression(store, cmd.line);
     const column$ = this.evaluateExpression(store, cmd.column);
     const value$ =  this.evaluateExpression(store, cmd.expression);
-    return Promise.all([line$, column$, value$]).then(results => {
-      const lineSO = results[0];
-      if(!Types.INTEGER.isCompatible(lineSO.type)) {
+    return Promise.all([line$, column$, value$]).then(([line_sv, column_sv, value]) => {
+      if(!Types.INTEGER.isCompatible(line_sv.type)) {
         return Promise.reject(ProcessorErrorFactory.array_dimension_not_int_full(cmd.sourceInfo));
       }
-      const line = lineSO.number;
-      const columnSO = results[1];
-      let column = null
-      if (columnSO !== null) {
-        if(!Types.INTEGER.isCompatible(columnSO.type)) {
+      const line = line_sv.get().toNumber();
+      used_dims += 1;
+      let column = undefined;
+      if (column_sv != null) {
+        if(!Types.INTEGER.isCompatible(column_sv.type)) {
           return Promise.reject(ProcessorErrorFactory.array_dimension_not_int_full(cmd.sourceInfo));
         }
-        column = columnSO.number;
+        column = column_sv.get().toNumber();
+        used_dims += 1;
       }
-      const value = this.parseStoreObjectValue(results[2]);
       let actualValue = value;
       if (line >= mustBeArray.lines) {
         if(mustBeArray.isVector) {
@@ -531,10 +556,10 @@ export class IVProgProcessor {
       } else if (line < 0) {
         throw ProcessorErrorFactory.array_dimension_not_positive_full(cmd.sourceInfo);
       }
-      if (column !== null && mustBeArray.columns === null ){
+      if (column != null && mustBeArray.columns === 0 ){
         return Promise.reject(ProcessorErrorFactory.vector_not_matrix_full(cmd.id, cmd.sourceInfo));
       }
-      if(column !== null ) {
+      if(column != null ) {
         if (column >= mustBeArray.columns) {
           return Promise.reject(ProcessorErrorFactory.matrix_column_outbounds_full(cmd.id, column,mustBeArray.columns, cmd.sourceInfo));
         } else if (column < 0) {
@@ -542,35 +567,29 @@ export class IVProgProcessor {
         }
       }
 
-      const newArray = Object.assign(new StoreObjectArray(null,null,null), mustBeArray);
-      if (column !== null) {
-        if (!newArray.type.canAccept(value.type)) {
-          if(!Config.enable_type_casting || !Store.canImplicitTypeCast(mustBeArray.type.innerType, value.type)) {
-            const type = mustBeArray.type.innerType;
-            const stringInfo = type.stringInfo();
-            const info = stringInfo[0];
-            const exp = cmd.expression.toString();
-            return Promise.reject(ProcessorErrorFactory.incompatible_types_full(info.type, info.dim, cmd.sourceInfo));
-          }
-          actualValue = Store.doImplicitCasting(mustBeArray.type.innerType, value);
+      if (!mustBeArray.type.canAccept(value.type, used_dims)) {
+        if(!Config.enable_type_casting || !Store.canImplicitTypeCast(mustBeArray.type.innerType, value.type)) {
+          const type = mustBeArray.type.innerType;
+          const stringInfo = type.stringInfo();
+          const info = stringInfo[0];
+          // const exp = cmd.expression.toString();
+          return Promise.reject(ProcessorErrorFactory.incompatible_types_full(info.type, info.dim, cmd.sourceInfo));
         }
-        newArray.value[line].value[column] = actualValue;
-        store.updateStore(cmd.id, newArray);
-      } else {
-        if(!newArray.type.canAccept(value.type)) {
-          if(!Config.enable_type_casting || !Store.canImplicitTypeCast(mustBeArray.type.innerType, value.type)) {
-            const type = mustBeArray.type;
-            const stringInfo = type.stringInfo();
-            const info = stringInfo[0];
-            const exp = cmd.expression.toString();
-            return Promise.reject(ProcessorErrorFactory.incompatible_types_array_full(exp,info.type, info.dim-1, cmd.sourceInfo));
-          }
-          actualValue = Store.doImplicitCasting(mustBeArray.type.innerType, value);
-        }
-        newArray.value[line] = actualValue;
-        store.updateStore(cmd.id, newArray);
+        actualValue = Store.doImplicitCasting(mustBeArray.type.innerType, value);
       }
-      return store;
+
+      const current_value = mustBeArray.getAt(line, column);
+      console.log(current_value);
+      if(current_value instanceof ArrayStoreValue) {
+        if(current_value.lines !== actualValue.lines || current_value.columns !== actualValue.columns){
+          // TODO better error message
+          throw new Error("exp exceeds the number of elements of the vector");
+        }
+      }
+
+      // mustBeArray.setAt(actualValue, line, column);
+      // store.updateStore(cmd.id, mustBeArray);
+      return store.updateStoreArray(cmd.id,actualValue, line, column);
     });
   }
 
@@ -583,87 +602,29 @@ export class IVProgProcessor {
     try {
       let $value = Promise.resolve(null);
       if(cmd instanceof Commands.ArrayDeclaration) {
-        if(cmd.initial !== null) {
-          // array can only be initialized by a literal....
-          $value = this.evaluateArrayLiteral(store, cmd.initial, cmd.type);
-        }
-        const $lines = this.evaluateExpression(store, cmd.lines);
-        const $columns = cmd.columns === null ? null: this.evaluateExpression(store, cmd.columns);
-        return Promise.all([$lines, $columns, $value]).then(values => {
-          const lineSO = values[0];
-          if(!Types.INTEGER.isCompatible(lineSO.type)) {
-            return Promise.reject(ProcessorErrorFactory.array_dimension_not_int_full(cmd.sourceInfo));
-          }
-          const line = lineSO.number;
-          if(line < 0) {
-            throw ProcessorErrorFactory.array_dimension_not_positive_full(cmd.sourceInfo);
-          }
-          const columnSO = values[1];
-          let column = null
-          if (columnSO !== null) {
-            if(!Types.INTEGER.isCompatible(columnSO.type)) {
-              return Promise.reject(ProcessorErrorFactory.array_dimension_not_int_full(cmd.sourceInfo));
-            }
-            column = columnSO.number;
-            if(column < 0) {
-              throw ProcessorErrorFactory.array_dimension_not_positive_full(cmd.sourceInfo);
-            }
-          }
-          const value = values[2];
-          const temp = new StoreObjectArray(cmd.type, line, column, null);
-          store.insertStore(cmd.id, temp);
-          let realValue = value;
-          if (value !== null) {
-            if(value instanceof StoreObjectArrayAddress) {
-              if(value.type instanceof ArrayType) {
-                realValue = Object.assign(new StoreObjectArray(null,null,null), value.refValue);
-              } else {
-                realValue = Object.assign(new StoreObject(null,null), value.refValue);
-              }
-            }
-          } else {
-            realValue = new StoreObjectArray(cmd.type, line, column, [])
-            if(column !== null) {
-              for (let i = 0; i < line; i++) {
-                realValue.value.push(new StoreObjectArray(new ArrayType(cmd.type.innerType, 1), column, null, []));
-              }
-            }
-          }
-          realValue.readOnly = cmd.isConst;
-          store.updateStore(cmd.id, realValue);
-          return store;
-        });
-        
+        return this.executeArrayDeclaration(store, cmd);
       } else {
         if(cmd.initial !== null) {
           $value = this.evaluateExpression(store, cmd.initial);
         }
-        const temp = new StoreObject(cmd.type, null);
-        store.insertStore(cmd.id, temp);
         return $value.then(vl => {
           let realValue = vl;
+          let temp = null;
           if (vl !== null) {
             if(!vl.type.isCompatible(cmd.type)) {
               if(Config.enable_type_casting && Store.canImplicitTypeCast(cmd.type, vl.type)) {
                 realValue = Store.doImplicitCasting(cmd.type, realValue);
               } else {
-                const stringInfo = typeInfo.type.stringInfo();
+                const stringInfo = vl.type.stringInfo();
                 const info = stringInfo[0];
                 return Promise.reject(ProcessorErrorFactory.incompatible_types_full(info.type, info.dim, cmd.sourceInfo));
               }
             }
-            if(vl instanceof StoreObjectArrayAddress) {
-              if(vl.type instanceof ArrayType) {
-                return Promise.reject(new Error("!!!Critical Error: Compatibility check failed, a Type accepts a ArrayType"))
-              } else {
-                realValue = Object.assign(new StoreObject(null,null), vl.refValue);
-              }
-            }
+            temp = new StoreValue(cmd.type, realValue.get(), null, cmd.isConst);
           } else {
-            realValue = new StoreObject(cmd.type, 0);
+            temp = new StoreValue(cmd.type, null, null, cmd.isConst);
           }
-          realValue.readOnly = cmd.isConst;
-          store.updateStore(cmd.id, realValue);
+          store.insertStore(cmd.id, temp);
           return store;
         });
       }
@@ -672,8 +633,51 @@ export class IVProgProcessor {
     }
   }
 
-   evaluateExpression (store, exp) {
+  /**
+   * 
+   * @param {Store} store 
+   * @param {Commands.ArrayDeclaration} cmd 
+   */
+  executeArrayDeclaration (store, cmd) {
+    const $lines = this.evaluateExpression(store, cmd.lines);
+    const $columns = cmd.columns === null ? null: this.evaluateExpression(store, cmd.columns);
+    return Promise.all([$lines, $columns]).then(([line_sv, column_sv]) => {
+      if(!Types.INTEGER.isCompatible(line_sv.type)) {
+        return Promise.reject(ProcessorErrorFactory.array_dimension_not_int_full(cmd.sourceInfo));
+      }
+      const line = line_sv.get().toNumber();
+      if(line < 0) {
+        throw ProcessorErrorFactory.array_dimension_not_positive_full(cmd.sourceInfo);
+      }
+      let column = null
+      if (column_sv !== null) {
+        if(!Types.INTEGER.isCompatible(column_sv.type)) {
+          return Promise.reject(ProcessorErrorFactory.array_dimension_not_int_full(cmd.sourceInfo));
+        }
+        column = column_sv.get().toNumber();
+        if(column < 0) {
+          throw ProcessorErrorFactory.array_dimension_not_positive_full(cmd.sourceInfo);
+        }
+      }
+      let $value = Promise.resolve(null);
+      if(cmd.initial !== null) {
+        // array can only be initialized by a literal....
+        $value = this.evaluateArrayLiteral(store, cmd.initial, cmd.type, line, column);
+      }
+      return $value.then(vector_list => {
+        let temp = null;
+        if (vector_list !== null) {
+          temp = new ArrayStoreValue(cmd.type, vector_list, line, column, null, cmd.isConst);
+        } else {
+          temp = new ArrayStoreValue(cmd.type, [], line, column, null, cmd.isConst);
+        }
+        store.insertStore(cmd.id, temp);
+        return store;
+      })
+    });
+  }
 
+  evaluateExpression (store, exp) {
     if (exp instanceof Expressions.UnaryApp) {
       return this.evaluateUnaryApp(store, exp);
     } else if (exp instanceof Expressions.InfixApp) {
@@ -709,14 +713,11 @@ export class IVProgProcessor {
     const $newStore = this.runFunction(func, exp.actualParameters, store);
     return $newStore.then( sto => {
       if(sto.mode !== Modes.RETURN) {
-        return Promise.reject(new Error("The function that was called did not had a return command: "+exp.id));
+        return Promise.reject(new Error("The function that was called did not have a return command: "+exp.id));
       }
       const val = sto.applyStore('$');
-      if (val instanceof StoreObjectArray) {
-        return Promise.resolve(Object.assign(new StoreObjectArray(null,null,null,null,null), val));
-      } else {
-        return Promise.resolve(Object.assign(new StoreObject(null,null), val));
-      }
+      sto.destroy();
+      return Promise.resolve(val);
     });
   }
 
@@ -726,57 +727,22 @@ export class IVProgProcessor {
    * @param {Expressions.ArrayLiteral} exp 
    * @param {ArrayType} type 
    */
-  evaluateArrayLiteral (store, exp, type) {
-    const errorHelperFunction = (validationResult, exp) => {
-      const errorCode = validationResult[0];
-      let expectedColumns = null;
-      let actualColumns = null;
-      switch(errorCode) {
-        case StoreObjectArray.WRONG_COLUMN_NUMBER: {
-          expectedColumns = validationResult[1];
-          actualColumns = validationResult[2];
-          return Promise.reject(ProcessorErrorFactory.invalid_array_literal_column_full(expectedColumns, actualColumns, exp.sourceInfo));
-        }
-        case StoreObjectArray.WRONG_LINE_NUMBER: {
-          const lineValue = validationResult[1];
-          return Promise.reject(ProcessorErrorFactory.invalid_array_literal_line_full(arr.lines, lineValue, exp.sourceInfo));
-        }
-        case StoreObjectArray.WRONG_TYPE: {
-          let line = null;
-          let strExp = null;
-          if (validationResult.length > 2) {
-            line = validationResult[1];
-            const column = validationResult[2];
-            strExp = exp.value[line].value[column].toString()
-          } else {
-            line = validationResult[1];
-            strExp = exp.value[line].toString()
-          }
-          // TODO - fix error message
-          return Promise.reject(ProcessorErrorFactory.invalid_array_literal_type_full(strExp, exp.sourceInfo));            }
-      }
-    };
+  evaluateArrayLiteral (store, exp, type, lines, columns) {
     if(!exp.isVector) {
-      const $matrix = this.evaluateMatrix(store, exp.value, type);
-      return $matrix.then(list => {
-        const arr = new StoreObjectArray(type, list.length, list[0].lines, list);
-        const checkResult = arr.isValid;
-        if(checkResult.length == 0)
-          return Promise.resolve(arr);
-        else {
-          return errorHelperFunction(checkResult, exp);
-        }
+      if(columns == null) {
+        throw new Error("Vector cannot be initialized by a matrix");
+      }
+      const $matrix = this.evaluateMatrix(store, exp, type, lines, columns);
+      return Promise.all($matrix).then(vectorList => {
+        const values = vectorList.reduce((prev, next) =>  prev.concat(next), []);
+        return Promise.resolve(values);
       });
     } else {
-      return this.evaluateVector(store, exp.value, type).then(list => {
-        const type = new ArrayType(list[0].type, 1);
-        const stoArray = new StoreObjectArray(type, list.length, null, list);
-        const checkResult = stoArray.isValid;
-        if(checkResult.length == 0)
-          return Promise.resolve(stoArray);
-        else {
-          return errorHelperFunction(checkResult, exp);
-        }
+      if(columns != null) {
+        throw new Error("Matrix cannot be initialized by a vector");
+      }
+      return this.evaluateVector(store, exp, type, lines).then(list => {
+        return Promise.resolve(list);
       });
     }
   }
@@ -784,21 +750,26 @@ export class IVProgProcessor {
   /**
    * Evalautes a list of literals and expression composing the vector
    * @param {Store} store 
-   * @param {Literal[]} exps 
+   * @param {Expressions.ArrayLiteral} exps 
    * @param {ArrayType} type
-   * @returns {Promise<StoreObject[]>} store object list
+   * @param {number} n_elements
+   * @returns {Promise<StoreValue[]>} store object list
    */
-  evaluateVector (store, exps, type) {
-    const actual_values = Promise.all(exps.map( exp => this.evaluateExpression(store, exp)));
+  evaluateVector (store, exps, type, n_elements) {
+    const values =  exps.value;
+    if(n_elements !== values.length) {
+      throw new Error("invalid number of elements to array literal...");
+    }
+    const actual_values = Promise.all(values.map( exp => this.evaluateExpression(store, exp)));
     return actual_values.then( values => {
       return values.map((v, index) => {
-        if(!type.canAccept(v.type)) {
+        if(!type.canAccept(v.type, 1)) {
           if (!Config.enable_type_casting || !Store.canImplicitTypeCast(type.innerType, v.type)) {
-            const stringInfo = v.type.stringInfo();
-            const info = stringInfo[0];
-            const exp_str = exps[index].toString();
+            // const stringInfo = v.type.stringInfo();
+            // const info = stringInfo[0];
+            const exp_str = values[index].toString();
             // TODO - fix error message
-            throw ProcessorErrorFactory.invalid_array_literal_type_full(exp_str, exps[index].sourceInfo);
+            throw ProcessorErrorFactory.invalid_array_literal_type_full(exp_str, values[index].sourceInfo);
           }
           const new_value = Store.doImplicitCasting(type.innerType, v);
           return new_value;
@@ -811,56 +782,52 @@ export class IVProgProcessor {
   /**
    * Evaluates a list of array literals composing the matrix
    * @param {Store} store 
-   * @param {Expressions.ArrayLiteral[]} exps 
-   * @param {ArrayType} type 
+   * @param {Expressions.ArrayLiteral} exps 
+   * @param {ArrayType} type
+   * @returns {Promise<StoreValue[]>[]}
    */
-  evaluateMatrix (store, exps, type) {
-    return Promise.all(exps.map( vector => {
+  evaluateMatrix (store, exps, type, lines, columns) {
+    const values = exps.value;
+    if(values.length !== lines) {
+      throw new Error("Invalid number of lines to matrix literal...");
+    }
+    return values.map( vector => {
       const vec_type = new ArrayType(type.innerType, 1);
-      const $vector = this.evaluateVector(store, vector.value, vec_type);
-      return $vector.then(list => {
-        return new StoreObjectArray(vec_type, list.length, null, list)
-      });
-    } ));
+      return this.evaluateVector(store, vector, vec_type, columns);
+    });
   }
 
   evaluateLiteral (_, exp) {
-    return Promise.resolve(new StoreObject(exp.type, exp.value));
+    return Promise.resolve(new StoreValue(exp.type, exp.value));
   }
 
   evaluateVariableLiteral (store, exp) {
     try {
       const val = store.applyStore(exp.id);
-      if (val instanceof StoreObjectArray) {
-        return Promise.resolve(Object.assign(new StoreObjectArray(null,null,null,null), val));
-      } else {
-        return Promise.resolve(Object.assign(new StoreObject(null,null), val));
-      }
+      return Promise.resolve(val);
     } catch (error) {
       return Promise.reject(error);
     }
   }
 
   evaluateArrayAccess (store, exp) {
-    const mustBeArray = store.applyStore(exp.id);
+    const mustBeArray = store.getStoreObject(exp.id);
     if (!(mustBeArray.type instanceof ArrayType)) {
       return Promise.reject(ProcessorErrorFactory.invalid_array_access_full(exp.id, exp.sourceInfo));
     }
     const $line = this.evaluateExpression(store, exp.line);
     const $column = this.evaluateExpression(store, exp.column);
-    return Promise.all([$line, $column]).then(values => {
-      const lineSO = values[0];
-      const columnSO = values[1];
-      if(!Types.INTEGER.isCompatible(lineSO.type)) {
+    return Promise.all([$line, $column]).then(([line_sv, column_sv]) => {
+      if(!Types.INTEGER.isCompatible(line_sv.type)) {
         return Promise.reject(ProcessorErrorFactory.array_dimension_not_int_full(exp.sourceInfo));
       }
-      const line = lineSO.number;
+      const line = line_sv.get().toNumber();
       let column = null;
-      if(columnSO !== null) {
-        if(!Types.INTEGER.isCompatible(columnSO.type)) {
+      if(column_sv !== null) {
+        if(!Types.INTEGER.isCompatible(column_sv.type)) {
           return Promise.reject(ProcessorErrorFactory.array_dimension_not_int_full(exp.sourceInfo));
         }
-        column = columnSO.number;
+        column = column_sv.get().toNumber();
       }
 
       if (line >= mustBeArray.lines) {
@@ -872,7 +839,7 @@ export class IVProgProcessor {
       } else if (line < 0) {
         throw ProcessorErrorFactory.array_dimension_not_positive_full(exp.sourceInfo);
       }
-      if (column !== null && mustBeArray.columns === null ){
+      if (column !== null && mustBeArray.columns === 0 ){
         return Promise.reject(ProcessorErrorFactory.vector_not_matrix_full(exp.id, exp.sourceInfo));
       }
       if(column !== null ) {
@@ -881,9 +848,18 @@ export class IVProgProcessor {
         } else if (column < 0) {
           throw ProcessorErrorFactory.array_dimension_not_positive_full(exp.sourceInfo);
         }
-        
       }
-      return Promise.resolve(new StoreObjectArrayAddress(mustBeArray.id, line, column, store));
+      const result = mustBeArray.getAt(line, column);
+      const type = mustBeArray.type.innerType;
+      if(Array.isArray(result)) {
+        const values = result.map((v, c) => {
+          return new StoreValueAddress(type, v, line, c, mustBeArray.id, mustBeArray.readOnly);
+        });
+        return Promise.resolve(new ArrayStoreValue(new ArrayType(type, 1),
+          values, mustBeArray.columns, null, mustBeArray.id, mustBeArray.readOnly))
+      } else {
+        return Promise.resolve(new StoreValueAddress(type, result, line, column, mustBeArray.id, mustBeArray.readOnly));
+      }
     });
   }
 
@@ -898,11 +874,11 @@ export class IVProgProcessor {
       }
       switch (unaryApp.op.ord) {
         case Operators.ADD.ord:
-          return new StoreObject(resultType, left.value);
+          return new StoreValue(resultType, left.get());
         case Operators.SUB.ord:
-          return new StoreObject(resultType, left.value.negated());
+          return new StoreValue(resultType, left.get().negated());
         case Operators.NOT.ord:
-          return new StoreObject(resultType, !left.value);
+          return new StoreValue(resultType, !left.get());
         default:
           return Promise.reject(new RuntimeError('!!!Critical Invalid UnaryApp '+ unaryApp.op));
       }
@@ -933,53 +909,44 @@ export class IVProgProcessor {
       switch (infixApp.op.ord) {
         case Operators.ADD.ord: {
           if(Types.STRING.isCompatible(left.type)) {
-            const rightStr = convertToString(right.value, right.type);
-            return new StoreObject(resultType, left.value + rightStr);
+            const rightStr = convertToString(right.get(), right.type);
+            return new StoreValue(resultType, (left.get() + rightStr));
           } else if (Types.STRING.isCompatible(right.type)) {
-            const leftStr = convertToString(left.value, left.type);
-            return new StoreObject(resultType, leftStr + right.value);
+            const leftStr = convertToString(left.get(), left.type);
+            return new StoreValue(resultType, (leftStr + right.get()));
           } else {
-            return new StoreObject(resultType, left.value.plus(right.value));
+            return new StoreValue(resultType, (left.get().plus(right.get())));
           }
         }
         case Operators.SUB.ord:
-          return new StoreObject(resultType, left.value.minus(right.value));
+          return new StoreValue(resultType, (left.get().minus(right.get())));
         case Operators.MULT.ord: {
-          result = left.value.times(right.value);
-          // if(result.dp() > Config.decimalPlaces) {
-          //   result = new Decimal(result.toFixed(Config.decimalPlaces));
-          // }
-          return new StoreObject(resultType, result);
+          result = left.get().times(right.get());
+          return new StoreValue(resultType, result);
         }
         case Operators.DIV.ord: {
           if (Types.INTEGER.isCompatible(resultType))
-            result = left.value.divToInt(right.value);
+            result = left.get().divToInt(right.get());
           else
-            result = left.value.div(right.value);
-          // if(result.dp() > Config.decimalPlaces) {
-          //   result = new Decimal(result.toFixed(Config.decimalPlaces));
-          // }
-          return new StoreObject(resultType, result);
+            result = left.get().div(right.get());
+          return new StoreValue(resultType, (result));
         }
         case Operators.MOD.ord: {
-          let leftValue = left.value;
-          let rightValue = right.value;
+          let leftValue = left.get();
+          let rightValue = right.get();
           if(shouldImplicitCast) {
             resultType = Types.INTEGER;
             leftValue = leftValue.trunc();
             rightValue = rightValue.trunc();
           }
           result = leftValue.modulo(rightValue);
-          // if(result.dp() > Config.decimalPlaces) {
-          //   result = new Decimal(result.toFixed(Config.decimalPlaces));
-          // }
-          return new StoreObject(resultType, result);
+          return new StoreValue(resultType, (result));
         }          
         case Operators.GT.ord: {
-          let leftValue = left.value;
-          let rightValue = right.value;
+          let leftValue = left.get();
+          let rightValue = right.get();
           if (Types.STRING.isCompatible(left.type)) {
-            result = left.value.length > right.value.length;
+            result = leftValue.length > rightValue.length;
           } else {
             if (shouldImplicitCast) {
               resultType = Types.BOOLEAN;
@@ -988,13 +955,13 @@ export class IVProgProcessor {
             }
             result = leftValue.gt(rightValue);
           }
-          return new StoreObject(resultType, result);
+          return new StoreValue(resultType, result);
         }
         case Operators.GE.ord: {
-          let leftValue = left.value;
-          let rightValue = right.value;
+          let leftValue = left.get();
+          let rightValue = right.get();
           if (Types.STRING.isCompatible(left.type)) {
-            result = left.value.length >= right.value.length;
+            result = leftValue.length >= rightValue.length;
           } else {
             if (shouldImplicitCast) {
               resultType = Types.BOOLEAN;
@@ -1003,13 +970,13 @@ export class IVProgProcessor {
             }
             result = leftValue.gte(rightValue);
           }
-          return new StoreObject(resultType, result);
+          return new StoreValue(resultType, result);
         }
         case Operators.LT.ord: {
-          let leftValue = left.value;
-          let rightValue = right.value;
+          let leftValue = left.get();
+          let rightValue = right.get();
           if (Types.STRING.isCompatible(left.type)) {
-            result = left.value.length < right.value.length;
+            result = leftValue.length < rightValue.length;
           } else {
             if (shouldImplicitCast) {
               resultType = Types.BOOLEAN;
@@ -1018,13 +985,13 @@ export class IVProgProcessor {
             }
             result = leftValue.lt(rightValue);
           }
-          return new StoreObject(resultType, result);
+          return new StoreValue(resultType, (result));
         }
         case Operators.LE.ord: {
-          let leftValue = left.value;
-          let rightValue = right.value;
+          let leftValue = left.get();
+          let rightValue = right.get();
           if (Types.STRING.isCompatible(left.type)) {
-            result = left.value.length <= right.value.length;
+            result = leftValue.length <= rightValue.length;
           } else {
             if (shouldImplicitCast) {
               resultType = Types.BOOLEAN;
@@ -1033,11 +1000,11 @@ export class IVProgProcessor {
             }
             result = leftValue.lte(rightValue);
           }
-          return new StoreObject(resultType, result);
+          return new StoreValue(resultType, result);
         }
         case Operators.EQ.ord: {
-          let leftValue = left.value;
-          let rightValue = right.value;
+          let leftValue = left.get();
+          let rightValue = right.get();
           if (Types.INTEGER.isCompatible(left.type) || Types.REAL.isCompatible(left.type)) {
             if (shouldImplicitCast) {
               resultType = Types.BOOLEAN;
@@ -1046,13 +1013,13 @@ export class IVProgProcessor {
             }
             result = leftValue.eq(rightValue);
           } else {
-            result = left.value === right.value;
+            result = leftValue === rightValue;
           }
-          return new StoreObject(resultType, result);
+          return new StoreValue(resultType, result);
         }
         case Operators.NEQ.ord: {
-          let leftValue = left.value;
-          let rightValue = right.value;
+          let leftValue = left.get();
+          let rightValue = right.get();
           if (Types.INTEGER.isCompatible(left.type) || Types.REAL.isCompatible(left.type)) {
             if (shouldImplicitCast) {
               resultType = Types.BOOLEAN;
@@ -1061,38 +1028,18 @@ export class IVProgProcessor {
             }
             result = !leftValue.eq(rightValue);
           } else {
-            result = left.value !== right.value;
+            result = leftValue !== rightValue;
           }
-          return new StoreObject(resultType, result);
+          return new StoreValue(resultType, result);
         }
         case Operators.AND.ord:
-          return new StoreObject(resultType, left.value && right.value);
+          return new StoreValue(resultType, (left.get() && right.get()));
         case Operators.OR.ord:
-          return new StoreObject(resultType, left.value || right.value);
+          return new StoreValue(resultType, (left.get() || right.get()));
         default:
           return Promise.reject(new RuntimeError('!!!Critical Invalid InfixApp '+ infixApp.op));
       }
     });
-  }
-
-  parseStoreObjectValue (vl) {
-    let realValue = vl;
-    if(vl instanceof StoreObjectArrayAddress) {      
-      if(vl.type instanceof ArrayType) {
-        switch(vl.type.dimensions) {
-          case 1: {
-            realValue = new StoreObjectArray(vl.type, vl.value.length, null, vl.value);
-            break;
-          }
-          default: {
-            throw new RuntimeError("Three dimensional array address...");
-          }
-        }
-      } else {
-        realValue = new StoreObject(vl.type, vl.value);
-      }
-    }
-    return realValue;
   }
 
 }
