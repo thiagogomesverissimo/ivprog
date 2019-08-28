@@ -7,25 +7,15 @@ import { StoreValue } from './value/store_value';
 
 export class StoreObjectArray extends StoreObject {
 
-  constructor (type: ArrayType, private _lines:number, private _columns:number, loc_address: number, readOnly = false) {
-    super(type, loc_address, readOnly);
+  constructor (type: ArrayType, private _lines:number, private _columns:number, private loc_addresses: number[], readOnly = false) {
+    super(type, -1, readOnly);
   }
 
   get lines () {
-    const num = Location.find(this._lines)!.value;
-    return num;
-  }
-
-  getLineAddress () {
     return this._lines;
   }
 
   get columns () {
-    const num = Location.find(this._columns)!.value;
-    return num;
-  }
-
-  getColumnAddress () {
     return this._columns;
   }
 
@@ -74,11 +64,11 @@ export class StoreObjectArray extends StoreObject {
    * Returns the address that contains a list of all addresses of the values present in the array
    */
   get locAddress (): number {
-    return super.locAddress;
+    throw new Error("!!!Internal Error: Cannot invoke locAddress on StoreObjectArray");
   }
 
   protected get addresses (): number[] {
-    return Location.find(this.locAddress)!.value;
+    return this.loc_addresses;
   }
 
   getAt (line: number, column?: number): any {
