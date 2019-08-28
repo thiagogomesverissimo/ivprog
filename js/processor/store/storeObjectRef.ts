@@ -4,6 +4,7 @@ import { StoreValueRef } from './value/store_value_ref';
 export class StoreObjectRef extends StoreObject {
 
   private refObj: String;
+  private reference_dimension: number;
 
   /**
    * 
@@ -12,6 +13,7 @@ export class StoreObjectRef extends StoreObject {
   constructor (stoValue: StoreValueRef) {
     super(stoValue.type, stoValue.getRefAddress(), false);
     this.refObj = stoValue.id!;
+    this.reference_dimension = stoValue.getReferenceDimension();
   }
 
   get isRef () {
@@ -20,6 +22,10 @@ export class StoreObjectRef extends StoreObject {
 
   getRefObj (): String {
     return this.refObj;
+  }
+
+  getReferenceDimension (): number {
+    return this.reference_dimension;
   }
 
   destroy () {

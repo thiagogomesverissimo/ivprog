@@ -206,7 +206,7 @@ export class Store {
     if(stoValue instanceof StoreValueRef) {
       newObj = new StoreObjectRef(stoValue);
     } else if (stoValue instanceof ArrayStoreValueRef) {
-      newObj = new StoreObjectArrayRef(stoValue,0,0,false);
+      newObj = new StoreObjectArrayRef(stoValue, stoValue.lines, stoValue.columns);
     } else if (stoValue instanceof ArrayStoreValue) {
       const columns = stoValue.isVector() ? 0 : stoValue.columns!;
       const addresses: number[] = [];

@@ -18,6 +18,7 @@ import { StoreValueRef } from './store/value/store_value_ref';
 import { ArrayStoreValue } from './store/value/array_store_value';
 import { ArrayStoreValueRef } from './store/value/array_store_value_ref';
 import { StoreValueAddress } from './store/value/store_value_address';
+import { StoreObjectArray } from './store/storeObjectArray';
 
 export class IVProgProcessor {
 
@@ -196,6 +197,7 @@ export class IVProgProcessor {
               const column = sto_value.column;
               ref = new StoreValueRef(sto_value.type, sto_value.get(),
                 realObj.getLocAddressOf(line, column), realObj.id);
+              ref.setReferenceDimension(realObj.type.dimensions);
             } else {
               ref = new StoreValueRef(sto_value.type, sto_value.get(), realObj.locAddress, realObj.id);
             }
