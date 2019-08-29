@@ -16,7 +16,7 @@ import { StoreObjectArrayRef } from './store_object_array_ref';
 
 export class Store {
 
-  static canImplicitTypeCast (castType: IType, sourceType: IType) {
+  static canImplicitTypeCast (castType: IType, sourceType: IType): boolean {
     if (castType.isCompatible(Types.INTEGER) || castType.isCompatible(Types.REAL)) {
       if (sourceType.isCompatible(Types.INTEGER) || sourceType.isCompatible(Types.REAL)) {
         return true;
@@ -25,7 +25,7 @@ export class Store {
     return false;
   }
 
-  static doImplicitCasting (castType: IType, stoObj: IStoreValue) {
+  static doImplicitCasting (castType: IType, stoObj: IStoreValue): IStoreValue {
     if(!Store.canImplicitTypeCast(castType, stoObj.type)) {
       throw new Error("!!!Critical error: attempted to type cast invalid types");
     }
@@ -36,12 +36,12 @@ export class Store {
     }
   }
 
-  private store: Map<String, StoreObject>;
+  private store: Map<string, StoreObject>;
   public nextStore?: Store
   public mode: Symbol;
 
-  constructor(public name: String) {
-    this.store = new Map<String, StoreObject>();
+  constructor(public name: string) {
+    this.store = new Map<string, StoreObject>();
     this.mode = Modes.RUN; 
   }
 
@@ -49,7 +49,7 @@ export class Store {
     this.nextStore = nextStore;
   }
 
-  applyStore (id: String): IStoreValue {
+  applyStore (id: string): IStoreValue {
     if (!this.store.has(id)) {
       if (this.nextStore != null) {
         return this.nextStore.applyStore(id);
@@ -192,11 +192,13 @@ export class Store {
     }
   }
 
-  //In case of future use of ref, it needs to have a special function to update the storeRefObject
-  // and no the StoreObject refferenced by it
-  // updateStoreRef(id, stoObjAddress) {...}
-
-  insertStore (id: String, stoValue: IStoreValue) {
+  /**
+   * Inserts a new variable into the Store. This method should be used when declaring a new variable,
+   * including the special return variable $.
+   * @param id variable id
+   * @param stoValue the value to be used as the initial value of id
+   */
+  insertStore (id: string, stoValue: IStoreValue) {
     if (this.store.has(id)) {
       // TODO: better error message
       throw new Error(`${id} is already defined`);
@@ -236,7 +238,7 @@ export class Store {
    * Helper function similar to applyStore. But it returns the actual object in the store be it ref or not
    * applyStore will return the refferenced object if the object in the store is a ref
    */
-  getStoreObject (id: String): StoreObject {
+  getStoreObject (id: string): StoreObject {
     if (!this.store.has(id)) {
       if (this.nextStore != null) {
         return this.nextStore.getStoreObject(id);
