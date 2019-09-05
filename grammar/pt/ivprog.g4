@@ -50,7 +50,7 @@ RK_FUNCTION
   ;
 
 RK_RETURN
-  : 'retorne'
+  : 'devolva'
   ;  
 
 RK_FOR
