@@ -1,5 +1,11 @@
 import { getCodeEditorModeConfig } from "./utils";
 
+/**
+ * Source: https://raw.githubusercontent.com/codemirror/CodeMirror/master/mode/clike/clike.js
+ * @author arijn Haverbeke and others
+ * @author Lucas de Souza
+ * @param {CodeMirror} CodeMirror 
+ */
 export function CodeEditorMode (CodeMirror) {
   "use strict";
 
@@ -270,14 +276,8 @@ export function CodeEditorMode (CodeMirror) {
 
   const ivprogKeywords =  codeConfig.keywords.join(" ");
 
-  // Do not use this. Use the cTypes function below. This is global just to avoid
-  // excessive calls when cTypes is being called multiple times during a parse.
   const basicTypes = words(codeConfig.types.join(" "));
 
-  // Returns true if identifier is a "C" type.
-  // C type is defined as those that are reserved by the compiler (basicTypes),
-  // and those that end in _t (Reserved by POSIX for types)
-  // http://www.gnu.org/software/libc/manual/html_node/Reserved-Names.html
   function ivprogTypes(identifier) {
     return contains(basicTypes, identifier);
   }
