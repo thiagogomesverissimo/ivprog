@@ -384,7 +384,7 @@ function doWhilesCode (command_obj, indentation) {
 		ret += '\t';
 	}
 
-	ret += '} ' + LocalizedStrings.getUI('text_code_while');
+	ret += '} ' + LocalizedStrings.getUI('text_code_do_until');
 
 	if (!command_obj.expression) {
 		Utils.renderErrorMessage(command_obj.expression.dom_object, LocalizedStrings.getUI('inform_valid_expression'));

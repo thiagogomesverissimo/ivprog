@@ -54,6 +54,10 @@ RK_RETURN
   ;  
 
 RK_FOR
+  : 'para'
+  ;
+
+RK_FOR_ALT
   : 'repita_para'
   ;
 
@@ -77,8 +81,16 @@ RK_DO
   : 'faca'
   ;
 
+RK_DO_UNTIL
+  : 'ate_que'
+  ;
+
 RK_WHILE
   : 'enquanto'
+  ;
+
+RK_WHILE_ALT
+  : 'repita_enquanto'
   ;
 
 RK_IF
