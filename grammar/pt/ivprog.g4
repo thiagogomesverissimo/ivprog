@@ -78,7 +78,7 @@ RK_BREAK
   ;
 
 RK_DO
-  : 'faca'
+  : 'repita'
   ;
 
 RK_DO_UNTIL

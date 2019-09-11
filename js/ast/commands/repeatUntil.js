@@ -1,6 +1,6 @@
 import { While } from './while';
 
-export class DoUntil extends While {
+export class RepeatUntil extends While {
 
   constructor(condition, commandBlock) {
     super(condition, commandBlock);

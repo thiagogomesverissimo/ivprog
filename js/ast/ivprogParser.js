@@ -796,7 +796,7 @@ export class IVProgParser {
     } else if (token.type === this.lexerClass.RK_SWITCH) {
       return this.parseSwitchCase();
     } else if (token.type === this.lexerClass.RK_DO) {
-      return this.parseDoUntil();
+      return this.parseRepeatUntil();
     } else if (token.type === this.lexerClass.RK_IF) {
       return this.parseIfThenElse();
     } else if (this.checkEOS(true)){
@@ -831,7 +831,7 @@ export class IVProgParser {
     return new Commands.Switch(exp, casesList);
   }
 
-  parseDoUntil () {
+  parseRepeatUntil () {
     this.pos++;
     this.consumeNewLines();
     this.pushScope(IVProgParser.BREAKABLE);
@@ -851,7 +851,7 @@ export class IVProgParser {
     this.pos++;
     this.checkEOS();
     this.popScope();
-    return new Commands.DoUntil(condition, commandsBlock);
+    return new Commands.RepeatUntil(condition, commandsBlock);
   }
 
   parseIfThenElse () {
