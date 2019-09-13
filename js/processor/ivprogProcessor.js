@@ -268,7 +268,7 @@ export class IVProgProcessor {
       func = this.findFunction(cmd.id);
     }
     if(this.function_call_stack.length >= Config.max_call_stack) {
-      return Promise.reject(new Error("Número de chamadas recursivas execedeu o limite máximo definido!"));
+      return Promise.reject(ProcessorErrorFactory.exceeded_recursive_calls(cmd.sourceInfo));
     }
     this.function_call_stack.push(cmd.sourceInfo);
     return this.runFunction(func, cmd.actualParameters, store)
@@ -721,7 +721,7 @@ export class IVProgProcessor {
       return Promise.reject(ProcessorErrorFactory.void_in_expression_full(exp.id, exp.sourceInfo));
     }
     if(this.function_call_stack.length >= Config.max_call_stack) {
-      return Promise.reject(new Error("Número de chamadas recursivas execedeu o limite máximo definido!"));
+      return Promise.reject(ProcessorErrorFactory.exceeded_recursive_calls(exp.sourceInfo));
     }
     this.function_call_stack.push(exp.sourceInfo);
     const $newStore = this.runFunction(func, exp.actualParameters, store);
