@@ -1,6 +1,6 @@
 import Messages from './message.csv';
 import UI from './ui.csv';
-import Errors from './error.csv'
+import Errors from './error.csv';
 
 const i18n_data = {};
 for(const key in UI) {
@@ -10,6 +10,5 @@ for(const key in UI) {
   data['ui'] = UI[key];
   i18n_data[key] = data;
 }
-console.log(i18n_data["en"]);
 
 export default i18n_data;
