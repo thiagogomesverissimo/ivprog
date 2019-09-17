@@ -781,9 +781,9 @@ export class IVProgParser {
       return this.parseIDCommand();
     } else if (token.type === this.lexerClass.RK_RETURN) {
       return this.parseReturn();
-    } else if (token.type === this.lexerClass.RK_WHILE) {
+    } else if (token.type === this.lexerClass.RK_WHILE || token.type === this.lexerClass.RK_WHILE_ALT) {
       return this.parseWhile();
-    } else if (token.type === this.lexerClass.RK_FOR) {
+    } else if (token.type === this.lexerClass.RK_FOR || token.type === this.lexerClass.RK_FOR_ALT) {
       return this.parseFor();
     } else if (token.type === this.lexerClass.RK_BREAK ) {
       if(!this.insideScope(IVProgParser.BREAKABLE)) {
@@ -796,7 +796,7 @@ export class IVProgParser {
     } else if (token.type === this.lexerClass.RK_SWITCH) {
       return this.parseSwitchCase();
     } else if (token.type === this.lexerClass.RK_DO) {
-      return this.parseDoWhile();
+      return this.parseRepeatUntil();
     } else if (token.type === this.lexerClass.RK_IF) {
       return this.parseIfThenElse();
     } else if (this.checkEOS(true)){
@@ -831,15 +831,15 @@ export class IVProgParser {
     return new Commands.Switch(exp, casesList);
   }
 
-  parseDoWhile () {
+  parseRepeatUntil () {
     this.pos++;
     this.consumeNewLines();
     this.pushScope(IVProgParser.BREAKABLE);
     const commandsBlock = this.parseCommandBlock();
     this.consumeNewLines(); //Maybe not...
     const whileToken = this.getToken();
-    if (whileToken.type !== this.lexerClass.RK_WHILE) {
-      throw SyntaxErrorFactory.token_missing_one(this.lexer.literalNames[this.lexerClass.RK_WHILE], whileToken);
+    if (whileToken.type !== this.lexerClass.RK_DO_UNTIL) {
+      throw SyntaxErrorFactory.token_missing_one(this.lexer.literalNames[this.lexerClass.RK_DO_UNTIL], whileToken);
     }
     this.pos++;
     this.checkOpenParenthesis();
@@ -851,7 +851,7 @@ export class IVProgParser {
     this.pos++;
     this.checkEOS();
     this.popScope();
-    return new Commands.DoWhile(condition, commandsBlock);
+    return new Commands.RepeatUntil(condition, commandsBlock);
   }
 
   parseIfThenElse () {
@@ -899,21 +899,23 @@ export class IVProgParser {
 
   parseFor () {
     this.pushScope(IVProgParser.BREAKABLE);
-    this.pos++;
-    this.checkOpenParenthesis();
-    this.pos++;
-    this.consumeNewLines();
-    const attribution = this.parseForAssign();
-    this.consumeNewLines();
-    const condition = this.parseExpressionOR();
-    this.consumeForSemiColon();
-    const increment = this.parseForAssign(true);
-    this.checkCloseParenthesis()
-    this.pos++;
+    const for_token = this.getToken();
+    this.pos += 1;
+    // parse ID
+    const id_token = this.getToken();
+    const id = this.parseID();
+    const for_id = new Expressions.VariableLiteral(id);
+    for_id.sourceInfo = SourceInfo.createSourceInfo(id_token);
+    // END parse ID
+    const for_from = this.parseForParameters(this.lexerClass.RK_FOR_FROM);
+    const for_to = this.parseForParameters(this.lexerClass.RK_FOR_TO);
+    const maybePass = this.parseForParameters(this.lexerClass.RK_FOR_PASS);
     this.consumeNewLines();
     const commandsBlock = this.parseCommandBlock();
     this.popScope();
-    return new Commands.For(attribution, condition, increment, commandsBlock);
+    const cmd = new Commands.For(for_id, for_from, for_to, maybePass, commandsBlock);
+    cmd.sourceInfo = SourceInfo.createSourceInfo(for_token);
+    return cmd;
   }
 
   parseWhile () {
@@ -1007,26 +1009,45 @@ export class IVProgParser {
     }
   }
 
-  parseForAssign (isLast = false) {
-    if(!isLast)
-      this.consumeNewLines();
-    if(this.checkEOS(true)) {
-      return null;
+  parseForParameters (keyword_code) {
+    if(keyword_code === this.lexerClass.RK_FOR_PASS) {
+      if(this.checkOpenCurly(true)) {
+        return null;
+      }
     }
-    const id = this.parseID();
-    const equal = this.getToken();
-    if (equal.type !== this.lexerClass.EQUAL) {
-      throw SyntaxErrorFactory.token_missing_one('=', equal);
+    const from_token = this.getToken();
+    if (from_token.type !== keyword_code) {
+      // TODO better error message
+      const keyword = this.lexer.literalNames[keyword_code];
+      throw new Error("Error de sintaxe no comando repita_para: esperava-se "+keyword+" mas encontrou "+from_token.text);
     }
-    this.pos++
-    const exp = this.parseExpressionOR();
-    if(!isLast) {
-      this.consumeForSemiColon();
+    this.pos += 1;
+    let int_or_id = this.getToken();
+    let is_unary_op = false;
+    let op = null;
+    if(int_or_id.type === this.lexerClass.SUM_OP) {
+      is_unary_op = true;
+      op = int_or_id.text;
+      this.pos += 1;
+      int_or_id = this.getToken();
     }
-    const sourceInfo = SourceInfo.createSourceInfo(equal);
-    const cmd = new Commands.Assign(id, exp);
-    cmd.sourceInfo = sourceInfo;
-    return cmd;
+    let for_from = null;
+    if (int_or_id.type === this.lexerClass.ID) {
+      for_from = new Expressions.VariableLiteral(this.parseID());
+      for_from.sourceInfo = SourceInfo.createSourceInfo(int_or_id);
+    } else if (int_or_id.type === this.lexerClass.INTEGER) {
+      this.pos += 1;
+      for_from = this.getIntLiteral(int_or_id);
+    }
+    if (for_from == null) {
+      // TODO better error message
+      const keyword = this.lexer.literalNames[keyword_code];      
+      throw new Error("Error de sintaxe no comando repeita_para: "+ int_or_id.text + " não é compativel com o esperado para o paramentro "+ keyword + ". O valor deve ser um inteiro ou variável.");
+    }
+    if (is_unary_op) {
+      for_from = new Expressions.UnaryApp(convertFromString(op), for_from);
+    }
+    return for_from;
   }
 
   parseCases () {

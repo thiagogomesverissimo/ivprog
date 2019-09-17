@@ -2,11 +2,12 @@ import { Command } from './command';
 
 export class For extends Command {
 
-  constructor (assignment, condition, increment, commandBlock) {
+  constructor (for_id, for_from, for_to, for_pass, commandBlock) {
     super();
-    this.assignment = assignment;
-    this.condition = condition;
-    this.increment = increment;
+    this.for_id = for_id;
+    this.for_from = for_from;
+    this.for_to = for_to;
+    this.for_pass = for_pass;
     this.commandBlock = commandBlock;
   }
 

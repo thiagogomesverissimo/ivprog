@@ -7,11 +7,11 @@ import * as ContextualizedMenu from './contextualized_menu';
 import * as GenericExpressionManagement from './generic_expression';
 
 export function createFloatingCommand () {
-	return $('<div class="ui repeatNtimes created_element"> <i class="ui icon small sync"></i> <span> para (x = 0; x < 10; x ++) <br> </span></div>');
+	return $('<div class="ui repeatNtimes created_element"> <i class="ui icon small sync"></i> <span> repita_para i de 0 ate 10 passo 1 <br> </span></div>');
 }
 
 export function renderCommand (command, function_obj) {
-	var ret = '<div class="ui repeatNtimes command_container"> <i class="ui icon small sync command_drag"></i> <i class="ui icon times red button_remove_command"></i> <div class="ui context_menu"></div>  <span class="span_command_spec"> ' + LocalizedStrings.getUI('text_for') + ' ( </span>  <div class="ui attribution_expression"><div class="ui variable_attribution"></div> <span class="text_receives span_command_spec"></span> <div class="ui var_value_expression div_expression_st"></div> </div> <span class="span_command_spec separator_character">;</span> <div class="conditional_expression"></div> <span class="span_command_spec separator_character">;</span>  <div class="ui incrementation_field"><div class="ui incrementation_variable"></div> <span class="text_inc_receives span_command_spec"></span> <div class="ui first_operand"></div><div class="ui operator"></div><div class="ui second_operand"></div></div>  <span class="span_command_spec"> ) </span>';
+	var ret = '<div class="ui repeatNtimes command_container"> <i class="ui icon small sync command_drag"></i> <i class="ui icon times red button_remove_command"></i> <div class="ui context_menu"></div>  <span class="span_command_spec"> ' + LocalizedStrings.getUI('text_for') + ' </span>  <div class="ui attribution_expression"><div class="ui variable_attribution"></div> <span class="text_receives span_command_spec" style="margin-left: 10px;margin-right: 20px;"></span> <div class="ui var_value_expression div_expression_st"></div> </div> <span class="span_command_spec separator_character" style="margin-left: 25px; margin-right: 15px;">ate</span> <div class="conditional_expression"></div> <div class="pass_button"></div>  <div class="ui incrementation_field"><span class="text_inc_receives span_command_spec"></span> <div class="ui first_operand"></div><div class="ui operator"></div><div class="ui second_operand"></div></div>  <span class="span_command_spec"> </span>';
 	ret += '<div class="ui block_commands">';
 	ret += '</div>';
 	ret += '<span> </span>';
@@ -29,18 +29,36 @@ export function renderCommand (command, function_obj) {
 
 	//ConditionalExpressionManagement.renderExpression(command, command.expression2, function_obj, el.find('.conditional_expression'));
 
-	GenericExpressionManagement.renderExpression(command, function_obj, el.find('.conditional_expression'), command.expression2);
+	VariableValueMenu.renderMenu(command, command.expression2, el.find('.conditional_expression'), function_obj);	
+	//GenericExpressionManagement.renderExpression(command, function_obj, el.find('.conditional_expression'), command.expression2);
 
-	VariableValueMenu.renderMenu(command, command.var_incrementation, el.find('.incrementation_variable'), function_obj);	
-
-	if (command.expression1) {
-		el.find('.text_receives').text(LocalizedStrings.getUI('text_receives'));
-		VariableValueMenu.renderMenu(command, command.expression1, el.find('.var_value_expression'), function_obj);
+	//VariableValueMenu.renderMenu(command, command.var_incrementation, el.find('.incrementation_variable'), function_obj);	
+	//angle double right
+	if (!command.expression1) {
+		command.expression1 = new Models.VariableValueMenu(VariableValueMenu.VAR_OR_VALUE_TYPES.all, "0", null, null, true);
 	}
 
-	if (command.expression3) {
-		el.find('.text_inc_receives').text(LocalizedStrings.getUI('text_receives'));
-		VariableValueMenu.renderMenu(command, command.expression3.itens[0], el.find('.first_operand'), function_obj);
+	el.find('.text_receives').text('de');
+	VariableValueMenu.renderMenu(command, command.expression1, el.find('.var_value_expression'), function_obj);
+
+	if (!command.expression3) {
+		el.find('.pass_button').html('<button class="ui">passo <i class="ui icon angle double right"></i></button>');
+		el.find('.pass_button').find('button').on('click', function() {
+			togglePasso(command);
+		});
+		/*var exp = new Models.ExpressionElement(Models.EXPRESSION_ELEMENTS.exp_op_exp, 
+			[command.var_attribution,
+     		Models.ARITHMETIC_TYPES.plus, 
+			new Models.VariableValueMenu(VariableValueMenu.VAR_OR_VALUE_TYPES.all, "1", null, null, true)]);
+
+		command.expression3 = exp;
+		command.var_incrementation = command.var_attribution;*/
+	} else {
+		el.find('.pass_button').html('<button class="ui">passo <i class="ui icon angle double left"></i></button>');
+		el.find('.pass_button').find('button').on('click', function() {
+			togglePasso(command);
+		});
+
 		renderOperator(command, function_obj, el.find('.operator'), command.expression3, 1);
 		VariableValueMenu.renderMenu(command, command.expression3.itens[2], el.find('.second_operand'), function_obj);
 	}
@@ -52,6 +70,21 @@ export function renderCommand (command, function_obj) {
 	}
 
 	return el;
+}
+
+function togglePasso (command) {
+	if (!command.expression3) {
+		var exp = new Models.ExpressionElement(Models.EXPRESSION_ELEMENTS.exp_op_exp, 
+			[command.var_attribution,
+     		Models.ARITHMETIC_TYPES.plus, 
+			new Models.VariableValueMenu(VariableValueMenu.VAR_OR_VALUE_TYPES.all, "1", null, null, true)]);
+
+		command.expression3 = exp;
+		command.var_incrementation = command.var_attribution;
+	} else {
+		command.expression3 = null;
+	}
+	renderAlgorithm();
 }
 
 export function manageExpressionElements (command, ref_object, dom_object, menu_var_or_value, function_obj, $selectedItem, expression_element) {
@@ -75,7 +108,7 @@ export function manageExpressionElements (command, ref_object, dom_object, menu_
 			command.expression2.expression = cond_exp;
 		}
 
-		dom_object.parent().find('.text_receives').text(LocalizedStrings.getUI('text_receives'));
+		dom_object.parent().find('.text_receives').text('de');
 
 		command.expression1 = new Models.VariableValueMenu(VariableValueMenu.VAR_OR_VALUE_TYPES.all, "0", null, null, true);
 
@@ -87,7 +120,7 @@ export function manageExpressionElements (command, ref_object, dom_object, menu_
 	}
 
 	if (dom_object.hasClass('incrementation_variable')) {
-		dom_object.parent().find('.text_inc_receives').text(LocalizedStrings.getUI('text_receives'));
+		dom_object.parent().find('.text_inc_receives').text('de');
 		
 		var exp = new Models.ExpressionElement(Models.EXPRESSION_ELEMENTS.exp_op_exp, 
 				[new Models.VariableValueMenu(VariableValueMenu.VAR_OR_VALUE_TYPES.all, null, null, null, true),
@@ -147,21 +180,6 @@ function renderOperator (command, function_obj, temp_op, expression_element, ind
 	        name     : '-',
 	        value    : Models.ARITHMETIC_TYPES.minus,
 	        selected : (expression_element.itens[index_op] == Models.ARITHMETIC_TYPES.minus)
-	      },
-	      {
-	        name     : '*',
-	        value    : Models.ARITHMETIC_TYPES.multiplication,
-	        selected : (expression_element.itens[index_op] == Models.ARITHMETIC_TYPES.multiplication)
-	      },
-	      {
-	        name     : '/',
-	        value    : Models.ARITHMETIC_TYPES.division,
-	        selected : (expression_element.itens[index_op] == Models.ARITHMETIC_TYPES.division)
-	      },
-	      {
-	        name     : '%',
-	        value    : Models.ARITHMETIC_TYPES.module,
-	        selected : (expression_element.itens[index_op] == Models.ARITHMETIC_TYPES.module)
 	      }
 	    ],
 	    onChange: function(value, text, $selectedItem) {

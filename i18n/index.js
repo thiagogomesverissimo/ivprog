@@ -1,9 +1,14 @@
-import EN from './en';
-import PT from './pt';
-import ES from './es';
+import Messages from './message.csv';
+import UI from './ui.csv';
+import Errors from './error.csv'
 
-export default {
-  'en': EN,
-  'pt': PT,
-  'es': ES
+const i18n_data = {};
+for(const key in UI) {
+  const data = {};
+  data['error'] = Errors[key];
+  data['message'] = Messages[key];
+  data['ui'] = UI[key];
+  i18n_data[key] = data;
 }
+
+export default i18n_data;

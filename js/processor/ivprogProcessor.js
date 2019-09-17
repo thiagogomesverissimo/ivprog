@@ -8,7 +8,7 @@ import { resultTypeAfterInfixOp, resultTypeAfterUnaryOp } from './compatibilityT
 import * as Commands from './../ast/commands/';
 import * as Expressions from './../ast/expressions/';
 import { ArrayType } from './../typeSystem/array_type';
-import { convertToString } from '../typeSystem/parsers';
+import { convertToString, toInt } from '../typeSystem/parsers';
 import { Config } from '../util/config';
 import { ProcessorErrorFactory } from './error/processorErrorFactory';
 import { RuntimeError } from './error/runtimeError';
@@ -113,6 +113,9 @@ export class IVProgProcessor {
 
   findFunction (name) {
     if(name.match(/^\$.+$/)) {
+      if(name === IVProgProcessor.MAIN_INTERNAL_ID) {
+        return this.findMainFunction();
+      }
       const fun = LanguageDefinedFunction.getFunction(name);
       if(!fun) {
         throw ProcessorErrorFactory.not_implemented(name);
@@ -238,8 +241,8 @@ export class IVProgProcessor {
       return this.executeReturn(store, cmd);
     } else if (cmd instanceof Commands.IfThenElse) {
       return this.executeIfThenElse(store, cmd);
-    } else if (cmd instanceof Commands.DoWhile) {
-      return this.executeDoWhile(store, cmd);
+    } else if (cmd instanceof Commands.RepeatUntil) {
+      return this.executeRepeatUntil(store, cmd);
     } else if (cmd instanceof Commands.While) {
       return this.executeWhile(store, cmd);
     } else if (cmd instanceof Commands.For) {
@@ -319,12 +322,36 @@ export class IVProgProcessor {
     });
   }
 
+  /**
+   * 
+   * @param {Store} store 
+   * @param {Commands.For} cmd 
+   */
   executeFor (store, cmd) {
-    try {
-      //BEGIN for -> while rewrite
-      const initCmd = cmd.assignment;
-      const condition = cmd.condition;
-      const increment = cmd.increment;
+    //BEGIN for -> while rewrite
+    const initCmd = new Commands.Assign(cmd.for_id.id, cmd.for_from);
+    initCmd.sourceInfo = cmd.sourceInfo;
+    const is_forward_exp = new Expressions.InfixApp(Operators.GE, cmd.for_to, cmd.for_from);
+    return this.evaluateExpression(store, is_forward_exp).then (result => {
+      const is_forward = result.value;
+      let condition = null;
+      if (is_forward) {
+        condition = new Expressions.InfixApp(Operators.LE, cmd.for_id, cmd.for_to);
+      } else {
+        condition = new Expressions.InfixApp(Operators.GE, cmd.for_id, cmd.for_to);
+      }
+      condition.sourceInfo = cmd.sourceInfo;
+      let pass_value = cmd.for_pass;
+      if(pass_value == null) {
+        if(is_forward) {
+          pass_value = new Expressions.IntLiteral(toInt(1));
+        } else {
+          pass_value = new Expressions.IntLiteral(toInt(-1));
+        }
+      }
+      const increment = new Commands.Assign(cmd.for_id.id,
+        new Expressions.InfixApp(Operators.ADD, cmd.for_id, pass_value));
+        increment.sourceInfo = cmd.sourceInfo;
       const whileBlock = new Commands.CommandBlock([],
         cmd.commands.concat(increment));
       const forAsWhile = new Commands.While(condition, whileBlock);
@@ -332,12 +359,10 @@ export class IVProgProcessor {
       //END for -> while rewrite
       const newCmdList = [initCmd,forAsWhile];
       return this.executeCommands(store, newCmdList);
-    } catch (error) {
-      return Promise.reject(error);
-    }
+    }).catch(error => Promise.reject(error));
   }
 
-  executeDoWhile (store, cmd) {
+  executeRepeatUntil (store, cmd) {
     try {
       this.loopTimers.push(Date.now());
       this.context.push(Context.BREAKABLE);
@@ -354,7 +379,7 @@ export class IVProgProcessor {
           if (!vl.type.isCompatible(Types.BOOLEAN)) {
             return Promise.reject(ProcessorErrorFactory.loop_condition_type_full(cmd.sourceInfo));
           }
-          if (vl.get()) {
+          if (!vl.get()) {
             this.context.pop();
             if(this.loopTimers.length > 0) {
               const time = this.loopTimers[0];
@@ -445,7 +470,8 @@ export class IVProgProcessor {
     try {
       const funcName = store.name === IVProgProcessor.MAIN_INTERNAL_ID ? 
         LanguageDefinedFunction.getMainFunctionName() : store.name;
-      const func = this.findFunction(funcName);
+      console.log(funcName,  store.name === IVProgProcessor.MAIN_INTERNAL_ID);
+      const func = this.findFunction(store.name);
       const funcType = func.returnType;
       const $value = this.evaluateExpression(store, cmd.expression);
       

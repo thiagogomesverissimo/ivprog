@@ -14,7 +14,7 @@ RK_VOID
   ;
 
 RK_BOOLEAN
-  : 'boolean'
+  : 'bool'
   ;
 
 RK_STRING
@@ -22,11 +22,11 @@ RK_STRING
   ;
 
 RK_INTEGER
-  : 'integer'
+  : 'int'
   ;
 
 RK_CHARACTER
-  : 'character'
+  : 'char'
   ;    
 
 RK_SWITCH
@@ -57,16 +57,40 @@ RK_FOR
   : 'for'
   ;
 
+RK_FOR_ALT
+  : 'repeat_for'
+  ;
+
+RK_FOR_FROM
+  : 'from'
+  ;
+
+RK_FOR_TO
+  : 'to'
+  ;
+
+RK_FOR_PASS
+  : 'pass'
+  ;
+
 RK_BREAK
   : 'break'
   ;
 
 RK_DO
-  : 'do'
+  : 'repeat'
+  ;
+
+RK_DO_UNTIL
+  : 'until'
   ;
 
 RK_WHILE
   : 'while'
+  ;
+
+RK_WHILE_ALT
+  : 'repeat_while'
   ;
 
 RK_IF

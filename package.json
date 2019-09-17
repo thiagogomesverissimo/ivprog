@@ -1,6 +1,6 @@
 {
   "name": "ivprog",
-  "version": "4.3.2",
+  "version": "4.4.0",
   "description": "IMA para o ensino de programação",
   "main": "js/main.js",
   "scripts": {
@@ -51,6 +51,7 @@
   "dependencies": {
     "antlr4": "^4.7.2",
     "codemirror": "^5.48.0",
+    "csv-parser": "^2.3.0",
     "decimal.js": "^10.1.1",
     "line-i18n": "git+http://200.144.254.107/git/LInE/line-i18n.git",
     "melanke-watchjs": "^1.5.0",

@@ -50,11 +50,27 @@ RK_FUNCTION
   ;
 
 RK_RETURN
-  : 'retorne'
+  : 'devolva'
   ;  
 
 RK_FOR
   : 'para'
+  ;
+
+RK_FOR_ALT
+  : 'repita_para'
+  ;
+
+RK_FOR_FROM
+  : 'de'
+  ;
+
+RK_FOR_TO
+  : 'ate'
+  ;
+
+RK_FOR_PASS
+  : 'passo'
   ;
 
 RK_BREAK
@@ -62,11 +78,19 @@ RK_BREAK
   ;
 
 RK_DO
-  : 'faca'
+  : 'repita'
+  ;
+
+RK_DO_UNTIL
+  : 'ate_que'
   ;
 
 RK_WHILE
   : 'enquanto'
+  ;
+
+RK_WHILE_ALT
+  : 'repita_enquanto'
   ;
 
 RK_IF
