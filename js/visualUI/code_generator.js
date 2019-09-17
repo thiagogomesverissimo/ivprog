@@ -241,17 +241,17 @@ function repeatNtimesCode (command_obj, indentation) {
 
 	if (command_obj.var_attribution) {
 		ret += variableValueMenuCode(command_obj.var_attribution);
-		ret += ' de ';
+		ret += ` ${LocalizedStrings.getUI('text_code_for_from')} `;
 		ret += variableValueMenuCode(command_obj.expression1);
 	}
 
 	if (command_obj.expression2) {
-		ret += ' ate ';
+		ret += ` ${LocalizedStrings.getUI('text_code_for_to')} `;
 		ret += variableValueMenuCode(command_obj.expression2);
 	}
 
 	if (command_obj.expression3) {
-		ret += ' passo ';
+		ret += ` ${LocalizedStrings.getUI('text_code_for_pass')} `;
 		switch (command_obj.expression3.itens[1]) {
 			case Models.ARITHMETIC_TYPES.plus:
 				ret += ' +';

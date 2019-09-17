@@ -8,6 +8,10 @@ class LanguageServiceExtended extends line_i18n.LanguageServiceNoLS {
     super(typeof(iLMparameters) === 'undefined' ? Config.default_lang : iLMparameters.lang);
   }
 
+  getDefaultLang () {
+    return "pt";
+  }
+
   getCurrentLexer () {
     const langInfo = Lexers[this.getLang()];
     if(langInfo === null || langInfo === undefined) {

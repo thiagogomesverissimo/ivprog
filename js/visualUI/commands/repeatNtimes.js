@@ -11,7 +11,21 @@ export function createFloatingCommand () {
 }
 
 export function renderCommand (command, function_obj) {
-	var ret = '<div class="ui repeatNtimes command_container"> <i class="ui icon small sync command_drag"></i> <i class="ui icon times red button_remove_command"></i> <div class="ui context_menu"></div>  <span class="span_command_spec"> ' + LocalizedStrings.getUI('text_for') + ' </span>  <div class="ui attribution_expression"><div class="ui variable_attribution"></div> <span class="text_receives span_command_spec" style="margin-left: 10px;margin-right: 20px;"></span> <div class="ui var_value_expression div_expression_st"></div> </div> <span class="span_command_spec separator_character" style="margin-left: 25px; margin-right: 15px;">ate</span> <div class="conditional_expression"></div> <div class="pass_button"></div>  <div class="ui incrementation_field"><span class="text_inc_receives span_command_spec"></span> <div class="ui first_operand"></div><div class="ui operator"></div><div class="ui second_operand"></div></div>  <span class="span_command_spec"> </span>';
+	let ret = `<div class="ui repeatNtimes command_container"> 
+		<i class="ui icon small sync command_drag"></i>
+		<i class="ui icon times red button_remove_command"></i>
+		<div class="ui context_menu"></div>  <span class="span_command_spec"> ${LocalizedStrings.getUI('text_for')}
+		</span>  <div class="ui attribution_expression">
+		<div class="ui variable_attribution"></div>
+		<span class="text_receives span_command_spec" style="margin-left: 10px;margin-right: 20px;"></span>
+		<div class="ui var_value_expression div_expression_st"></div>
+		</div>
+		<span class="span_command_spec separator_character" style="margin-left: 25px; margin-right: 15px;">
+		${LocalizedStrings.getUI("text_for_to")} </span>
+		<div class="conditional_expression"></div> <div class="pass_button"></div> 
+		<div class="ui incrementation_field"><span class="text_inc_receives span_command_spec"></span>
+		<div class="ui first_operand"></div><div class="ui operator"></div>
+		<div class="ui second_operand"></div></div>  <span class="span_command_spec"> </span>'`;
 	ret += '<div class="ui block_commands">';
 	ret += '</div>';
 	ret += '<span> </span>';
@@ -38,11 +52,11 @@ export function renderCommand (command, function_obj) {
 		command.expression1 = new Models.VariableValueMenu(VariableValueMenu.VAR_OR_VALUE_TYPES.all, "0", null, null, true);
 	}
 
-	el.find('.text_receives').text('de');
+	el.find('.text_receives').text(LocalizedStrings.getUI("text_for_from"));
 	VariableValueMenu.renderMenu(command, command.expression1, el.find('.var_value_expression'), function_obj);
 
 	if (!command.expression3) {
-		el.find('.pass_button').html('<button class="ui">passo <i class="ui icon angle double right"></i></button>');
+		el.find('.pass_button').html('<button class="ui">' + LocalizedStrings.getUI("text_for_pass") + '<i class="ui icon angle double right"></i></button>');
 		el.find('.pass_button').find('button').on('click', function() {
 			togglePasso(command);
 		});
@@ -54,7 +68,7 @@ export function renderCommand (command, function_obj) {
 		command.expression3 = exp;
 		command.var_incrementation = command.var_attribution;*/
 	} else {
-		el.find('.pass_button').html('<button class="ui">passo <i class="ui icon angle double left"></i></button>');
+		el.find('.pass_button').html('<button class="ui">' + LocalizedStrings.getUI("text_for_pass") + '<i class="ui icon angle double left"></i></button>');
 		el.find('.pass_button').find('button').on('click', function() {
 			togglePasso(command);
 		});
