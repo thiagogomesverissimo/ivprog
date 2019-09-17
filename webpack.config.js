@@ -1,9 +1,10 @@
-var path = require('path');
-var HtmlWebpackPlugin = require('html-webpack-plugin');
-var UpdateVersionPlugin = require('./updateVersionPlugin');
-//var ChangeScriptSourcePlugin = require('./changeScriptSourcePlugin');
-var CopyPlugin = require('copy-webpack-plugin');
-var CleanWebpackPlugin = require('clean-webpack-plugin');
+const path = require('path');
+const HtmlWebpackPlugin = require('html-webpack-plugin');
+const UpdateVersionPlugin = require('./updateVersionPlugin');
+//const ChangeScriptSourcePlugin = require('./changeScriptSourcePlugin');
+const CopyPlugin = require('copy-webpack-plugin');
+const CleanWebpackPlugin = require('clean-webpack-plugin');
+const CSVLoader = require("./i18n_csv_loader");
 
 module.exports = {
     entry: path.resolve(__dirname, 'js/main.js'),
@@ -38,6 +39,15 @@ module.exports = {
             {
               test: /\.tsx?$/,
               use: 'ts-loader',
+              exclude: /node_modules/
+            },
+            {
+              test: /\.csv$/,
+              use: [
+                {
+                  loader: path.resolve(__dirname, 'i18n_csv_loader')
+                }
+              ],
               exclude: /node_modules/
             }
         ]

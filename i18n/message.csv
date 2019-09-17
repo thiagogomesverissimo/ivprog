@@ -1,0 +1,9 @@
+id,pt,en ,es
+test_case_success,"<div class='assessment-div-detail' onClick='ivprogCore.openAssessmentDetail(event)' data-page=""$1""><span>Caso de teste $0</span>: OK</div>","<div class='assessment-div-detail' onClick='ivprogCore.openAssessmentDetail(event)' data-page=""$1""><span>Test case $0</span>: OK</div>", 
+test_case_duration,Levou $0ms,Took $0ms, 
+test_suite_grade,A sua solução alcançou $0% da nota.,Your solution scored $0% of the grade., 
+awaiting_input_message,O seu programa está em execução e aguardando uma entrada! Digite algo e pressione ENTER...,Your program is running and awaiting for an input. Type something and press ENTER…, 
+assessment-empty-expected-tooltip,A saída gerada foi além do esperado,The generated output was beyond the amount expected, 
+assessment-empty-generated-tooltip,O programa não gerou saídas suficientes,The program did not generated enough outputs, 
+testcase_autogen_unused_input,O caso de teste $0 possui mais entradas do que as leituras feitas no programa.,The test case $0 has more inputs than output than the number of reads present in the algorithm., 
+testcase_autogen_empty,O caso de teste $0 não gerou qualquer saída.,The test case $0 did not generate any output., 
