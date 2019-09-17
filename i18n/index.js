@@ -10,5 +10,6 @@ for(const key in UI) {
   data['ui'] = UI[key];
   i18n_data[key] = data;
 }
+console.log(i18n_data["en"]);
 
 export default i18n_data;

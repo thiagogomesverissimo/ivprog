@@ -113,18 +113,6 @@ export const ProcessorErrorFactory  = Object.freeze({
   endless_loop: () => {
     return createSemanticError("endless_loop");
   },
-  for_condition_type_full: (exp, sourceInfo) => {
-    if(sourceInfo) {
-      const context = [sourceInfo.line, sourceInfo.column, exp];
-      return createSemanticError("for_condition_type_full", context);
-    } else {
-      return ProcessorErrorFactory.for_condition_type(exp);
-    }
-  },
-  for_condition_type: (exp) => {
-    const context = [exp];
-    return createSemanticError("for_condition_type", context);
-  },
   if_condition_type_full: (exp, sourceInfo) => {
     if(sourceInfo) {
       const context = [sourceInfo.line, sourceInfo.column, exp];
@@ -508,5 +496,21 @@ export const ProcessorErrorFactory  = Object.freeze({
   exceeded_recursive_calls: (source_info) => {
     const context = [source_info.line];
     return createRuntimeError("exceeded_recursive_calls", context);
+  },
+  invalid_for_variable: (id, source_info) => {
+    const context = [source_info.line, id];
+    return createSemanticError("invalid_for_variable", context);
+  },
+  invalid_for_from: (exp, source_info) => {
+    const context = [source_info.line, exp];
+    return createSemanticError("invalid_for_from", context);
+  },
+  invalid_for_to: (exp, source_info) => {
+    const context = [source_info.line, exp];
+    return createSemanticError("invalid_for_to", context);
+  },
+  invalid_for_pass: (exp, source_info) => {
+    const context = [source_info.line, exp];
+    return createSemanticError("invalid_for_pass", context);
   }
 });

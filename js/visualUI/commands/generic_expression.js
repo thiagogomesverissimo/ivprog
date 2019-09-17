@@ -637,7 +637,7 @@ function renderStartAddOperator (div_to_render, types_included, expression_array
 	var menu_final = '<div class="ui dropdown disabled usepointer"><div class="text"> + </div><i class="dropdown icon"></i><div class="menu">';
 	if (types_included.indexOf(Models.EXPRESSION_TYPES.exp_arithmetic) >= 0) {
 		if (types_included.length > 1) {
-			menu_final += '<div class="item"><i class="dropdown icon"></i>Aritméticos<div class="menu">';
+			menu_final += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_arithmetic_expression') + '<div class="menu">';
 			menu_final += getArithmeticOperators();
 			menu_final += '</div></div>';
 		} else {
@@ -646,7 +646,7 @@ function renderStartAddOperator (div_to_render, types_included, expression_array
 	}
 	if (types_included.indexOf(Models.EXPRESSION_TYPES.exp_logic) >= 0) {
 		if (types_included.length > 1) {
-			menu_final += '<div class="item"><i class="dropdown icon"></i>Lógicos<div class="menu">';
+			menu_final += '<div class="item"><i class="dropdown icon"></i>'+ LocalizedStrings.getUI('text_logic_expression') +'<div class="menu">';
 			menu_final += getLogicOperators();
 			menu_final += '</div></div>';
 		} else {
@@ -655,7 +655,7 @@ function renderStartAddOperator (div_to_render, types_included, expression_array
 	}
 	if (types_included.indexOf(Models.EXPRESSION_TYPES.exp_conditional) >= 0) {
 		if (types_included.length > 1) {
-			menu_final += '<div class="item"><i class="dropdown icon"></i>Relacionais<div class="menu">';
+			menu_final += '<div class="item"><i class="dropdown icon"></i>'+ LocalizedStrings.getUI('text_relational_expression') +'<div class="menu">';
 			menu_final += getRelationalOperators();
 			menu_final += '</div></div>';
 		} else {
@@ -697,7 +697,7 @@ function renderFinalAddElements (div_to_render, types_included, expression_array
 	var menu_final = '<div class="ui dropdown disabled usepointer"><div class="text"> + </div><i class="dropdown icon"></i><div class="menu">';
 	if (types_included.indexOf(Models.EXPRESSION_TYPES.exp_arithmetic) >= 0) {
 		if (types_included.length > 1) {
-			menu_final += '<div class="item"><i class="dropdown icon"></i>Aritméticos<div class="menu">';
+			menu_final += '<div class="item"><i class="dropdown icon"></i>'+ LocalizedStrings.getUI('text_arithmetic_expression') +'<div class="menu">';
 			menu_final += getArithmeticOperators();
 			menu_final += '</div></div>';
 		} else {
@@ -706,7 +706,7 @@ function renderFinalAddElements (div_to_render, types_included, expression_array
 	}
 	if (types_included.indexOf(Models.EXPRESSION_TYPES.exp_logic) >= 0) {
 		if (types_included.length > 1) {
-			menu_final += '<div class="item"><i class="dropdown icon"></i>Lógicos<div class="menu">';
+			menu_final += '<div class="item"><i class="dropdown icon"></i>'+ LocalizedStrings.getUI('text_logic_expression') +'<div class="menu">';
 			menu_final += getLogicOperators();
 			menu_final += '</div></div>';
 		} else {
@@ -715,7 +715,7 @@ function renderFinalAddElements (div_to_render, types_included, expression_array
 	}
 	if (types_included.indexOf(Models.EXPRESSION_TYPES.exp_conditional) >= 0) {
 		if (types_included.length > 1) {
-			menu_final += '<div class="item"><i class="dropdown icon"></i>Relacionais<div class="menu">';
+			menu_final += '<div class="item"><i class="dropdown icon"></i>'+ LocalizedStrings.getUI('text_relational_expression') +'<div class="menu">';
 			menu_final += getRelationalOperators();
 			menu_final += '</div></div>';
 		} else {
@@ -775,7 +775,7 @@ function renderOperatorMenu (command, function_obj, div_to_render, expression_el
 	var menu_final = '<div class="ui dropdown"><div class="text"> + </div><i class="dropdown icon"></i><div class="menu">';
 	if (types_included.indexOf(Models.EXPRESSION_TYPES.exp_arithmetic) >= 0) {
 		if (types_included.length > 1) {
-			menu_final += '<div class="item"><i class="dropdown icon"></i>Aritméticos<div class="menu">';
+			menu_final += '<div class="item"><i class="dropdown icon"></i>'+ LocalizedStrings.getUI('text_arithmetic_expression') +'<div class="menu">';
 			menu_final += getArithmeticOperators();
 			menu_final += '</div></div>';
 		} else {
@@ -784,7 +784,7 @@ function renderOperatorMenu (command, function_obj, div_to_render, expression_el
 	}
 	if (types_included.indexOf(Models.EXPRESSION_TYPES.exp_logic) >= 0) {
 		if (types_included.length > 1) {
-			menu_final += '<div class="item"><i class="dropdown icon"></i>Lógicos<div class="menu">';
+			menu_final += '<div class="item"><i class="dropdown icon"></i>'+ LocalizedStrings.getUI('text_logic_expression') +'<div class="menu">';
 			menu_final += getLogicOperators();
 			menu_final += '</div></div>';
 		} else {
@@ -793,7 +793,7 @@ function renderOperatorMenu (command, function_obj, div_to_render, expression_el
 	}
 	if (types_included.indexOf(Models.EXPRESSION_TYPES.exp_conditional) >= 0) {
 		if (types_included.length > 1) {
-			menu_final += '<div class="item"><i class="dropdown icon"></i>Relacionais<div class="menu">';
+			menu_final += '<div class="item"><i class="dropdown icon"></i>'+ LocalizedStrings.getUI('text_relational_expression') +'<div class="menu">';
 			menu_final += getRelationalOperators();
 			menu_final += '</div></div>';
 		} else {

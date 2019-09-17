@@ -1,7 +1,7 @@
 /* This is a dictionary of the language defined functions
 **/
 export default {
-  main_function: "start",
+  main_function: "main",
   $read: "read",
   $write: "write",
   $numElements: "total_of_elements",

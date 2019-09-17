@@ -976,7 +976,7 @@ function runCode () {
     $("#ivprog-term").addClass('ivprog-term-active');
     isRunning = true;
     proc.interpretAST().then( _ => {
-      domConsole.info("Programa executado com sucesso!");
+      domConsole.info(LocalizedStrings.getMessage("success_execution"));
       $("#ivprog-term").removeClass('ivprog-term-active');
       isRunning = false;
     }).catch(err => {
