@@ -4,7 +4,6 @@ const UpdateVersionPlugin = require('./updateVersionPlugin');
 //const ChangeScriptSourcePlugin = require('./changeScriptSourcePlugin');
 const CopyPlugin = require('copy-webpack-plugin');
 const CleanWebpackPlugin = require('clean-webpack-plugin');
-const CSVLoader = require("./i18n_csv_loader");
 
 module.exports = {
     entry: path.resolve(__dirname, 'js/main.js'),
@@ -53,7 +52,7 @@ module.exports = {
         ]
     },
     resolve: {
-      extensions: [ '.tsx', '.ts', '.js' ]
+      extensions: [ '.tsx', '.ts', '.js', '.csv' ]
     },
     stats: {
         colors: true
