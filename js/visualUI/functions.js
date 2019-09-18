@@ -17,6 +17,7 @@ import { registerUserEvent, ActionTypes } from "./../services/userLog";
 import VersionInfo from './../../.ima_version.json';
 import * as TextEditor from "./text_editor";
 import { isValidIdentifier } from "./../util/utils";
+import { Modes } from '../processor/modes';
 
 var counter_new_functions = 0;
 var counter_new_parameters = 0;
@@ -24,6 +25,7 @@ var ivprog_version = VersionInfo.version;
 
 const globalChangeListeners = [];
 const functionsChangeListeners = [];
+let proc = null;
 let domConsole = null;
 let _testCases = [];
 let isRunning = false;
@@ -737,8 +739,14 @@ export function initVisualUI () {
     GlobalsManagement.addGlobal(program, true);
   });
 
-  $('.run_button').on('click', () => {
+  $('#run_button').on('click', function () {
+    showStopButton();
     runCode();
+  });
+
+  $('#stop_button').on('click', function () {
+    showRunButton();
+    stopExecution();
   });
 
   $('.visual_coding_button').on('click', () => {
@@ -970,24 +978,48 @@ function runCode () {
   //$("#ivprog-term").slideDown(500);
   try {
     const data = SemanticAnalyser.analyseFromSource(strCode);
-    const proc = new IVProgProcessor(data);
+    proc = new IVProgProcessor(data);
     proc.registerInput(domConsole);
     proc.registerOutput(domConsole);
     $("#ivprog-term").addClass('ivprog-term-active');
     isRunning = true;
     proc.interpretAST().then( _ => {
-      domConsole.info(LocalizedStrings.getMessage("success_execution"));
-      $("#ivprog-term").removeClass('ivprog-term-active');
-      isRunning = false;
+      scheduleCall(() => {
+        if(domConsole.pending_writes.length == 0) {
+          domConsole.info(LocalizedStrings.getMessage("success_execution"));
+          $("#ivprog-term").removeClass('ivprog-term-active');
+          isRunning = false;
+          proc = null;
+          showRunButton();
+          return true;
+        }
+        return false;
+      },100);
     }).catch(err => {
-      domConsole.err(err.message);
-      $("#ivprog-term").removeClass('ivprog-term-active');
-      isRunning = false;
+      scheduleCall(() => {
+        if(domConsole.pending_writes.length == 0) {
+          domConsole.err(err.message);
+          $("#ivprog-term").removeClass('ivprog-term-active');
+          isRunning = false;
+          proc = null;
+          showRunButton();
+          return true;
+        }
+        return false;
+      },100);
     }) 
   } catch (error) {
-    isRunning = false;
-    domConsole.err(error.message);
-    console.log(error);
+    scheduleCall(() => {
+      if(domConsole.pending_writes.length == 0) {
+        isRunning = false;
+        proc = null;
+        showRunButton();
+        domConsole.err(error.message);
+        console.log(error);
+        return true;
+      }
+      return false;
+    },100);
   }
   
 }
@@ -1412,4 +1444,37 @@ export function removeGlobalListener (index) {
 
 export function removeFunctionListener (index) {
   functionsChangeListeners.splice(index);
+}
+
+function scheduleCall (callback, time) {
+  const scheduled_call = () => {
+    const id = setInterval(() => {
+      if(callback()) {
+        clearInterval(id);
+      }
+    }, time)
+  }
+  scheduled_call();
+}
+
+function showRunButton () {
+  document.getElementById('run_button').style.display = 'inline';
+  document.getElementById('stop_button').style.display = 'none';
+}
+
+function showStopButton () {
+  document.getElementById('run_button').style.display = 'none';
+  document.getElementById('stop_button').style.display = 'inline';
+}
+
+function stopExecution () {
+  domConsole.clearPendingWrites();
+  if(!isRunning) {
+    return;
+  }
+  proc.stores.forEach( sto => {
+    sto.mode = Modes.RETURN;
+  });
+  proc = null;
+  isRunning = false;
 }
