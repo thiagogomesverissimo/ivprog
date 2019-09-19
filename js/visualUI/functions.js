@@ -986,7 +986,11 @@ function runCode () {
     proc.interpretAST().then( _ => {
       scheduleCall(() => {
         if(domConsole.pending_writes.length == 0) {
-          domConsole.info(LocalizedStrings.getMessage("success_execution"));
+          if(proc.mode === Modes.ABORT) {
+            domConsole.info(LocalizedStrings.getMessage("aborted_execution"));  
+          } else {
+            domConsole.info(LocalizedStrings.getMessage("success_execution"));
+          }
           $("#ivprog-term").removeClass('ivprog-term-active');
           isRunning = false;
           proc = null;
@@ -998,7 +1002,11 @@ function runCode () {
     }).catch(err => {
       scheduleCall(() => {
         if(domConsole.pending_writes.length == 0) {
-          domConsole.err(err.message);
+          if(err instanceof Error) {
+            domConsole.err(err.message);
+          } else {
+            domConsole.err(err);
+          }
           $("#ivprog-term").removeClass('ivprog-term-active');
           isRunning = false;
           proc = null;
@@ -1472,9 +1480,5 @@ function stopExecution () {
   if(!isRunning) {
     return;
   }
-  proc.stores.forEach( sto => {
-    sto.mode = Modes.RETURN;
-  });
-  proc = null;
-  isRunning = false;
+  proc.mode = Modes.ABORT;
 }
