@@ -82,14 +82,14 @@ export class OutputMatching {
   outputMatch (g_output, e_output) {
     if(OutputMatching.NUM_REGEX.test(e_output)) {
       if(!OutputMatching.NUM_REGEX.test(g_output)) {
-        return OutputResult.createNumberResult(e_output, g_output, 0);
+        return this.checkStrings(g_output, e_output);
       }
       const g_num = new Decimal(g_output);
       const e_num = new Decimal(e_output);
       return this.checkNumbers(g_num, e_num);
     } else if (OutputMatching.BOOLEAN_REGEX.test(e_output)) {
       if (!OutputMatching.BOOLEAN_REGEX.test(g_output)) {
-        return OutputResult.createBoolResult(e_output, g_output, 0);
+        return this.checkStrings(g_output, e_output)
       }
       const g_bool = TypeParser.toBool(g_output);
       const e_bool = TypeParser.toBool(e_output);
@@ -162,7 +162,9 @@ export class OutputMatching {
       assessmentList.push(boolGrade);
     }
     const dist = levenshteinDistance(g_output_clean, e_output_clean);
-    const gradeDiff = Math.max(0, e_output_clean.length - dist)/e_output_clean.length;
+    console.log(dist,g_output_clean,e_output_clean);
+    let gradeDiff = Math.max(0, e_output_clean.length - dist)/e_output_clean.length;
+    gradeDiff = Number.isNaN(gradeDiff) ? 0 : gradeDiff;
     const assessment_size = assessmentList.length + 1;
     const gradeAcc = assessmentList.reduce((prev, val) => prev + val/assessment_size, 0);
     const finalGrade = 1 * (gradeDiff/assessment_size + gradeAcc);
