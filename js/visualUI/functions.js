@@ -1477,6 +1477,7 @@ function showStopButton () {
 
 function stopExecution () {
   domConsole.clearPendingWrites();
+  domConsole.cancelPendingInputRequests();
   if(!isRunning) {
     return;
   }

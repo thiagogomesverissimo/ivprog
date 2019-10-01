@@ -45,6 +45,10 @@ export function createInputFun () {
           return Promise.reject(new Error("!!!!Critical error: Unknown type in readFunction!!!!"));
         }
       } catch (_) {
+        if(this.mode == Modes.ABORT) {
+          store.mode = Modes.RETURN;
+          return Promise.resolve(store);
+        }
         const stringInfo = typeToConvert.stringInfo()[0]
         const realObject = store.getStoreObject("p1");
         if (realObject.getReferenceDimension() > 0) {
