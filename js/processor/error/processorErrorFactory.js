@@ -102,6 +102,9 @@ export const ProcessorErrorFactory  = Object.freeze({
     const context = [exp];
     return createSemanticError("loop_condition_type", context);
   },
+  /**
+   * @deprecated 01/10/2019
+   */
   endless_loop_full: (sourceInfo) => {
     if(sourceInfo) {
       const context = [sourceInfo.line];
@@ -493,6 +496,9 @@ export const ProcessorErrorFactory  = Object.freeze({
   negative_sqrt_value: (source_info) => {
     return createRuntimeError("negative_sqrt_value",[source_info.line]);
   },
+  /**
+   * @deprecated 01/10/2019
+   */
   exceeded_recursive_calls: (source_info) => {
     const context = [source_info.line];
     return createRuntimeError("exceeded_recursive_calls", context);
@@ -512,5 +518,8 @@ export const ProcessorErrorFactory  = Object.freeze({
   invalid_for_pass: (exp, source_info) => {
     const context = [source_info.line, exp];
     return createSemanticError("invalid_for_pass", context);
+  },
+  exceed_max_instructions: () => {
+    return createRuntimeError('exceed_max_instructions');
   }
 });

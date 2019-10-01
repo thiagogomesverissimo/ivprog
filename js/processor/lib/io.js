@@ -56,7 +56,6 @@ export function createInputFun () {
         const error = ProcessorErrorFactory.invalid_read_type(text, stringInfo.type, stringInfo.dim, realObject.getRefObj(), this.function_call_stack.pop());
         return Promise.reject(error);
       }
-      this.loopTimers.splice(0, this.loopTimers.length)
       const stoValue = new StoreValue(type, result);
       store.updateStore('p1', stoValue);
       store.mode = Modes.RETURN;

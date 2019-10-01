@@ -1,13 +1,14 @@
 class ConfigObject {
 
   constructor () {
-    this.loopTimeout = Number.MAX_SAFE_INTEGER;
     this.decimalPlaces = 8;
     this.intConvertRoundMode = 2;
     this.default_lang = 'pt';
     this.enable_type_casting = true;
     this.idle_input_interval = 5000;
-    this.max_call_stack = 10000;
+    this.suspend_threshold = 100;
+    // this.max_instruction_count = 350250; - automated evaluation limit
+    this.max_instruction_count = Number.MAX_SAFE_INTEGER;
   }
 
   setConfig (opts) {

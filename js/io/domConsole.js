@@ -194,7 +194,7 @@ export class DOMConsole {
       textDiv.innerHTML = this.getOutputText(text);
       this.termDiv.insertBefore(textDiv, this.inputDiv);
       this.scrollTerm();
-    }, 50);
+    }, 5);
     this.pending_writes.push(pending_write);
   }
 
@@ -211,7 +211,7 @@ export class DOMConsole {
       textDiv.classList.add(divClass);
       this.termDiv.insertBefore(textDiv, this.inputDiv);
       this.scrollTerm();
-    }, 50);
+    }, 5);
     this.pending_writes.push(pending_write);
   }
 
