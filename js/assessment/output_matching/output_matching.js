@@ -162,7 +162,6 @@ export class OutputMatching {
       assessmentList.push(boolGrade);
     }
     const dist = levenshteinDistance(g_output_clean, e_output_clean);
-    console.log(dist,g_output_clean,e_output_clean);
     let gradeDiff = Math.max(0, e_output_clean.length - dist)/e_output_clean.length;
     gradeDiff = Number.isNaN(gradeDiff) ? 0 : gradeDiff;
     const assessment_size = assessmentList.length + 1;
