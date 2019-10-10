@@ -62,7 +62,8 @@ export class DOMConsole {
     this.setup();
     this.inputListeners = [];
     this.hideInput();
-    this.was_waiting_input = false;
+    this.pending_writes = [];
+    this.last_clear = -1;
   }
 
   setup () {
@@ -139,12 +140,11 @@ export class DOMConsole {
       return;
     }
     this.input.focus();
-    const that = this;
-    this.cursorInterval = window.setInterval(function() {
-      if (that.cursorRef.style.visibility === 'visible') {
-        that.cursorRef.style.visibility = 'hidden';
+    this.cursorInterval = window.setInterval(() => {
+      if (this.cursorRef.style.visibility === 'visible') {
+        this.cursorRef.style.visibility = 'hidden';
       } else {
-        that.cursorRef.style.visibility = 'visible';
+        this.cursorRef.style.visibility = 'visible';
       }
     }, 500);
   }
@@ -182,23 +182,37 @@ export class DOMConsole {
   }
 
   _appendText (text, type) {
-    setTimeout(() => {
+    const write_time = Date.now();
+    const pending_write = setTimeout(() => {
+      this.pending_writes.shift();
+      if(this.last_clear >= write_time) {
+        return;
+      }
       const divClass = this.getClassForType(type);
       const textDiv = document.createElement('div');
       textDiv.classList.add(divClass);
       textDiv.innerHTML = this.getOutputText(text);
       this.termDiv.insertBefore(textDiv, this.inputDiv);
       this.scrollTerm();
-    }, 50)
+    }, 5);
+    this.pending_writes.push(pending_write);
   }
 
   _appendUserInput (text) {
-    const divClass = this.getClassForType(DOMConsole.INPUT);
-    const textDiv = document.createElement('div');
-    textDiv.innerHTML = this.getUserInputText(text);
-    textDiv.classList.add(divClass);
-    this.termDiv.insertBefore(textDiv, this.inputDiv);
-    this.scrollTerm();
+    const write_time = Date.now();
+    const pending_write = setTimeout(() => {
+      this.pending_writes.shift();
+      if(this.last_clear >= write_time) {
+        return;
+      }
+      const divClass = this.getClassForType(DOMConsole.INPUT);
+      const textDiv = document.createElement('div');
+      textDiv.innerHTML = this.getUserInputText(text);
+      textDiv.classList.add(divClass);
+      this.termDiv.insertBefore(textDiv, this.inputDiv);
+      this.scrollTerm();
+    }, 5);
+    this.pending_writes.push(pending_write);
   }
 
   getOutputText (text) {
@@ -320,7 +334,16 @@ export class DOMConsole {
     });
   }
 
+  clearPendingWrites () {
+    this.last_clear = Date.now();
+    for(const id in this.pending_writes) {
+      clearTimeout(id);
+    }
+  }
+
   clear () {
+    this.clearPendingWrites();
+    this.pending_writes = [];
     while(this.inputDiv.parentElement.childNodes.length > 1) {
       this.inputDiv.parentElement.removeChild(this.inputDiv.parentElement.firstChild);
     }
@@ -347,5 +370,18 @@ export class DOMConsole {
   
   scheduleNotify () {
     this.idleInterval = window.setInterval(this.notifyIdle.bind(this), Config.idle_input_interval);
+  }
+
+  cancelPendingInputRequests () {
+    this.inputListeners.forEach(resolve => resolve(''));
+    this.inputListeners.splice(0, this.inputListeners.length);
+    if(this.idleInterval != null) {
+      clearInterval(this.idleInterval);
+      this.idleInterval = null;
+    }
+    this.input.value = '';
+    this.inputSpan.innerHTML = '';
+    this.hideInput();
+    this.anyKey = false;
   }
 }

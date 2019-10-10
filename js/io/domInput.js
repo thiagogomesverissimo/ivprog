@@ -33,9 +33,12 @@ export class DOMInput extends Input{
   }
 
   notifyInput (text) {
-    this.listeners.forEach(resolve => {
-      resolve(text);
-    })
+    this.listeners.forEach(resolve => resolve(text));
+    this.listeners.splice(0, this.listeners.length);
+  }
+
+  cancelPendingInputRequests () {
+    this.listeners.forEach(resolve => resolve(''));
     this.listeners.splice(0, this.listeners.length);
   }
 

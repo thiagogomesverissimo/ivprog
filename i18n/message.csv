@@ -8,3 +8,5 @@ assessment-empty-generated-tooltip,O programa não gerou saídas suficientes,The
 testcase_autogen_unused_input,O caso de teste $0 possui mais entradas do que as leituras feitas no programa.,The test case $0 has more inputs than output than the number of reads present in the algorithm.," "
 testcase_autogen_empty,O caso de teste $0 não gerou qualquer saída.,The test case $0 did not generate any output.," "
 success_execution,Programa executado com sucesso!,Program executed successfully!,
+aborted_execution,A execução do programa foi interrompida!,Program execution was aborted!,
+unexpected_execution_error,Erro inesperado durante a execução do programa.,Unexpected error during program execution.,
