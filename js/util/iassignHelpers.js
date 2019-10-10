@@ -75,6 +75,7 @@ function compareTestcases (original, student) {
       return false;
     }
   }
+  return true;
 }
 
 export function autoEval (originalData, callback) {
@@ -85,10 +86,10 @@ export function autoEval (originalData, callback) {
     return callback(null);
   }
   if (code == null) {
-    return callback(-1);
+    return callback(-1); // @FeedbackConvention Casos de teste vazios
   } else {
     if (!compareTestcases(original.testcases, getTestCases())) {
-      return callback(-2);
+      return callback(-2); // @FeedbackConvention Casos de teste alterados pelo aluno
     }
     const ast_code = SemanticAnalyser.analyseFromSource(code);
     const autoAssessment = new IVProgAssessment(ast_code, getTestCases(), new TestConsole([]));

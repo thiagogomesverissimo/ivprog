@@ -731,6 +731,7 @@ function full_screen() {
 }
 
 function teacherAutoEval (data) {
+  previousContent = data;
   $.get(iLMparameters.iLM_PARAM_TeacherAutoEval, function (originalData) {
     // Ver arquivo js/util/iassignHelpers.js
     var content = ivprogCore.prepareActivityToStudentHelper(data).getOrElse(null);
@@ -749,7 +750,7 @@ function teacherAutoEval (data) {
     if (content.algorithmInIlm != null) {
       algorithm_in_ilm = content.algorithmInIlm;
       parsePreviousAlgorithm();
-      ivprogCore.autoEval(originalData, parent.getEvaluationCallback);
+      ivprogCore.autoEval(originalData, displayGrade);
     }
 
     ivprogTextualOrVisual();
@@ -758,6 +759,10 @@ function teacherAutoEval (data) {
       blockAllEditingOptions();
     }
   });
+}
+
+function displayGrade(grade) {
+  alert(grade);
 }
 
 function showInvalidData () {
