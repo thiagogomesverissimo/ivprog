@@ -11,9 +11,9 @@ export class OutputTest extends Output {
     const output = ''+text;
     output.split("\n").forEach(t => {
       t = t.replace(/\t/g,'  ');
-      t = t.replace(/\s/g," ");
+      t = t.replace(/\s/g,"\u0020");
       this.list.push(t);
     },this);
-    
+
   }
 }
