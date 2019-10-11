@@ -873,7 +873,6 @@ export function initVisualUI () {
     }
   });
 
-  TextEditor.initTextEditor("ivprog-text-editor");
 }
 
 export function setTestCases (testCases) {
