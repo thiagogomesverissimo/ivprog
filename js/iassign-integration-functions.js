@@ -387,7 +387,14 @@ function ivprogTextualOrVisual () {
       $('.textual_coding_button').addClass('active');
       $('.visual_coding_button').addClass('disabled');
 
-      ivprogCore.CodeEditor.setCode(algorithm_in_ilm);
+      let textual_code = algorithm_in_ilm;
+      if(!textual_code) {
+        textual_code = ivprogCore.LocalizedStrings.getUI("initial_program_code");
+        textual_code = textual_code.replace(/\\n/g,"\n");
+        textual_code = textual_code.replace(/\\t/g,"\t");
+      }
+      
+      ivprogCore.CodeEditor.setCode(textual_code);
       ivprogCore.CodeEditor.disable(false);
     }
     if (settingsProgrammingTypes == "visual") {

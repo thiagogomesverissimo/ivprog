@@ -11,6 +11,7 @@ import * as CodeEditorAll from "./visualUI/text_editor";
 import {autoGenerateTestCaseOutput} from './util/auto_gen_output';
 
 const CodeEditor = {
+  initTextEditor: CodeEditorAll.initTextEditor,
   setCode: CodeEditorAll.setCode,
   getCode: CodeEditorAll.getCode,
   updateEditor: CodeEditorAll.updateEditor,
