@@ -30,13 +30,13 @@ export function createInputFun () {
       let result = null;
       try {
         if (typeToConvert.isCompatible(Types.INTEGER)) {
-          result = toInt(text).trunc();
+          result = toInt(text.trim()).trunc();
           type = Types.INTEGER;
         } else if (typeToConvert.isCompatible(Types.REAL)) {
-          result = toReal(text)
+          result = toReal(text.trim())
           type = Types.REAL;
         } else if (typeToConvert.isCompatible(Types.BOOLEAN)) {
-          result = toBool(text)
+          result = toBool(text.trim())
           type = Types.BOOLEAN;
         } else if (typeToConvert.isCompatible(Types.STRING)) {
           result = toString(text)

@@ -121,8 +121,8 @@ export class OutputMatching {
 
   checkStrings (g_output, e_ouput) {
     const assessmentList = []
-    let e_output_clean = e_ouput;
-    let g_output_clean = g_output;
+    let e_output_clean = e_ouput.trim();
+    let g_output_clean = g_output.trim();
     if (OutputMatching.NUM_IN_STRING_REGEX.test(e_ouput)) {
       const expected_numbers = e_ouput.match(OutputMatching.NUM_IN_STRING_REGEX);
       const generated_numbers = g_output.match(OutputMatching.NUM_IN_STRING_REGEX) || [];
