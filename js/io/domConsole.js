@@ -216,9 +216,7 @@ export class DOMConsole {
   }
 
   getOutputText (text) {
-    if(text.trim().length == 0) {
-      text = text.replace(/\s/g, "&#x0020;");
-    }
+    text = text.replace(/\s/g, "&#160;");
     return `<span>${text}</span>`;
   }
 
