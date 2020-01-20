@@ -9,6 +9,10 @@
   z-index: 10;
 }
 
+.ivprog-term-userText {
+  white-space: pre;
+}
+
 .ivprog-term-userText, .ivprog-term-userInput {
   color: #f2d6d6;
 }
