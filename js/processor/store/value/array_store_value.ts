@@ -65,7 +65,7 @@ export class ArrayStoreValue implements IStoreValue {
     if(!(this.type as ArrayType).canAccept(value.type, used_dims)) {
       throw new Error("!!!Internal Error: Attempting to insert an invalid value inside array "+this.id);
     }
-    if(this.isVector) {
+    if(this.isVector()) {
       if(column != null) {
         throw new Error(this.id + " is not a matrix!");
       }
