@@ -3,7 +3,7 @@ const HtmlWebpackPlugin = require("html-webpack-plugin");
 const UpdateVersionPlugin = require("./updateVersionPlugin");
 //const ChangeScriptSourcePlugin = require('./changeScriptSourcePlugin');
 const CopyPlugin = require("copy-webpack-plugin");
-const CleanWebpackPlugin = require("clean-webpack-plugin");
+const CleanWebpackPlugin = require("clean-webpack-plugin").CleanWebpackPlugin;
 
 module.exports = {
   entry: path.resolve(__dirname, "js/main.js"),
