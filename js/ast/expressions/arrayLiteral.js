@@ -2,6 +2,11 @@ import { Literal } from './literal';
 
 export class ArrayLiteral extends Literal {
   
+  /**
+   * 
+   * @param {import('../../typeSystem/itype').IType} type 
+   * @param {import('./expression').Expression[]} value 
+   */
   constructor(type, value) {
     super(type);
     this.value = value;
