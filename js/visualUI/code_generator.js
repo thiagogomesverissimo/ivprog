@@ -811,7 +811,7 @@ function variablesCode (variable_obj) {
 			ret += LocalizedStrings.getUI('type_boolean')+' ';
 			break;
 		case Types.CHAR:
-			ret += ' '+LocalizedStrings.getUI('type_char')+' ';
+			ret += LocalizedStrings.getUI('type_char')+' ';
 			break;
 	}
 	ret += temp.name + ' ';
