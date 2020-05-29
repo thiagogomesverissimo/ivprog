@@ -740,6 +740,10 @@ function full_screen() {
   }
 }
 
+function getOriginalData () {
+  return parent.getOriginalData();
+}
+
 function teacherAutoEval (data) {
   previousContent = data;
   // Ver arquivo js/util/iassignHelpers.js
@@ -759,6 +763,8 @@ function teacherAutoEval (data) {
   if (content.algorithmInIlm != null) {
     algorithm_in_ilm = content.algorithmInIlm;
     parsePreviousAlgorithm();
+    var originalData = getOriginalData();
+    ivprogCore.autoEval(originalData, parent.receiveResult);
   }
 
   ivprogTextualOrVisual();
