@@ -740,8 +740,8 @@ function full_screen() {
   }
 }
 
-function getOriginalData () {
-  return parent.getOriginalData();
+function getAutoEvalOriginalData () {
+  return parent.getAutoEvalOriginalData();
 }
 
 function teacherAutoEval (data) {
@@ -763,8 +763,8 @@ function teacherAutoEval (data) {
   if (content.algorithmInIlm != null) {
     algorithm_in_ilm = content.algorithmInIlm;
     parsePreviousAlgorithm();
-    var originalData = getOriginalData();
-    ivprogCore.autoEval(originalData, parent.receiveResult);
+    var originalData = getAutoEvalOriginalData();
+    ivprogCore.autoEval(originalData, parent.postResultAutoEval);
   }
 
   ivprogTextualOrVisual();
