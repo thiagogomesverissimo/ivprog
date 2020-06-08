@@ -152,6 +152,13 @@ export class IVProgProcessor {
     return finalSto;
   }
 
+  /**
+   * 
+   * @param {import('./../ast/commands/formalParameter').FormalParameter[]} formal_params 
+   * @param {Expression[]} effective_params 
+   * @param {Store} caller_store 
+   * @param {Store} callee_store 
+   */
   async associateParameters(
     formal_params,
     effective_params,
@@ -163,90 +170,148 @@ export class IVProgProcessor {
         ? LanguageDefinedFunction.getMainFunctionName()
         : callee_store.name;
 
-    if (formal_params.length != effective_params.length) {
+    const hasVariadic = formal_params.some(p => p.variadic);
+
+    if ((formal_params.length != effective_params.length && !hasVariadic)
+      || formal_params.length > effective_params.length) {
       throw ProcessorErrorFactory.invalid_parameters_size(
         funcName,
         formal_params.length,
         effective_params.length
       );
     }
-    for (let i = 0; i < effective_params.length; i += 1) {
-      const actualParam = effective_params[i];
-      const actualValue = await this.evaluateExpression(
-        caller_store,
-        actualParam
-      );
-      const exp = effective_params[i];
-      let shouldTypeCast = false;
+    for (let i = 0, j = 0; i < formal_params.length && j < effective_params.length; i += 1, j += 1) {
       const formalParameter = formal_params[i];
-      if (!formalParameter.type.isCompatible(actualValue.type)) {
-        if (
-          Config.enable_type_casting &&
-          !formalParameter.byRef &&
-          Store.canImplicitTypeCast(formalParameter.type, actualValue.type)
-        ) {
-          shouldTypeCast = true;
-        } else {
-          throw ProcessorErrorFactory.invalid_parameter_type(
-            funcName,
-            exp.toString()
-          );
-        }
-      }
-
-      if (formalParameter.byRef && !actualValue.inStore()) {
-        throw ProcessorErrorFactory.invalid_ref(funcName, exp.toString());
-      }
-
-      if (formalParameter.byRef) {
-        const realObj = caller_store.getStoreObject(actualValue.id);
-        let ref = null;
-        if (actualValue instanceof ArrayStoreValue) {
-          // it's a vector or matrix...
-          const values = actualValue.get();
-          const array_type = actualValue.type;
-          const addresses = values.map((v) =>
-            realObj.getLocAddressOf(v.line, v.column)
-          );
-          const columns = actualValue.isVector() ? 0 : actualValue.columns;
-          ref = new ArrayStoreValueRef(
-            array_type,
-            values,
-            addresses,
-            actualValue.lines,
-            columns,
-            realObj.id
-          );
-        } else {
-          if (actualValue instanceof StoreValueAddress) {
-            const line = actualValue.line;
-            const column = actualValue.column;
-            ref = new StoreValueRef(
-              actualValue.type,
-              actualValue.get(),
-              realObj.getLocAddressOf(line, column),
-              realObj.id
-            );
-            ref.setReferenceDimension(realObj.type.dimensions);
-          } else {
-            ref = new StoreValueRef(
-              actualValue.type,
-              actualValue.get(),
-              realObj.locAddress,
-              realObj.id
-            );
-          }
-        }
-        callee_store.insertStore(formalParameter.id, ref);
+      if (formalParameter.variadic) {
+       [j, callee_store] = await this.associateVariadicParameter(funcName, formalParameter, j, effective_params, caller_store,
+          callee_store);
       } else {
-        let realValue = actualValue;
-        if (shouldTypeCast) {
-          realValue = Store.doImplicitCasting(formalParameter.type, realValue);
-        }
-        callee_store.insertStore(formalParameter.id, realValue);
+        const actualParam = effective_params[i];
+        callee_store = await this.associateParameter(funcName, formalParameter, actualParam, caller_store,
+          callee_store);
       }
+      
     }
     return callee_store;
+  }
+
+  /**
+   * 
+   * @param {string} funcName 
+   * @param {import('./../ast/commands/formalParameter').FormalParameter} formalParameter 
+   * @param {number} index 
+   * @param {Expression[]} effective_params 
+   * @param {Store} caller_store 
+   * @param {Store} callee_store 
+   */
+  async associateVariadicParameter (funcName, formalParameter, index, effective_params, caller_store, callee_store) {
+    let i;
+    let count = 1
+    for (i = index; i < effective_params.length; i += 1) {
+      const actualParam = effective_params[i];
+      callee_store = await this.associateParameter(funcName, formalParameter, actualParam, caller_store,
+        callee_store, count);
+      count += 1;
+    }
+    const variadicCount = new StoreValue(Types.INTEGER, count, undefined, true);
+    callee_store.insertStore(`${formalParameter.id}.0`, variadicCount);
+    return [i - 1, callee_store];
+  }
+
+  /**
+   * 
+   * @param {string} funcName 
+   * @param {import('./../ast/commands/formalParameter').FormalParameter} formalParameter 
+   * @param {Expression} actualParameter 
+   * @param {Store} callerStore 
+   * @param {Store} calleeStore 
+   * @param {number} variadicCount The number of the current value being assigned to the variadic parameter, default 0
+   */
+  async associateParameter (funcName, formalParameter, actualParameter,
+    callerStore,
+    calleeStore,
+    variadicCount = 0
+  ) {
+    const actualValue = await this.evaluateExpression(
+      callerStore,
+      actualParameter
+    );
+
+    let shouldTypeCast = false;
+    
+    if (!formalParameter.type.isCompatible(actualValue.type)) {
+      if (
+        Config.enable_type_casting &&
+        !formalParameter.byRef &&
+        Store.canImplicitTypeCast(formalParameter.type, actualValue.type)
+      ) {
+        shouldTypeCast = true;
+      } else {
+        throw ProcessorErrorFactory.invalid_parameter_type(
+          funcName,
+          actualParameter.toString()
+        );
+      }
+    }
+
+    if (formalParameter.byRef && !actualValue.inStore()) {
+      throw ProcessorErrorFactory.invalid_ref(funcName, actualParameter.toString());
+    }
+
+    if (formalParameter.byRef) {
+      const realObj = callerStore.getStoreObject(actualValue.id);
+      let ref = null;
+      if (actualValue instanceof ArrayStoreValue) {
+        // it's a vector or matrix...
+        const values = actualValue.get();
+        const array_type = actualValue.type;
+        const addresses = values.map((v) =>
+          realObj.getLocAddressOf(v.line, v.column)
+        );
+        const columns = actualValue.isVector() ? 0 : actualValue.columns;
+        ref = new ArrayStoreValueRef(
+          array_type,
+          values,
+          addresses,
+          actualValue.lines,
+          columns,
+          realObj.id
+        );
+      } else {
+        if (actualValue instanceof StoreValueAddress) {
+          const line = actualValue.line;
+          const column = actualValue.column;
+          ref = new StoreValueRef(
+            actualValue.type,
+            actualValue.get(),
+            realObj.getLocAddressOf(line, column),
+            realObj.id
+          );
+          ref.setReferenceDimension(realObj.type.dimensions);
+        } else {
+          ref = new StoreValueRef(
+            actualValue.type,
+            actualValue.get(),
+            realObj.locAddress,
+            realObj.id
+          );
+        }
+      }
+      let varID = formalParameter.id;
+      if (formalParameter.variadic)
+        varID = `${varID}.${variadicCount}`;
+      calleeStore.insertStore(varID, ref);
+    } else {
+      let realValue = actualValue;
+      if (shouldTypeCast) {
+        realValue = Store.doImplicitCasting(formalParameter.type, realValue);
+      }
+      let varID = formalParameter.id;
+      if (formalParameter.variadic)
+        varID = `${varID}.${variadicCount}`;
+      calleeStore.insertStore(varID, realValue);
+    }
+    return calleeStore;
   }
 
   /**

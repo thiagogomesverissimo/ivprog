@@ -10,24 +10,36 @@ export class TestConsole {
     this.index = 0;
     this.inputList = inputList;
     this.list = [];
+    this.currentLine = null;
   }
 
-  write (text) {
-    this._appendText(text, DOMConsole.USER);
+  write (text, newLine = false) {
+    this._appendText(text, DOMConsole.USER, newLine);
   }
 
   info (text) {
-    this._appendText(text, DOMConsole.INFO);
+    this._appendTextLn(text, DOMConsole.INFO);
   }
 
   err (text) {
-    this._appendText(text, DOMConsole.ERR);
+    this._appendTextLn(text, DOMConsole.ERR);
   }
 
-  _appendText (text) {
+  _appendText (text, type, newLine = false) {
+    if (this.currentLine == null) {
+      this.currentLine = this.list.push('') - 1;
+    }
+
+    this.list[this.currentLine] += text;
+    if (newLine) {
+      this.currentLine = null;
+    }
+  }
+
+  _appendTextLn (text) {
     this.list.push(text);
+    this.currentLine = null;
   }
-
 
   getClassForType (type) {
     switch (type) {
@@ -53,10 +65,25 @@ export class TestConsole {
   }
 
   sendOutput (text) {
-    const output = ""+text;
-    output.split("\n").forEach(t => {
-      t = t.replace(/\t/g,'&#9;');
-      this.write(t)
-    });
+    let output = '' + text;
+    if (output.indexOf('\n') !== -1) {
+      const outputList = output.split('\n');
+      let last = outputList.pop();
+      outputList.forEach( t => {
+        t = t.replace(/\t/g, '&#x0020;&#x0020;');
+        t = t.replace(/\s/g, "&#x0020;");
+        if (t.length == 0)
+          t = "&nbsp;";
+        this.write(t, true);
+      });
+      last = last.replace(/\t/g, '&#x0020;&#x0020;');
+      last = last.replace(/\s/g, "&#x0020;");
+      if (last.length != 0)
+        this.write(last);
+    } else {
+      output = output.replace(/\t/g, '&#x0020;&#x0020;');
+      output = output.replace(/\s/g, "&#x0020;");
+      this.write(output);
+    }
   }
 }

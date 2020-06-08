@@ -94,6 +94,7 @@ export class DOMConsole {
       this._appendUserInput(text);
       this.input.value = '';
       this.inputSpan.innerHTML = '';
+      this.currentLine = null;
     }
   }
 
@@ -169,19 +170,43 @@ export class DOMConsole {
     this.anyKey = false;
   }
 
-  write (text) {
-    this._appendText(text, DOMConsole.USER);
+  write (text, newLine = false) {
+    this._appendText(text, DOMConsole.USER, newLine);
   }
 
   info (text) {
-    this._appendText(text, DOMConsole.INFO, false);
+    this._appendTextLn(text, DOMConsole.INFO);
   }
 
   err (text) {
-    this._appendText(text, DOMConsole.ERR, false);
+    this._appendTextLn(text, DOMConsole.ERR);
   }
 
-  async _appendText (text, type, filter = true) {
+  async _appendText (text, type, newLine = false) {
+    const write_time = Date.now();
+    this.pending_writes.push(0);
+    await Utils.sleep(5);
+    this.pending_writes.pop();
+    if (this.last_clear >= write_time) {
+      return;
+    }
+    
+    if (this.currentLine == null) {
+      const divClass = this.getClassForType(type);
+      const textDiv = document.createElement('div');
+      textDiv.classList.add(divClass);
+      this.termDiv.insertBefore(textDiv, this.inputDiv);
+      this.currentLine = textDiv
+    }
+    this.currentLine.innerHTML += this.getOutputText(text);
+    if (newLine) {
+      console.debug("append newline");
+      this.currentLine = null;
+    }
+    this.scrollTerm();
+  }
+
+  async _appendTextLn (text, type, filter = true) {
     const write_time = Date.now();
     this.pending_writes.push(0);
     await Utils.sleep(5);
@@ -197,6 +222,7 @@ export class DOMConsole {
     else
       textDiv.innerHTML = `<span>${text}</span>`;
     this.termDiv.insertBefore(textDiv, this.inputDiv);
+    this.currentLine = null;
     this.scrollTerm();
   }
 
@@ -213,6 +239,7 @@ export class DOMConsole {
     textDiv.innerHTML = this.getUserInputText(text);
     textDiv.classList.add(divClass);
     this.termDiv.insertBefore(textDiv, this.inputDiv);
+    this.currentLine = null;
     this.scrollTerm();
   }
 
@@ -291,6 +318,7 @@ export class DOMConsole {
     this.clearBtn = null;
     this.hideBtn = null;
     this.showBtn = null;
+    this.currentLine = null;
     const cNode = this.parent.cloneNode(false);
     this.parent.parentNode.replaceChild(cNode, this.parent);
     if (this.cursorInterval != null) {
@@ -328,12 +356,33 @@ export class DOMConsole {
   }
 
   sendOutput (text) {
-    const output = ""+text;
-    output.split("\n").forEach(t => {
+    console.debug(text);
+    let output = ""+text;
+    if (output.indexOf('\n') !== -1) {
+      console.debug("newline");
+      const outputList = output.split('\n');
+      let i = 0;
+      for ( ; i < outputList.length - 1; i += 1) {
+        console.debug("newline write");
+        let t = outputList[i];
+        t = t.replace(/\t/g,'&#x0020;&#x0020;');
+        t = t.replace(/\s/g,"&#x0020;");
+        if (t.length == 0)
+          t = "&nbsp;"
+        this.write(t, true);
+      }
+      let t = outputList[i];
       t = t.replace(/\t/g,'&#x0020;&#x0020;');
       t = t.replace(/\s/g,"&#x0020;");
-      this.write(t)
-    });
+      if (t.length != 0)
+        this.write(t);
+    } else {
+      console.debug("no newline");
+      output = output.replace(/\t/g,'&#x0020;&#x0020;');
+      output = output.replace(/\s/g,"&#x0020;");
+      this.write(output);
+    }
+    
   }
 
   clearPendingWrites () {
@@ -345,8 +394,9 @@ export class DOMConsole {
     while (this.inputDiv.parentElement.childNodes.length > 1) {
       this.inputDiv.parentElement.removeChild(this.inputDiv.parentElement.firstChild);
     }
-    this.input.value = "";
+    this.input.value = '';
     this.inputSpan.innerHTML = '';
+    this.currentLine = null;
   }
 
   clearBtnClick () {
@@ -379,6 +429,7 @@ export class DOMConsole {
     }
     this.input.value = '';
     this.inputSpan.innerHTML = '';
+    this.currentLine = null;
     this.hideInput();
     this.anyKey = false;
   }

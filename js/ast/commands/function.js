@@ -2,6 +2,13 @@ import { Types } from './../../typeSystem/types';
 
 export class Function {
 
+  /**
+   * 
+   * @param {string} name 
+   * @param {import('./../../typeSystem/itype').IType} returnType 
+   * @param {import('./formalParameter').FormalParameter[]} formalParameters 
+   * @param {import('./commandBlock').CommandBlock} commandBlock 
+   */
   constructor(name, returnType, formalParameters, commandBlock) {
     this.name = name;
     this.returnType = returnType;
@@ -28,5 +35,9 @@ export class Function {
 
 	get sourceInfo () {
 		return this._sourceInfo;
-	}
+  }
+  
+  hasVariadic () {
+    return this.formalParameters.some( p => p.variadic);
+  }
 }
