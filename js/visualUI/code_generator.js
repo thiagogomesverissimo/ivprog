@@ -52,6 +52,8 @@ function functionsCode (function_obj) {
 		case Types.BOOLEAN:
 			ret += LocalizedStrings.getUI('type_boolean');
 			break;
+		case Types.CHAR:
+			ret += LocalizedStrings.getUI('type_char');
 		case Types.VOID:
 			ret += LocalizedStrings.getUI('type_void');
 			break;
@@ -771,6 +773,9 @@ function parametersCode (parameter_obj) {
 		case Types.BOOLEAN:
 			ret += ' '+LocalizedStrings.getUI('type_boolean')+' ';
 			break;
+		case Types.CHAR:
+			ret += ' '+LocalizedStrings.getUI('type_char')+' ';
+			break;
 	}
 	ret += parameter_obj.name + '';
 
@@ -804,6 +809,9 @@ function variablesCode (variable_obj) {
 			break;
 		case Types.BOOLEAN:
 			ret += LocalizedStrings.getUI('type_boolean')+' ';
+			break;
+		case Types.CHAR:
+			ret += LocalizedStrings.getUI('type_char')+' ';
 			break;
 	}
 	ret += temp.name + ' ';
@@ -850,6 +858,16 @@ function variablesCode (variable_obj) {
 					} else {
 						ret += LocalizedStrings.getUI('logic_value_false');
 					}
+					if ((j + 1) < temp.value.length) {
+						ret += ', ';
+					}
+				}
+				ret += '}';
+				break;
+			case Types.CHAR:
+				ret += '<- {';
+				for (var j = 0; j < temp.value.length; j++) {
+					ret += '\''+temp.value[j]+'\'';
 					if ((j + 1) < temp.value.length) {
 						ret += ', ';
 					}
@@ -952,6 +970,27 @@ function variablesCode (variable_obj) {
 				}
 				ret += '}';
 				break;
+			case Types.CHAR:
+				ret += '<- {';
+
+				for (var j = 0; j < temp.rows; j++) {
+					ret += '{';
+
+					for (var k = 0; k < temp.columns; k++) {
+						ret += '\'' + temp.value[j][k] + '\'';
+
+						if ((k + 1) < temp.columns) {
+							ret += ', ';
+						}
+					}
+
+					ret += '}';
+					if ((j + 1) < temp.rows) {
+						ret += ', ';
+					}
+				}
+				ret += '}';
+				break;
 		}
 	} else {
 
@@ -972,6 +1011,9 @@ function variablesCode (variable_obj) {
 				} else {
 					ret += LocalizedStrings.getUI('logic_value_false');
 				}
+				break;
+			case Types.CHAR:
+				ret += '<- \'' + temp.value + '\'';
 				break;
 		}
 
@@ -1005,6 +1047,9 @@ function globalsCode () {
 					break;
 				case Types.BOOLEAN:
 					ret += LocalizedStrings.getUI('type_boolean');
+					break;
+				case Types.CHAR:
+					ret += LocalizedStrings.getUI('type_char');
 					break;
 			}
 			ret += ' ' + temp.name + ' ';
@@ -1051,6 +1096,16 @@ function globalsCode () {
 							} else {
 								ret += LocalizedStrings.getUI('logic_value_false');
 							}
+							if ((j + 1) < temp.value.length) {
+								ret += ', ';
+							}
+						}
+						ret += '}';
+						break;
+					case Types.CHAR:
+						ret += '<- {';
+						for (var j = 0; j < temp.value.length; j++) {
+							ret += '\''+temp.value[j]+'\'';
 							if ((j + 1) < temp.value.length) {
 								ret += ', ';
 							}
@@ -1153,6 +1208,27 @@ function globalsCode () {
 						}
 						ret += '}';
 						break;
+					case Types.CHAR:
+						ret += '<- {';
+
+						for (var j = 0; j < temp.rows; j++) {
+							ret += '{';
+
+							for (var k = 0; k < temp.columns; k++) {
+								ret += '\'' + temp.value[j][k] + '\'';
+
+								if ((k + 1) < temp.columns) {
+									ret += ', ';
+								}
+							}
+
+							ret += '}';
+							if ((j + 1) < temp.rows) {
+								ret += ', ';
+							}
+						}
+						ret += '}';
+						break;
 				}
 			} else {
 
@@ -1173,6 +1249,9 @@ function globalsCode () {
 						} else {
 							ret += LocalizedStrings.getUI('logic_value_false');;
 						}
+						break;
+					case Types.CHAR:
+						ret += '<- \'' + temp.value + '\'';
 						break;
 				}
 
