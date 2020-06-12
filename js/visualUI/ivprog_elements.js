@@ -39,6 +39,7 @@ export const EXPRESSION_TYPES = Object.freeze({
   exp_conditional: "exp_conditional",
   exp_logic: "exp_logic",
   exp_arithmetic: "exp_arithmetic",
+  write_sep: "write_separator",
 });
 
 export const ARITHMETIC_COMPARISON = Object.freeze({
