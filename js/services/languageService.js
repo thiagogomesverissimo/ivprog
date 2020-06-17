@@ -1,20 +1,24 @@
-import Lexers from './../../grammar/';
-import line_i18n from 'line-i18n';
+/* global iLMparameters*/
+import Lexers from "./../../grammar/";
+import line_i18n from "line-i18n";
 import { Config } from "./../util/config";
 
 class LanguageServiceExtended extends line_i18n.LanguageServiceNoLS {
-
   constructor () {
-    super(typeof(iLMparameters) === 'undefined' ? Config.default_lang : iLMparameters.lang);
+    super(
+      typeof iLMparameters === "undefined"
+        ? Config.default_lang
+        : iLMparameters.lang
+    );
   }
 
   getDefaultLang () {
-    return "pt";
+    return "en";
   }
 
   getCurrentLexer () {
     const langInfo = Lexers[this.getLang()];
-    if(langInfo === null || langInfo === undefined) {
+    if (langInfo === null || langInfo === undefined) {
       return Lexers[this.getDefaultLang()].lexer;
     } else {
       return langInfo.lexer;
@@ -23,7 +27,7 @@ class LanguageServiceExtended extends line_i18n.LanguageServiceNoLS {
 
   getCurrentLangFuncs () {
     const langInfo = Lexers[this.getLang()];
-    if(langInfo === null || langInfo === undefined) {
+    if (langInfo === null || langInfo === undefined) {
       return Lexers[this.getDefaultLang()].langFuncs;
     } else {
       return langInfo.langFuncs;
@@ -32,11 +36,11 @@ class LanguageServiceExtended extends line_i18n.LanguageServiceNoLS {
 
   getCurrentLangLibs () {
     const langInfo = Lexers[this.getLang()];
-    if(langInfo === null || langInfo === undefined) {
+    if (langInfo === null || langInfo === undefined) {
       return Lexers[this.getDefaultLang()].langLibs;
     }
     return langInfo.langLibs;
   }
 }
 
-export const LanguageService  = new LanguageServiceExtended();
+export const LanguageService = new LanguageServiceExtended();

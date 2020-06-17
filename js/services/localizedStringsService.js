@@ -1,12 +1,11 @@
-import line_i18n from 'line-i18n';
+import line_i18n from "line-i18n";
 import { LanguageService } from "./languageService";
 import { LanguageDefinedFunction } from "./../processor/definedFunctions";
-import Langs from './../../i18n';
+import Langs from "./../../i18n";
 import { Operators } from "./../ast/operators";
 
 class IVProgLocalizedStrings extends line_i18n.LocalizedStrings {
-
-  constructor(langService, langsJsons, shouldListenToChange =  false) {
+  constructor (langService, langsJsons, shouldListenToChange = false) {
     super(langService, langsJsons, shouldListenToChange);
   }
 
@@ -16,15 +15,13 @@ class IVProgLocalizedStrings extends line_i18n.LocalizedStrings {
       case 0:
         return type_string;
       default:
-        if(dim > 1)
-          return this.getUI("matrix_info_string", [type_string])
-        else
-          return this.getUI("vector_info_string", [type_string])
+        if (dim > 1) return this.getUI("matrix_info_string", [type_string]);
+        else return this.getUI("vector_info_string", [type_string]);
     }
   }
-  
+
   translateOp (op) {
-    switch(op.ord) {
+    switch (op.ord) {
       case Operators.AND.ord:
       case Operators.OR.ord:
       case Operators.NOT.ord:
@@ -43,12 +40,14 @@ class IVProgLocalizedStrings extends line_i18n.LocalizedStrings {
   }
 }
 
-export const LocalizedStrings = Object.freeze(new IVProgLocalizedStrings(LanguageService, Langs, true));
+export const LocalizedStrings = Object.freeze(
+  new IVProgLocalizedStrings(LanguageService, Langs, true)
+);
 
 let _instance = null;
 
 export function getInstance () {
-  if(_instance == null) {
+  if (_instance == null) {
     _instance = new IVProgLocalizedStrings(LanguageService, Langs);
   }
   return _instance;
