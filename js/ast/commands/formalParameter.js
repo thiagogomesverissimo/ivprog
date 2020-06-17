@@ -1,9 +1,10 @@
 export class FormalParameter {
 
-  constructor (type, id, byRef = false) {
+  constructor (type, id, byRef = false, variadic = false) {
     this.type = type;
     this.id = id;
     this.byRef = byRef;
+    this.variadic = variadic;
     this._sourceInfo = null;
   }
 

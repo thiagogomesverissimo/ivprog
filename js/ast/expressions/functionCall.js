@@ -3,6 +3,11 @@ import { LanguageDefinedFunction } from '../../processor/definedFunctions';
 
 export class FunctionCall extends Expression {
 
+	/**
+	 * 
+	 * @param {string} id 
+	 * @param {Expression[]} actualParameters 
+	 */
 	constructor (id, actualParameters) {
 		super();
 		this.id = id;

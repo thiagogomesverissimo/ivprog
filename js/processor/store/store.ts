@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { Modes } from '../modes';
 import { Types } from "../../typeSystem/types";
 import { StoreObject } from './storeObject';
@@ -38,14 +39,14 @@ export class Store {
 
   private store: Map<string, StoreObject>;
   public nextStore?: Store
-  public mode: Symbol;
+  public mode: symbol;
 
   constructor(public name: string) {
     this.store = new Map<string, StoreObject>();
     this.mode = Modes.RUN; 
   }
 
-  extendStore (nextStore: Store) {
+  extendStore (nextStore: Store): void {
     this.nextStore = nextStore;
   }
 
@@ -140,7 +141,7 @@ export class Store {
    * @param {number} line the line address of the vector/matrix
    * @param {number} column the matrix column, which can be undefined
    */
-  updateStoreArray (id:string, sto_value: IStoreValue, line:number, column?:number): Store {
+  updateStoreArray (id: string, sto_value: IStoreValue, line: number, column?: number): Store {
     if (!this.store.has(id)) {
       if (this.nextStore != null) {
         this.nextStore.updateStoreArray(id, sto_value, line, column);
@@ -198,13 +199,13 @@ export class Store {
    * @param id variable id
    * @param stoValue the value to be used as the initial value of id
    */
-  insertStore (id: string, stoValue: IStoreValue) {
+  insertStore (id: string, stoValue: IStoreValue): Store {
     if (this.store.has(id)) {
       // TODO: better error message
       throw new Error(`${id} is already defined`);
     }
     // TODO check for array....
-    let newObj:StoreObject;
+    let newObj: StoreObject;
     if(stoValue instanceof StoreValueRef) {
       newObj = new StoreObjectRef(stoValue);
     } else if (stoValue instanceof ArrayStoreValueRef) {
@@ -251,5 +252,16 @@ export class Store {
 
   destroy (): void {
     this.store.forEach(sto => sto.destroy(), this);
+  }
+
+  isDefined (id: string): boolean {
+    if (!this.store.has(id)) {
+      if (this.nextStore != null) {
+        return this.nextStore.isDefined(id);
+      } else {
+        return false;
+      }
+    }
+    return true;
   }
 }

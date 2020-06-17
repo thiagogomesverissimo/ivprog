@@ -7,14 +7,18 @@ import { StoreValue } from '../store/value/store_value';
 
 export function createOutputFun () {
   const writeFunction = async function (store, _) {
-    const val = store.applyStore('p1');
-    this.output.sendOutput(convertToString(val.get(), val.type));
+    const totalSV = store.applyStore('p1.0');
+    const total = totalSV.get();
+    for (let i = 1; i < total; i += 1) {
+      const val = store.applyStore(`p1.${i}`);
+      this.output.sendOutput(convertToString(val.get(), val.type));
+    }
     store.mode = Modes.RETURN;
     return store;
   }
   const block = new Commands.CommandBlock([], [new Commands.SysCall(writeFunction)]);
   const func = new Commands.Function('$write', Types.VOID,
-    [new Commands.FormalParameter(Types.ALL, 'p1', false)],
+    [new Commands.FormalParameter(Types.ALL, 'p1', false, true)],
     block);
   return func;
 }
