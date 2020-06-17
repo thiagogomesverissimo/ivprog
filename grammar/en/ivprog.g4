@@ -27,7 +27,7 @@ RK_INTEGER
 
 RK_CHARACTER
   : 'char'
-  ;    
+  ;
 
 RK_SWITCH
   : 'switch'
@@ -51,7 +51,7 @@ RK_FUNCTION
 
 RK_RETURN
   : 'return'
-  ;  
+  ;
 
 RK_FOR
   : 'for'
@@ -215,7 +215,7 @@ fragment ExponentPart
 STRING
   : '"' STRING_CHARACTER* '"'
   ;
-    
+
 fragment STRING_CHARACTER //String as defined at https://github.com/antlr/grammars-v4/blob/master/java8/Java8.g4
   : ~["\\\r\n]
   | ESC_SEQ
@@ -225,7 +225,7 @@ CHARACTER //Character as defined at https://github.com/antlr/grammars-v4/blob/ma
   : '\'' ( ESC_SEQ | ~['\\\r\n]) '\''
   ;
 
-WHITESPACE 
+WHITESPACE
   : ( ' ' | '\t') -> skip
   ;
 
