@@ -80,6 +80,7 @@ function compareTestcases (original, student) {
 
 export function autoEval (originalData, callback) {
   const code = generate();
+  //console.debug(code);
   const original = parseActivityData(originalData).getOrElse(undefined);
   if(original == null) {
     alert("iAssign did not provide the original activity data!");
@@ -91,11 +92,17 @@ export function autoEval (originalData, callback) {
     if (!compareTestcases(original.testcases, getTestCases())) {
       return callback(-2); // @FeedbackConvention Casos de teste alterados pelo aluno
     }
-    const ast_code = SemanticAnalyser.analyseFromSource(code);
-    const autoAssessment = new IVProgAssessment(ast_code, getTestCases(), new TestConsole([]));
-    autoAssessment.runTest().then( grade => callback(grade)).catch(err => {
-      console.log(err);
-      callback(-5); // @FeedbackConvention Falha na execução
-    });
+    try {
+      const ast_code = SemanticAnalyser.analyseFromSource(code);
+      const con = new TestConsole([]);
+      const autoAssessment = new IVProgAssessment(ast_code, original.testcases, con);
+      autoAssessment.runTest().then( grade => callback(grade)).catch(err => {
+        console.log(err);
+        callback(-5); // @FeedbackConvention Falha na execução
+      });
+    } catch(e) {
+      console.error(e);
+      callback(-5);
+    }
   }
 }
