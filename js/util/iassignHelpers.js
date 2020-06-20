@@ -8,17 +8,17 @@ import { Maybe } from "./maybe";
 
 function parseActivityData (data) {
   let algorithm_in_ilm = null;
-  if (data.split('\n::algorithm::')[1]) {
-    algorithm_in_ilm = data.split('\n::algorithm::')[1].split('\n::logs::')[0];
-    const logs = data.split('\n::algorithm::')[1].split('\n::logs::')[1];
+  if (data.split("\n::algorithm::")[1]) {
+    algorithm_in_ilm = data.split("\n::algorithm::")[1].split("\n::logs::")[0];
+    const logs = data.split("\n::algorithm::")[1].split("\n::logs::")[1];
     if (logs != null) {
       parseLogs(logs);
     }
   }
   let content;
   try {
-    content = JSON.parse(data.split('\n::algorithm::')[0]);
-    content['algorithm_in_ilm'] = algorithm_in_ilm;
+    content = JSON.parse(data.split("\n::algorithm::")[0]);
+    content["algorithm_in_ilm"] = algorithm_in_ilm;
   } catch (e) {
     console.error(e);
     return Maybe.none();
@@ -28,7 +28,7 @@ function parseActivityData (data) {
 
 export function prepareActivityToStudentHelper (ilm_cont) {
   const maybe_content = parseActivityData(ilm_cont);
-  return maybe_content.map(content => {
+  return maybe_content.map((content) => {
     const testCases = content.testcases;
     setTestCases(testCases);
 
@@ -45,8 +45,8 @@ export function prepareActivityToStudentHelper (ilm_cont) {
       settingsCommands: content.settings_commands,
       settingsFunctions: content.settings_functions,
       algorithmInIlm: content.algorithm_in_ilm,
-      settingsFilter: content.settings_filter
-    }
+      settingsFilter: content.settings_filter,
+    };
   });
 }
 
@@ -68,10 +68,10 @@ function compareTestcases (original, student) {
   for (let i = 0; i < original.length; ++i) {
     const elementO = original[i];
     const elementS = student[i];
-    if(!compareArray(elementO.input, elementS.input)) {
+    if (!compareArray(elementO.input, elementS.input)) {
       return false;
     }
-    if(!compareArray(elementO.output, elementS.output)) {
+    if (!compareArray(elementO.output, elementS.output)) {
       return false;
     }
   }
@@ -82,7 +82,7 @@ export function autoEval (originalData, callback) {
   const code = generate();
   //console.debug(code);
   const original = parseActivityData(originalData).getOrElse(undefined);
-  if(original == null) {
+  if (original == null) {
     alert("iAssign did not provide the original activity data!");
     return callback(null);
   }
@@ -95,12 +95,19 @@ export function autoEval (originalData, callback) {
     try {
       const ast_code = SemanticAnalyser.analyseFromSource(code);
       const con = new TestConsole([]);
-      const autoAssessment = new IVProgAssessment(ast_code, original.testcases, con);
-      autoAssessment.runTest().then( grade => callback(grade)).catch(err => {
-        console.log(err);
-        callback(-5); // @FeedbackConvention Falha na execução
-      });
-    } catch(e) {
+      const autoAssessment = new IVProgAssessment(
+        ast_code,
+        original.testcases,
+        con
+      );
+      autoAssessment
+        .runTest()
+        .then((grade) => callback(grade))
+        .catch((err) => {
+          console.log(err);
+          callback(-5); // @FeedbackConvention Falha na execução
+        });
+    } catch (e) {
       console.error(e);
       callback(-5);
     }
