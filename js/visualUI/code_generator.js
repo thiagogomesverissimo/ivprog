@@ -69,7 +69,7 @@ function functionsCode (function_obj) {
     ret += "[][] ";
   }
   if (function_obj.is_main) {
-    ret += LocalizedStrings.getUI('start');
+    ret += LocalizedStrings.getUI("start");
   } else {
     ret += function_obj.name;
   }
@@ -720,8 +720,16 @@ function variableValueMenuCode (variable_obj, is_return = false) {
         ret += " [ " + variableValueMenuCode(variable_obj.column) + " ] ";
       }
     } else {
-      if (isNaN(variable_obj.content)) {
-        ret += '"' + variable_obj.content + '"';
+      const content = String(variable_obj.content);
+      if (isNaN(content)) {
+        // console.debug("Content length: ", content.length);
+        // console.debug("Char code at 0", content.charCodeAt(0));
+        const isBackslash = content.charCodeAt(0) === 92;
+        if (content.length === 1 || (content.length === 2 && isBackslash)) {
+          ret += `'${content}'`;
+        } else {
+          ret += '"' + variable_obj.content + '"';
+        }
       } else {
         ret += variable_obj.content;
       }
