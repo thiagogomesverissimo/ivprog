@@ -21,6 +21,7 @@ export function toString (str) {
 }
 
 export function toChar (str) {
+  console.debug(str, str.length);
   let value = str.replace(/^'/, "");
   value = value.replace(/'$/, "");
   value = value.replace(/\\b/g, "\b");
@@ -29,6 +30,7 @@ export function toChar (str) {
   value = value.replace(/\\r/g, "\r");
   value = value.replace(/\\"/g, '"');
   value = value.replace(/\\'/g, "'");
+  value = value[0];
   return value;
 }
 
