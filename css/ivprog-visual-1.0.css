@@ -1083,4 +1083,5 @@ div.ui.checkbox.transition.visible {
 .ivprog_newline_btn {
   position: absolute;
   height: 32px;
+  cursor: pointer;
 }
