@@ -3,8 +3,8 @@
  */
 export default {
   $mathLib: "Mathematic",
-  $ioLib: "ES",
-  $strLib: "Texto",
-  $arrayLib: "Arranjo",
+  $ioLib: "IO",
+  $strLib: "Text",
+  $arrayLib: "Array",
   $langLib: "Conversion"
 }

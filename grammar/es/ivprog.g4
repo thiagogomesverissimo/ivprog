@@ -2,7 +2,7 @@ lexer grammar ivprog;
 
 // BEGIN i18n Lexical rules
 RK_PROGRAM
-  : 'programa'
+  : 'program'
   ;
 
 RK_REAL
@@ -10,35 +10,35 @@ RK_REAL
   ;
 
 RK_VOID
-  : 'vazio'
+  : 'void'
   ;
 
 RK_BOOLEAN
-  : 'logico'
+  : 'bool'
   ;
 
 RK_STRING
-  : 'cadeia'
+  : 'string'
   ;
 
 RK_INTEGER
-  : 'inteiro'
+  : 'int'
   ;
 
 RK_CHARACTER
-  : 'caractere'
-  ;    
+  : 'char'
+  ;
 
 RK_SWITCH
-  : 'escolha'
+  : 'switch'
   ;
 
 RK_CASE
-  : 'caso'
+  : 'case'
   ;
 
 RK_DEFAULT
-  : 'contrario'
+  : 'otherwise'
   ;
 
 RK_CONST
@@ -46,55 +46,79 @@ RK_CONST
   ;
 
 RK_FUNCTION
-  : 'funcao'
+  : 'function'
   ;
 
 RK_RETURN
-  : 'retorne'
-  ;  
+  : 'return'
+  ;
 
 RK_FOR
-  : 'para'
+  : 'for'
+  ;
+
+RK_FOR_ALT
+  : 'repeat_for'
+  ;
+
+RK_FOR_FROM
+  : 'from'
+  ;
+
+RK_FOR_TO
+  : 'to'
+  ;
+
+RK_FOR_PASS
+  : 'pass'
   ;
 
 RK_BREAK
-  : 'pare'
+  : 'break'
   ;
 
 RK_DO
-  : 'faca'
+  : 'repeat'
+  ;
+
+RK_DO_UNTIL
+  : 'until'
   ;
 
 RK_WHILE
-  : 'enquanto'
+  : 'while'
+  ;
+
+RK_WHILE_ALT
+  : 'repeat_while'
   ;
 
 RK_IF
-  : 'se'
+  : 'if'
   ;
 
 RK_ELSE
-  : 'senao'
+  : 'else'
   ;
 
 RK_FALSE
-  : 'falso'
+  : 'false'
   ;
 
 RK_TRUE
-  : 'verdadeiro'
+  : 'true'
   ;
 
 fragment RK_LOGICAL_NOT
-  : 'nao'
+  : 'not'
   ;
 
 fragment RK_LOGICAL_AND
-  : 'E'
+  : 'AND'
   ;
 
 fragment RK_LOGICAL_OR
-  : 'OU'
+  : 'OR'
   ;
 
 RK_REFERENCE
@@ -191,7 +215,7 @@ fragment ExponentPart
 STRING
   : '"' STRING_CHARACTER* '"'
   ;
-    
+
 fragment STRING_CHARACTER //String as defined at https://github.com/antlr/grammars-v4/blob/master/java8/Java8.g4
   : ~["\\\r\n]
   | ESC_SEQ
@@ -201,7 +225,7 @@ CHARACTER //Character as defined at https://github.com/antlr/grammars-v4/blob/ma
   : '\'' ( ESC_SEQ | ~['\\\r\n]) '\''
   ;
 
-WHITESPACE 
+WHITESPACE
   : ( ' ' | '\t') -> skip
   ;
 

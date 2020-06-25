@@ -1,16 +1,16 @@
 /* This is a dictionary of the language defined functions
 **/
 export default {
-  main_function: "inicio",
-  $read: "leia",
-  $write: "escreva",
+  main_function: "main",
+  $read: "read",
+  $write: "write",
   $numElements: "total_of_elements",
   $matrixLines: "total_of_lines",
   $matrixColumns: "total_of_columns",
-  $substring: "subcadeia",
-  $length: "comprimento",
-  $uppercase: "caixa_alta",
-  $lowercase: "caixa_baixa",
+  $substring: "substring",
+  $length: "length",
+  $uppercase: "uppercase",
+  $lowercase: "lowercase",
   $charAt: "char_at",
   $isReal: "is_real",
   $isInt: "is_integer",
@@ -19,6 +19,7 @@ export default {
   $castInt: "to_integer",
   $castBool: "to_logic",
   $castString: "to_string",
+  $castChar: "to_char",
   $sin: "sin",
   $cos: "cos",
   $tan: "tan",
@@ -29,5 +30,7 @@ export default {
   $negate: "negate",
   $invert: "invert",
   $max: "maximum",
-  $min: "minimum"
+  $min: "minimum",
+  $rand: "random"
+
 }

@@ -19,6 +19,7 @@ export default {
   $castInt: "to_integer",
   $castBool: "to_logic",
   $castString: "to_string",
+  $castChar: "to_char",
   $sin: "sin",
   $cos: "cos",
   $tan: "tan",
