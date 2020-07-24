@@ -763,8 +763,8 @@ function enableGlobalValueUpdate (global_var, parent_node) {
 			} else{
 				if (global_var.type == Types.INTEGER) {
 					global_var.value = parseInt(input_field.val().trim());
-				} else if (var_obj.type == Types.CHAR) {
-					var_obj.value = input_field.val().charAt(0);
+				} else if (global_var.type == Types.CHAR) {
+					global_var.value = input_field.val().charAt(0);
 				} else {
 					global_var.value = input_field.val().trim();
 				}
@@ -807,8 +807,8 @@ function enableGlobalValueUpdate (global_var, parent_node) {
 				} else {
 					if (global_var.type == Types.INTEGER) {
 						global_var.value = parseInt(input_field.val().trim());
-					} else if (var_obj.type == Types.CHAR) {
-						var_obj.value = input_field.val().charAt(0);
+					} else if (global_var.type == Types.CHAR) {
+						global_var.value = input_field.val().charAt(0);
 					} else {
 						global_var.value = input_field.val().trim();
 					}
