@@ -730,6 +730,10 @@ function variableValueMenuCode (variable_obj, is_return = false) {
         } else {
           ret += '"' + variable_obj.content + '"';
         }
+      } else if (content.length == 0) {
+        ret += '""';
+      } else if (content.trim().length == 0) {
+        ret += '"' + content + '"';
       } else {
         ret += variable_obj.content;
       }
