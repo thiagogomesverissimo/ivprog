@@ -119,7 +119,7 @@ text_ivprog_version,Versão,Version,Version
 text_teacher_filter,Filtro,Filter,Filter
 text_teacher_filter_active,Ativado,Activated,Activated
 text_teacher_filter_help,"Ao ativar o filtro, as modificações do iVProg estarão bloqueadas.",By activating the filter modifications in iVProg will be blocked,"Al activar el filtro, las modificaciones en iVProg serán bloqueadas"
-text_join_assessment_outputs, ; , ; , ; 
+text_join_assessment_outputs, ; , ; , ;
 assessment-detail-time-label,Duração,Duration,Duration
 assessment-detail-grade-label,Nota,Grade,Grade
 assessment-detail-input-label,Entradas,Inputs,Inputs
@@ -139,7 +139,8 @@ text_for_pass,passo,pass,pass
 text_relational_expression,Relacionais,Relational,Relational
 write_command_newline_on,Quebra de linha ativada, Line break is on,El salto de línea está activado
 write_command_newline_off, Quebra de linha desativada, Line break is off,El salto de línea está desactivado
-write_seprator_menu_text,Vírgula,Comma,Comma
+write_seprator_menu_text,Espaço,Spacer,Spacer
 initial_program_code,programa {\n\n\t\tfuncao vazio inicio () {\n\t\t\t// Inicie seu codigo aqui!\n\t\t}\n},program {\n\n\t\tfunction void main () {\n\t\t\t// Start your code here!\n\t\t}\n},program {\n\n\t\tfunction void main () {\n\t\t\t// Start your code here!\n\t\t}\n}
 type_char,caractere,char,char
 charvar_default_value,A,A,A
+write_seprator_menu_tooltip,Separador para imprimir mais valores/variáveis,Separator used to print more values/variables,Separator used to print more values/variables
