@@ -1116,6 +1116,9 @@ function renderOperatorMenu (
 ) {
   let menu_final =
     '<div class="ui dropdown"><div class="text"> + </div><i class="dropdown icon"></i><div class="menu">';
+  if (types_included.indexOf(Models.EXPRESSION_TYPES.write_sep) >= 0) {
+    menu_final += getSeparator();
+  }
   if (types_included.indexOf(Models.EXPRESSION_TYPES.exp_arithmetic) >= 0) {
     if (types_included.length > 1) {
       menu_final +=
@@ -1128,9 +1131,7 @@ function renderOperatorMenu (
       menu_final += getArithmeticOperators();
     }
   }
-  if (types_included.indexOf(Models.EXPRESSION_TYPES.write_sep) >= 0) {
-    menu_final += getSeparator();
-  }
+
   if (types_included.indexOf(Models.EXPRESSION_TYPES.exp_logic) >= 0) {
     if (types_included.length > 1) {
       menu_final +=
@@ -1158,6 +1159,14 @@ function renderOperatorMenu (
   menu_final += "</div></div>";
 
   menu_final = $(menu_final);
+  menu_final.find(".ivprog-write-sep").popup({
+    content: LocalizedStrings.getUI("write_seprator_menu_tooltip"),
+    delay: {
+      show: 500,
+      hide: 0,
+    },
+  });
+
   const div_temp = $(
     '<div class="single_element_expression not_allowed" data-index="' +
       position +
@@ -1293,6 +1302,9 @@ function getRelationalOperators () {
 }
 
 function getSeparator () {
-  return `<div class="item" data-type="${Models.EXPRESSION_TYPES.write_sep}" data-value="${Models.EXPRESSION_TYPES.write_sep}">,</div>`;
+  return `<div class="item ivprog-write-sep" data-type="${
+    Models.EXPRESSION_TYPES.write_sep
+  }" data-value="${Models.EXPRESSION_TYPES.write_sep}">${LocalizedStrings.getUI(
+    "write_seprator_menu_text"
+  )}</div>`;
 }
-
