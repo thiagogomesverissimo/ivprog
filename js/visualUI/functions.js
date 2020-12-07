@@ -913,6 +913,8 @@ function runCodeAssessment () {
   
   let strCode = null;
 
+  is_iassign = false;
+
   window.studentGrade = null;
 
   if (settingsProgrammingTypes == "textual") {
