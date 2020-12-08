@@ -53,12 +53,16 @@ export function renderCommand (command, function_obj) {
 
 	if (command.lockexpression) {
 		if (command.expression) {
-			var text = CodeGenerator.elementExpressionCode(command.expression);
-			if (text) {
-				$(el.find('.conditional_expression')[0]).toggle();
-				$(el.find('.textual_expression')[0]).text(text);
-				$(el.find('.textual_expression')[0]).toggle();
-				$(el.find('.button_alternate_expression')[0]).toggleClass('unlock').toggleClass('lock');
+			try {
+				var text = CodeGenerator.elementExpressionCode(command.expression);
+				if (text) {
+					$(el.find('.conditional_expression')[0]).toggle();
+					$(el.find('.textual_expression')[0]).text(text);
+					$(el.find('.textual_expression')[0]).toggle();
+					$(el.find('.button_alternate_expression')[0]).toggleClass('unlock').toggleClass('lock');
+				}
+			} catch (e) {
+				command.lockexpression = false;
 			}
 		}
 	}

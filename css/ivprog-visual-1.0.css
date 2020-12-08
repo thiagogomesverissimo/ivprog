@@ -1092,8 +1092,14 @@ div.ui.dropdown.menu_commands.pause {
 	margin: 0;
 }
 
-span.textual_expression {
-	color: #2325a6;;
+.data_block_if span.textual_expression,
+.ui.dowhiletrue span.textual_expression,
+.ui.whiletrue span.textual_expression,
+.attribution span.textual_expression,
+.writer span.textual_expression {
+	color: #2325a6;
+	font-weight: bold;
+	font-size: 1.2rem;
 }
 
 i.button_alternate_expression {
@@ -1101,4 +1107,24 @@ i.button_alternate_expression {
 	font-size: 1.1rem;
 	margin-left: 0.3rem;
 	color: black;
+}
+
+.attribution i.button_alternate_expression {
+	margin-left: .8rem;
+}
+.repeatN_text_par_1, .repeatN_text_par_2, 
+.repeatN_text_par_3, .repeatN_text_par_4 {
+	margin-left: .2rem;
+	font-weight: bold;
+	font-size: 1.2rem;
+	margin-right: .3rem;
+	color: #2325a6;
+}
+
+.repeatN_text_par_1 {
+	margin-left: -1.2rem;
+}
+
+.writer .button_alternate_expression {
+	margin-left: 2.5rem;
 }
