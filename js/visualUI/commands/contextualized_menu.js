@@ -6,7 +6,7 @@ import * as SwitchManagement from './switch';
 
 export function renderMenu (command, dom_where_render, function_obj, dom_command) {
 
-	var menu_div = '<button class="ui icon button minimize_block_button tiny"><i class="icon window minimize"></i></button> <div class="ui dropdown menu_commands pause" ><i class="icon pause"></i> <div class="menu"> ';
+	var menu_div = '<div class="ui dropdown menu_commands pause" ><button><i class="icon code"></i></button> <div class="menu"> ';
 
 	if ((command.type == Models.COMMAND_TYPES.repeatNtimes) 
 		|| (command.type == Models.COMMAND_TYPES.whiletrue) 
@@ -35,11 +35,6 @@ export function renderMenu (command, dom_where_render, function_obj, dom_command
 }
 
 function addHandlers (command, dom_where_render, function_obj, dom_command) {
-
-	dom_where_render.find('.minimize_block_button').on('click', function(evt){
-		dom_command.children('.ui.block_commands').toggle();
-		command.collapsed = !command.collapsed;
-	});
 
 	dom_where_render.find('.menu_commands').dropdown({
       on: 'hover'
