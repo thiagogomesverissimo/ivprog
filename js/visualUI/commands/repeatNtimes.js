@@ -16,7 +16,7 @@ export function renderCommand (command, function_obj) {
 		<i class="ui icon small sync command_drag"></i>
 		<i class="ui icon times red button_remove_command"></i>
 		<button class="ui icon button minimize_block_button tiny"><i class="icon window minimize"></i></button>
-		<div class="ui context_menu"></div>  <span class="span_command_spec"> ${LocalizedStrings.getUI('text_for')}
+		<span class="span_command_spec"> ${LocalizedStrings.getUI('text_for')}
 		</span>  <div class="ui attribution_expression">
 		<div class="ui variable_attribution"></div>
 		<span class="text_receives span_command_spec" style="margin-left: 10px;margin-right: 20px;"></span>
@@ -28,7 +28,8 @@ export function renderCommand (command, function_obj) {
 		<div class="ui incrementation_field"><span class="text_inc_receives span_command_spec"></span>
 		<div class="ui first_operand"></div><div class="ui operator"></div>
 		<div class="ui second_operand"></div></div>  <span class="span_command_spec"> </span>
-		<span class="textual_expression"></span> <i class="ui icon unlock button_alternate_expression"></i>`;
+		<span class="textual_expression"></span> <i class="ui icon unlock button_alternate_expression"></i>
+		<div class="ui context_menu"></div>`;
 	ret += '<div class="ui block_commands">';
 	ret += '</div>';
 	ret += '<span> </span>';
