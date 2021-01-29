@@ -1,18 +1,17 @@
-import { CommonTokenStream, InputStream } from 'antlr4/index';
-import * as Expressions from './expressions';
-import * as Commands from './commands';
+import { CommonTokenStream, InputStream } from "antlr4/index";
+import * as Expressions from "./expressions";
+import * as Commands from "./commands";
 import * as AstHelpers from "./ast_helpers";
-import * as Parsers from '../typeSystem/parsers';
+import * as Parsers from "../typeSystem/parsers";
 import { Types } from "../typeSystem/types";
 import { ArrayType } from "../typeSystem/array_type";
-import { SourceInfo } from './sourceInfo';
-import { convertFromString } from './operators';
-import { SyntaxErrorFactory } from './error/syntaxErrorFactory';
-import { LanguageDefinedFunction } from '../processor/definedFunctions';
-import { LanguageService } from '../services/languageService';
+import { SourceInfo } from "./sourceInfo";
+import { convertFromString } from "./operators";
+import { SyntaxErrorFactory } from "./error/syntaxErrorFactory";
+import { LanguageDefinedFunction } from "../processor/definedFunctions";
+import { LanguageService } from "../services/languageService";
 
 export class IVProgParser {
-
   static createParser (input) {
     const lexerClass = LanguageService.getCurrentLexer();
     return new IVProgParser(input, lexerClass);
@@ -35,17 +34,18 @@ export class IVProgParser {
 
   constructor (input, lexerClass) {
     this.lexerClass = lexerClass;
-    this.inputStream = new InputStream(input)
+    this.inputStream = new InputStream(input);
     this.lexer = new lexerClass(this.inputStream);
     this.lexer.recover = AstHelpers.recover.bind(this.lexer);
     this.tokenStream = new CommonTokenStream(this.lexer);
     this.tokenStream.fill();
     this.pos = 1;
-    this.variableTypes = [this.lexerClass.RK_INTEGER,
+    this.variableTypes = [
+      this.lexerClass.RK_INTEGER,
       this.lexerClass.RK_REAL,
       this.lexerClass.RK_BOOLEAN,
       this.lexerClass.RK_STRING,
-      this.lexerClass.RK_CHARACTER
+      this.lexerClass.RK_CHARACTER,
     ];
     this.functionTypes = this.variableTypes.concat(this.lexerClass.RK_VOID);
     this.parsingArrayDimension = 0;
@@ -66,10 +66,10 @@ export class IVProgParser {
   }
 
   insideScope (scope) {
-    if(this.scope.length <= 0) {
+    if (this.scope.length <= 0) {
       return IVProgParser.BASE === scope;
     } else {
-      return this.scope[this.scope.length-1] === scope;
+      return this.scope[this.scope.length - 1] === scope;
     }
   }
 
@@ -104,16 +104,19 @@ export class IVProgParser {
     let globalVars = [];
     let functions = [];
 
-    if(this.lexerClass.RK_PROGRAM === token.type) {
+    if (this.lexerClass.RK_PROGRAM === token.type) {
       this.pos++;
       this.consumeNewLines();
       this.checkOpenCurly();
       this.pos++;
       this.pushVariableStack();
-      for(;;) {
+      for (;;) {
         this.consumeNewLines();
         const token = this.getToken();
-        if (token.type === this.lexerClass.RK_CONST || this.isVariableType(token)) {
+        if (
+          token.type === this.lexerClass.RK_CONST ||
+          this.isVariableType(token)
+        ) {
           globalVars = globalVars.concat(this.parseGlobalVariables());
         } else if (token.type === this.lexerClass.RK_FUNCTION) {
           this.pushVariableStack();
@@ -127,52 +130,50 @@ export class IVProgParser {
       this.checkCloseCurly();
       this.pos++;
       this.consumeNewLines();
-      if(!this.isEOF()) {
+      if (!this.isEOF()) {
         throw SyntaxErrorFactory.extra_lines();
       }
       this.popVariableStack();
-      return {global: globalVars, functions: functions};
+      return { global: globalVars, functions: functions };
     } else {
-      throw SyntaxErrorFactory.token_missing_one(this.lexer.literalNames[this.lexerClass.RK_PROGRAM],
-        token);
+      throw SyntaxErrorFactory.token_missing_one(
+        this.lexer.literalNames[this.lexerClass.RK_PROGRAM],
+        token
+      );
     }
   }
 
   checkOpenCurly (attempt = false) {
     const token = this.getToken();
-    if(this.lexerClass.OPEN_CURLY !== token.type){
-      if(!attempt)
-        throw SyntaxErrorFactory.token_missing_one('{', token);
-      else
-        return false;
+    if (this.lexerClass.OPEN_CURLY !== token.type) {
+      if (!attempt) throw SyntaxErrorFactory.token_missing_one("{", token);
+      else return false;
     }
     return true;
   }
 
   checkCloseCurly (attempt = false) {
     const token = this.getToken();
-    if(this.lexerClass.CLOSE_CURLY !== token.type){
-      if(!attempt)
-        throw SyntaxErrorFactory.token_missing_one('}', token);
-      else
-        return false;
+    if (this.lexerClass.CLOSE_CURLY !== token.type) {
+      if (!attempt) throw SyntaxErrorFactory.token_missing_one("}", token);
+      else return false;
     }
     return true;
   }
 
   /* It checks if the current token at position pos is a ']'.
-  * As a check function it doesn't increment pos.
-  *
-  * @params bool:attempt, indicates that the token is optional. Defaults: false
-  *
-  * @returns true if the attempt is true and current token is '[',
-  *   false is attempt is true and current token is not '['
-  **/
+   * As a check function it doesn't increment pos.
+   *
+   * @params bool:attempt, indicates that the token is optional. Defaults: false
+   *
+   * @returns true if the attempt is true and current token is '[',
+   *   false is attempt is true and current token is not '['
+   **/
   checkOpenBrace (attempt = false) {
     const token = this.getToken();
-    if(this.lexerClass.OPEN_BRACE !== token.type){
+    if (this.lexerClass.OPEN_BRACE !== token.type) {
       if (!attempt) {
-        throw SyntaxErrorFactory.token_missing_one('[', token);
+        throw SyntaxErrorFactory.token_missing_one("[", token);
       } else {
         return false;
       }
@@ -182,9 +183,9 @@ export class IVProgParser {
 
   checkCloseBrace (attempt = false) {
     const token = this.getToken();
-    if(this.lexerClass.CLOSE_BRACE !== token.type){
+    if (this.lexerClass.CLOSE_BRACE !== token.type) {
       if (!attempt) {
-        throw SyntaxErrorFactory.token_missing_one(']', token);
+        throw SyntaxErrorFactory.token_missing_one("]", token);
       } else {
         return false;
       }
@@ -194,9 +195,9 @@ export class IVProgParser {
 
   checkOpenParenthesis (attempt = false) {
     const token = this.getToken();
-    if(this.lexerClass.OPEN_PARENTHESIS !== token.type){
+    if (this.lexerClass.OPEN_PARENTHESIS !== token.type) {
       if (!attempt) {
-        throw SyntaxErrorFactory.token_missing_one('(', token);
+        throw SyntaxErrorFactory.token_missing_one("(", token);
       } else {
         return false;
       }
@@ -206,9 +207,9 @@ export class IVProgParser {
 
   checkCloseParenthesis (attempt = false) {
     const token = this.getToken();
-    if(this.lexerClass.CLOSE_PARENTHESIS !== token.type){
+    if (this.lexerClass.CLOSE_PARENTHESIS !== token.type) {
       if (!attempt) {
-        throw SyntaxErrorFactory.token_missing_one(')', token);
+        throw SyntaxErrorFactory.token_missing_one(")", token);
       } else {
         return false;
       }
@@ -216,13 +217,11 @@ export class IVProgParser {
     return true;
   }
 
-  checkEOS (attempt = false)  {
+  checkEOS (attempt = false) {
     const eosToken = this.getToken();
     if (eosToken.type !== this.lexerClass.EOS) {
-      if (!attempt)
-        throw SyntaxErrorFactory.eos_missing(eosToken);
-      else
-        return false;
+      if (!attempt) throw SyntaxErrorFactory.eos_missing(eosToken);
+      else return false;
     }
     return true;
   }
@@ -230,7 +229,7 @@ export class IVProgParser {
   checkFunctionDuplicate (functionID, funcIDToken) {
     const id = functionID === null ? "$main" : functionID;
     const index = this.definedFuncsNameList.indexOf(id);
-    if(index !== -1) {
+    if (index !== -1) {
       throw SyntaxErrorFactory.duplicate_function(funcIDToken);
     }
     this.definedFuncsNameList.push(id);
@@ -238,7 +237,7 @@ export class IVProgParser {
 
   checkVariableDuplicate (variableID, sourceInfo) {
     const index = this.getCurrentVariableStack().indexOf(variableID);
-    if(index !== -1) {
+    if (index !== -1) {
       throw SyntaxErrorFactory.duplicate_variable(sourceInfo);
     }
     this.getCurrentVariableStack().push(variableID);
@@ -246,11 +245,11 @@ export class IVProgParser {
 
   consumeForSemiColon () {
     const eosToken = this.getToken();
-    if (eosToken.type === this.lexerClass.EOS && eosToken.text.match(';')) {
+    if (eosToken.type === this.lexerClass.EOS && eosToken.text.match(";")) {
       this.pos++;
-      return;  
+      return;
     }
-    throw SyntaxErrorFactory.token_missing_one(';', eosToken);
+    throw SyntaxErrorFactory.token_missing_one(";", eosToken);
   }
 
   parseGlobalVariables () {
@@ -261,190 +260,241 @@ export class IVProgParser {
   }
 
   /*
-  * Checks if the next token is PR_CONST. It's only available
-  * at global variables declaration level
-  * @returns Declararion(const, type, id, initVal?)
-  **/
+   * Checks if the next token is PR_CONST. It's only available
+   * at global variables declaration level
+   * @returns Declararion(const, type, id, initVal?)
+   **/
   parseMaybeConst () {
     const constToken = this.getToken();
-    if(constToken.type === this.lexerClass.RK_CONST) {
+    if (constToken.type === this.lexerClass.RK_CONST) {
       this.pos++;
       const typeString = this.parseType();
       return this.parseDeclaration(typeString, true);
-    } else if(this.isVariableType(constToken)) {
+    } else if (this.isVariableType(constToken)) {
       const typeString = this.parseType();
       return this.parseDeclaration(typeString);
     } else {
       throw SyntaxErrorFactory.token_missing_list(
-        [this.lexer.literalNames[this.lexerClass.RK_CONST]].concat(this.getTypeArray()), constToken);
+        [this.lexer.literalNames[this.lexerClass.RK_CONST]].concat(
+          this.getTypeArray()
+        ),
+        constToken
+      );
     }
-
   }
 
   /*
-  * Parses a declarion of the form: type --- id --- (= --- EAnd)?
-  * @returns a list of Declararion(const, type, id, initVal?)
-  **/
+   * Parses a declarion of the form: type --- id --- (= --- EAnd)?
+   * @returns a list of Declararion(const, type, id, initVal?)
+   **/
   parseDeclaration (typeString, isConst = false) {
     let initial = null;
     let dim1 = null;
     let dim2 = null;
     let dimensions = 0;
-    const sourceInfo = SourceInfo.createSourceInfo(this.getToken())
+    const sourceInfo = SourceInfo.createSourceInfo(this.getToken());
     const idString = this.parseID();
     this.checkVariableDuplicate(idString, sourceInfo);
     // Check for array or vector
     // ID[int/IDi?][int/IDj?]
     if (this.checkOpenBrace(true)) {
-      this.pos += 1;    
+      this.pos += 1;
       this.consumeNewLines();
       dim1 = this.parseArrayDimension();
       this.consumeNewLines();
       this.checkCloseBrace();
       this.pos += 1;
-      dimensions += 1
-      if(this.checkOpenBrace(true)) {
+      dimensions += 1;
+      if (this.checkOpenBrace(true)) {
         this.pos += 1;
         this.consumeNewLines();
         dim2 = this.parseArrayDimension();
         this.consumeNewLines();
         this.checkCloseBrace();
         this.pos += 1;
-        dimensions += 1
+        dimensions += 1;
       }
-      return this.parseArrayDeclaration(typeString, isConst, idString, sourceInfo, dimensions, dim1, dim2);
+      return this.parseArrayDeclaration(
+        typeString,
+        isConst,
+        idString,
+        sourceInfo,
+        dimensions,
+        dim1,
+        dim2
+      );
     } else {
       const equalsToken = this.getToken();
-      if(isConst && equalsToken.type !== this.lexerClass.EQUAL ) {
+      if (isConst && equalsToken.type !== this.lexerClass.EQUAL) {
         throw SyntaxErrorFactory.const_not_init(sourceInfo);
       }
-      if(equalsToken.type === this.lexerClass.EQUAL) {
+      if (equalsToken.type === this.lexerClass.EQUAL) {
         this.pos++;
         initial = this.parseExpressionOR();
       }
-      const declaration = new Commands.Declaration(idString, typeString, initial, isConst);
+      const declaration = new Commands.Declaration(
+        idString,
+        typeString,
+        initial,
+        isConst
+      );
       declaration.sourceInfo = sourceInfo;
       const commaToken = this.getToken();
-      if(commaToken.type === this.lexerClass.COMMA) {
+      if (commaToken.type === this.lexerClass.COMMA) {
         this.pos++;
         this.consumeNewLines();
-        return [declaration]
-        .concat(this.parseDeclaration(typeString, isConst));
+        return [declaration].concat(this.parseDeclaration(typeString, isConst));
       } else {
-        return [declaration]
+        return [declaration];
       }
     }
   }
 
-  parseArrayDeclaration (typeString, isConst, idString, sourceInfo, dimensions, dim1, dim2) {
+  parseArrayDeclaration (
+    typeString,
+    isConst,
+    idString,
+    sourceInfo,
+    dimensions,
+    dim1,
+    dim2
+  ) {
     const equalsToken = this.getToken();
     let n_lines = dim1;
     let n_columns = dim2;
     let initial = null;
     let dim_is_id = false;
-    if(dim1 instanceof Expressions.VariableLiteral || dim2 instanceof Expressions.VariableLiteral) {
+    if (
+      dim1 instanceof Expressions.VariableLiteral ||
+      dim2 instanceof Expressions.VariableLiteral
+    ) {
       dim_is_id = true;
-      if(dimensions > 1 && (dim1 == null || dim2 == null)) {
-        throw SyntaxErrorFactory.invalid_matrix_id_dimension(SourceInfo.createSourceInfo(equalsToken));
+      if (dimensions > 1 && (dim1 == null || dim2 == null)) {
+        throw SyntaxErrorFactory.invalid_matrix_id_dimension(
+          SourceInfo.createSourceInfo(equalsToken)
+        );
       }
     }
-    if(isConst && equalsToken.type !== this.lexerClass.EQUAL ) {
+    if (isConst && equalsToken.type !== this.lexerClass.EQUAL) {
       throw SyntaxErrorFactory.const_not_init(sourceInfo);
     }
-    if(equalsToken.type === this.lexerClass.EQUAL) {
-      if(dim_is_id) {
-        if(dimensions == 1) {
-          throw SyntaxErrorFactory.invalid_vector_init(SourceInfo.createSourceInfo(equalsToken));
+    if (equalsToken.type === this.lexerClass.EQUAL) {
+      if (dim_is_id) {
+        if (dimensions == 1) {
+          throw SyntaxErrorFactory.invalid_vector_init(
+            SourceInfo.createSourceInfo(equalsToken)
+          );
         } else {
-          throw SyntaxErrorFactory.invalid_matrix_init(SourceInfo.createSourceInfo(equalsToken));
+          throw SyntaxErrorFactory.invalid_matrix_init(
+            SourceInfo.createSourceInfo(equalsToken)
+          );
         }
       }
-      this.pos += 1
+      this.pos += 1;
       initial = this.parseArrayLiteral(typeString);
     }
-    if(initial == null && dim1 == null) {
-      if(dimensions > 1) {
+    if (initial == null && dim1 == null) {
+      if (dimensions > 1) {
         throw SyntaxErrorFactory.cannot_infer_matrix_line(idString, sourceInfo);
       }
       throw SyntaxErrorFactory.cannot_infer_vector_size(idString, sourceInfo);
     }
-    if(dimensions > 1) {
-      if(initial == null &&  dim2 == null) {
-        throw SyntaxErrorFactory.cannot_infer_matrix_column(idString, sourceInfo);
+    if (dimensions > 1) {
+      if (initial == null && dim2 == null) {
+        throw SyntaxErrorFactory.cannot_infer_matrix_column(
+          idString,
+          sourceInfo
+        );
       }
     }
 
-    if(dimensions === 1 && initial != null && !initial.isVector) {
+    if (dimensions === 1 && initial != null && !initial.isVector) {
       const expString = initial.toString();
-      throw SyntaxErrorFactory.matrix_to_vector_literal_attr(idString, expString, initial.sourceInfo);
+      throw SyntaxErrorFactory.matrix_to_vector_literal_attr(
+        idString,
+        expString,
+        initial.sourceInfo
+      );
     } else if (dimensions > 1 && initial != null && initial.isVector) {
       const expString = initial.toString();
-      throw SyntaxErrorFactory.vector_to_matrix_literal_attr(idString, expString, initial.sourceInfo);
+      throw SyntaxErrorFactory.vector_to_matrix_literal_attr(
+        idString,
+        expString,
+        initial.sourceInfo
+      );
     }
 
-    if(dim1 == null) {
+    if (dim1 == null) {
       n_lines = new Expressions.IntLiteral(Parsers.toInt(initial.lines));
       n_lines.sourceInfo = sourceInfo;
     }
 
     if (dimensions > 1) {
-      if(dim2 == null) {
+      if (dim2 == null) {
         n_columns = new Expressions.IntLiteral(Parsers.toInt(initial.columns));
         n_columns.sourceInfo = sourceInfo;
-      } 
+      }
     }
-    const declaration = new Commands.ArrayDeclaration(idString,
-      new ArrayType(typeString, dimensions), n_lines, n_columns, initial, isConst);
+    const declaration = new Commands.ArrayDeclaration(
+      idString,
+      new ArrayType(typeString, dimensions),
+      n_lines,
+      n_columns,
+      initial,
+      isConst
+    );
     declaration.sourceInfo = sourceInfo;
     const commaToken = this.getToken();
-    if(commaToken.type === this.lexerClass.COMMA) {
+    if (commaToken.type === this.lexerClass.COMMA) {
       this.pos++;
       this.consumeNewLines();
-      return [declaration]
-      .concat(this.parseDeclaration(typeString, isConst));
+      return [declaration].concat(this.parseDeclaration(typeString, isConst));
     } else {
-      return [declaration]
+      return [declaration];
     }
   }
 
   consumeNewLines () {
     let token = this.getToken();
-    while(token.type === this.lexerClass.EOS && token.text.match('[\r\n]+')) {
+    while (token.type === this.lexerClass.EOS && token.text.match("[\r\n]+")) {
       this.pos++;
       token = this.getToken();
     }
   }
 
   isVariableType (token) {
-    return this.variableTypes.find(v => v === token.type);
+    return this.variableTypes.find((v) => v === token.type);
   }
 
   /*
-  * Reads the next token of the stream to check if it is a Integer or an ID.
-  * @returns Integer | ID
-  **/
+   * Reads the next token of the stream to check if it is a Integer or an ID.
+   * @returns Integer | ID
+   **/
   parseArrayDimension () {
     const dimToken = this.getToken();
-    if(dimToken.type === this.lexerClass.INTEGER) {
+    if (dimToken.type === this.lexerClass.INTEGER) {
       //parse as int literal
       this.pos++;
       return this.getIntLiteral(dimToken);
-    } else if(dimToken.type === this.lexerClass.ID) {
+    } else if (dimToken.type === this.lexerClass.ID) {
       //parse as variable
       this.pos++;
       return this.parseVariable(dimToken);
-    } else if(dimToken.type === this.lexerClass.CLOSE_BRACE) {
+    } else if (dimToken.type === this.lexerClass.CLOSE_BRACE) {
       return null;
     } else {
-      throw SyntaxErrorFactory.invalid_array_dimension(this.lexer.literalNames[this.lexerClass.RK_INTEGER], dimToken);
+      throw SyntaxErrorFactory.invalid_array_dimension(
+        this.lexer.literalNames[this.lexerClass.RK_INTEGER],
+        dimToken
+      );
     }
   }
 
   /*
-  * Returns an object {type: 'int', value: value}.
-  * It checks for binary and hexadecimal integers.
-  * @returns object with fields type and value
-  **/
+   * Returns an object {type: 'int', value: value}.
+   * It checks for binary and hexadecimal integers.
+   * @returns object with fields type and value
+   **/
   getIntLiteral (token) {
     const text = token.text;
     const sourceInfo = SourceInfo.createSourceInfo(token);
@@ -484,35 +534,42 @@ export class IVProgParser {
 
   parseArrayLiteral (typeString) {
     const openCurly = this.checkOpenCurly(true);
-    if(!openCurly) {
+    if (!openCurly) {
       const invalid_token = this.getToken();
-      throw SyntaxErrorFactory.array_init_not_literal(SourceInfo.createSourceInfo(invalid_token));
+      throw SyntaxErrorFactory.array_init_not_literal(
+        SourceInfo.createSourceInfo(invalid_token)
+      );
     }
     const beginArray = this.getToken();
     if (this.parsingArrayDimension >= 2) {
-      throw SyntaxErrorFactory.array_exceeds_2d(SourceInfo.createSourceInfo(beginArray));
+      throw SyntaxErrorFactory.array_exceeds_2d(
+        SourceInfo.createSourceInfo(beginArray)
+      );
     }
     this.pos += 1;
     this.parsingArrayDimension += 1;
     this.consumeNewLines();
     let data = null;
     const maybeCurlyOpen = this.checkOpenCurly(true);
-    if(maybeCurlyOpen) {
+    if (maybeCurlyOpen) {
       // This is potentially a list of vectors
       data = this.parseVectorList(typeString);
     } else {
       data = this.parseExpressionList();
     }
     this.consumeNewLines();
-    this.checkCloseCurly()
+    this.checkCloseCurly();
     const endArray = this.getToken();
     this.pos += 1;
     this.parsingArrayDimension -= 1;
-    const sourceInfo = SourceInfo.createSourceInfoFromList(beginArray, endArray);
+    const sourceInfo = SourceInfo.createSourceInfoFromList(
+      beginArray,
+      endArray
+    );
     let dataDim = 1;
-    if(data[0] instanceof Expressions.ArrayLiteral) {
+    if (data[0] instanceof Expressions.ArrayLiteral) {
       dataDim += 1;
-    } else if(data.length == 1) {
+    } else if (data.length == 1) {
       console.log("Talvez uma variável seja uma melhor opção");
     }
     const type = new ArrayType(typeString, dataDim);
@@ -521,55 +578,66 @@ export class IVProgParser {
     return exp;
   }
 
-  /** 
+  /**
    * Returns a list of ArrayLiterals. Helper function for parsing matrices
-  */
+   */
   parseVectorList (typeString) {
     const list = [];
     let lastSize = null;
-    for(;;) {
+    for (;;) {
       this.checkOpenCurly();
       const beginArray = this.getToken();
       if (this.parsingArrayDimension >= 2) {
-        throw SyntaxErrorFactory.array_exceeds_2d(SourceInfo.createSourceInfo(beginArray));
+        throw SyntaxErrorFactory.array_exceeds_2d(
+          SourceInfo.createSourceInfo(beginArray)
+        );
       }
       this.pos += 1;
       this.parsingArrayDimension += 1;
       this.consumeNewLines();
       const data = this.parseExpressionList();
       this.consumeNewLines();
-      this.checkCloseCurly()
+      this.checkCloseCurly();
       const endArray = this.getToken();
       this.pos += 1;
       this.parsingArrayDimension -= 1;
-      const sourceInfo = SourceInfo.createSourceInfoFromList(beginArray, endArray);
-      if(lastSize == null) {
+      const sourceInfo = SourceInfo.createSourceInfoFromList(
+        beginArray,
+        endArray
+      );
+      if (lastSize == null) {
         lastSize = data.length;
       } else if (lastSize !== data.length) {
-        const expString = this.inputStream.getText(beginArray.start, endArray.stop);
-        throw SyntaxErrorFactory.invalid_matrix_literal_line(expString, sourceInfo);
+        const expString = this.inputStream.getText(
+          beginArray.start,
+          endArray.stop
+        );
+        throw SyntaxErrorFactory.invalid_matrix_literal_line(
+          expString,
+          sourceInfo
+        );
       }
       const type = new ArrayType(typeString, 1);
       const exp = new Expressions.ArrayLiteral(type, data);
       exp.sourceInfo = sourceInfo;
       list.push(exp);
       const commaToken = this.getToken();
-      if(commaToken.type !== this.lexerClass.COMMA) {
+      if (commaToken.type !== this.lexerClass.COMMA) {
         break;
-      } 
+      }
       this.pos += 1;
       this.consumeNewLines();
     }
-    if(list.length == 1) {
+    if (list.length == 1) {
       console.log("Talvez um vetor seja uma melhor opção");
     }
-    return list
+    return list;
   }
 
   /*
-  * Returns an object {type: 'variable', value: value}.
-  * @returns object with fields type and value
-  **/
+   * Returns an object {type: 'variable', value: value}.
+   * @returns object with fields type and value
+   **/
   parseVariable (token) {
     const sourceInfo = SourceInfo.createSourceInfo(token);
     const exp = new Expressions.VariableLiteral(token.text);
@@ -578,27 +646,27 @@ export class IVProgParser {
   }
 
   /*
-  * Returns an object representing a function. It has
-  * four attributes: returnType, id, formalParams and block.
-  * The block object has two attributes: declarations and commands
-  **/
+   * Returns an object representing a function. It has
+   * four attributes: returnType, id, formalParams and block.
+   * The block object has two attributes: declarations and commands
+   **/
   parseFunction () {
     this.pushScope(IVProgParser.FUNCTION);
     let formalParams = [];
     const token = this.getToken();
-    if(token.type !== this.lexerClass.RK_FUNCTION) {
+    if (token.type !== this.lexerClass.RK_FUNCTION) {
       //throw SyntaxError.createError(this.lexer.literalNames[this.lexerClass.PR_FUNCAO], token);
       return null;
     }
     this.pos++;
     const funType = this.parseType();
     let dimensions = 0;
-    if(this.checkOpenBrace(true)) {
+    if (this.checkOpenBrace(true)) {
       this.pos++;
       this.checkCloseBrace();
       this.pos++;
       dimensions++;
-      if(this.checkOpenBrace(true)) {
+      if (this.checkOpenBrace(true)) {
         this.pos++;
         this.checkCloseBrace();
         this.pos++;
@@ -612,7 +680,7 @@ export class IVProgParser {
     this.pos++;
     this.consumeNewLines();
     if (!this.checkCloseParenthesis(true)) {
-      formalParams = this.parseFormalParameters(); // formal parameters 
+      formalParams = this.parseFormalParameters(); // formal parameters
       this.consumeNewLines();
       this.checkCloseParenthesis();
       this.pos++;
@@ -622,14 +690,21 @@ export class IVProgParser {
     this.consumeNewLines();
     const commandsBlock = this.parseCommandBlock();
     let returnType = funType;
-    if(dimensions > 0) {
+    if (dimensions > 0) {
       returnType = new ArrayType(funType, dimensions);
     }
-    const func = new Commands.Function(functionID, returnType, formalParams, commandsBlock);
+    const func = new Commands.Function(
+      functionID,
+      returnType,
+      formalParams,
+      commandsBlock
+    );
     if (functionID === null && !func.isMain) {
-      throw SyntaxErrorFactory.invalid_main_return(LanguageDefinedFunction.getMainFunctionName(),
+      throw SyntaxErrorFactory.invalid_main_return(
+        LanguageDefinedFunction.getMainFunctionName(),
         this.lexer.literalNames[this.lexerClass.RK_VOID],
-        token.line);
+        token.line
+      );
     } else if (func.isMain && formalParams.length !== 0) {
       throw SyntaxErrorFactory.main_parameters();
     }
@@ -638,17 +713,17 @@ export class IVProgParser {
   }
 
   /*
-  * Parse the formal parameters of a function.
-  * @returns a list of objects with the following attributes: type, id and dimensions.
-  **/
+   * Parse the formal parameters of a function.
+   * @returns a list of objects with the following attributes: type, id and dimensions.
+   **/
   parseFormalParameters () {
     const list = [];
-    for(;;) {
+    for (;;) {
       let dimensions = 0;
       let reference = false;
       const typeString = this.parseType();
       let maybeIDToken = this.getToken();
-      if(maybeIDToken.type === this.lexerClass.RK_REFERENCE) {
+      if (maybeIDToken.type === this.lexerClass.RK_REFERENCE) {
         reference = true;
         this.pos += 1;
         maybeIDToken = this.getToken();
@@ -660,7 +735,7 @@ export class IVProgParser {
         dimensions += 1;
         this.checkCloseBrace();
         this.pos += 1;
-        if(this.checkOpenBrace(true)) {
+        if (this.checkOpenBrace(true)) {
           this.pos += 1;
           dimensions += 1;
           this.checkCloseBrace();
@@ -668,7 +743,7 @@ export class IVProgParser {
         }
       }
       let type = null;
-      if(dimensions > 0) {
+      if (dimensions > 0) {
         type = new ArrayType(typeString, dimensions);
       } else {
         type = typeString;
@@ -677,8 +752,7 @@ export class IVProgParser {
       parameter.sourceInfo = SourceInfo.createSourceInfo(maybeIDToken);
       list.push(parameter);
       const commaToken = this.getToken();
-      if (commaToken.type !== this.lexerClass.COMMA)
-        break;
+      if (commaToken.type !== this.lexerClass.COMMA) break;
       this.pos++;
       this.consumeNewLines();
     }
@@ -687,12 +761,12 @@ export class IVProgParser {
 
   parseID () {
     const token = this.getToken();
-    if(token.type !== this.lexerClass.ID) {
+    if (token.type !== this.lexerClass.ID) {
       throw SyntaxErrorFactory.id_missing(token);
     }
     this.pos++;
     if (this.insideScope(IVProgParser.FUNCTION)) {
-      if (token.text === LanguageDefinedFunction.getMainFunctionName()){
+      if (token.text === LanguageDefinedFunction.getMainFunctionName()) {
         return null;
       }
     }
@@ -701,23 +775,32 @@ export class IVProgParser {
 
   parseMaybeLibID () {
     const token = this.getToken();
-    if(token.type !== this.lexerClass.ID && token.type !== this.lexerClass.LIB_ID) {
+    if (
+      token.type !== this.lexerClass.ID &&
+      token.type !== this.lexerClass.LIB_ID
+    ) {
       throw SyntaxErrorFactory.id_missing(token);
-    } 
+    }
     this.pos++;
     return token.text;
   }
 
   parseType () {
     const token = this.getToken();
-    if(token.type === this.lexerClass.ID && this.insideScope(IVProgParser.FUNCTION)) {
+    if (
+      token.type === this.lexerClass.ID &&
+      this.insideScope(IVProgParser.FUNCTION)
+    ) {
       return Types.VOID;
-    } else if (token.type === this.lexerClass.RK_VOID && this.insideScope(IVProgParser.FUNCTION)) {
+    } else if (
+      token.type === this.lexerClass.RK_VOID &&
+      this.insideScope(IVProgParser.FUNCTION)
+    ) {
       this.pos++;
       return Types.VOID;
     } else if (this.isVariableType(token)) {
       this.pos++;
-      switch(token.type) {
+      switch (token.type) {
         case this.lexerClass.RK_INTEGER:
           return Types.INTEGER;
         case this.lexerClass.RK_BOOLEAN:
@@ -732,7 +815,7 @@ export class IVProgParser {
           break;
       }
     }
-    
+
     throw SyntaxErrorFactory.invalid_type(this.getTypeArray(), token);
   }
 
@@ -745,15 +828,13 @@ export class IVProgParser {
       hasOpen = true;
     }
     this.consumeNewLines();
-    let parsedCommand =  false;
-    for(;;) {
-
+    let parsedCommand = false;
+    for (;;) {
       const cmd = this.parseCommand();
-      if (cmd === null)
-        break;
-      if(cmd !== -1) {
+      if (cmd === null) break;
+      if (cmd !== -1) {
         if (cmd instanceof Array) {
-          if(parsedCommand) {
+          if (parsedCommand) {
             const lastToken = this.getToken(this.pos - 1);
             throw SyntaxErrorFactory.invalid_var_declaration(lastToken);
           }
@@ -766,7 +847,7 @@ export class IVProgParser {
     }
     this.consumeNewLines();
     if (hasOpen) {
-      this.checkCloseCurly()
+      this.checkCloseCurly();
       this.pos++;
       this.consumeNewLines();
     }
@@ -776,7 +857,7 @@ export class IVProgParser {
   parseCommand () {
     const token = this.getToken();
     if (this.isVariableType(token)) {
-      if(!this.insideScope(IVProgParser.FUNCTION)) {
+      if (!this.insideScope(IVProgParser.FUNCTION)) {
         throw SyntaxErrorFactory.invalid_var_declaration(token);
       }
       this.pushScope(IVProgParser.BASE);
@@ -792,12 +873,18 @@ export class IVProgParser {
       return this.parseIDCommand();
     } else if (token.type === this.lexerClass.RK_RETURN) {
       return this.parseReturn();
-    } else if (token.type === this.lexerClass.RK_WHILE || token.type === this.lexerClass.RK_WHILE_ALT) {
+    } else if (
+      token.type === this.lexerClass.RK_WHILE ||
+      token.type === this.lexerClass.RK_WHILE_ALT
+    ) {
       return this.parseWhile();
-    } else if (token.type === this.lexerClass.RK_FOR || token.type === this.lexerClass.RK_FOR_ALT) {
+    } else if (
+      token.type === this.lexerClass.RK_FOR ||
+      token.type === this.lexerClass.RK_FOR_ALT
+    ) {
       return this.parseFor();
-    } else if (token.type === this.lexerClass.RK_BREAK ) {
-      if(!this.insideScope(IVProgParser.BREAKABLE)) {
+    } else if (token.type === this.lexerClass.RK_BREAK) {
+      if (!this.insideScope(IVProgParser.BREAKABLE)) {
         throw SyntaxErrorFactory.invalid_break_command(
           this.lexer.literalNames[this.lexerClass.RK_BREAK],
           token
@@ -810,7 +897,7 @@ export class IVProgParser {
       return this.parseRepeatUntil();
     } else if (token.type === this.lexerClass.RK_IF) {
       return this.parseIfThenElse();
-    } else if (this.checkEOS(true)){
+    } else if (this.checkEOS(true)) {
       this.pos++;
       return -1;
     } else {
@@ -850,7 +937,10 @@ export class IVProgParser {
     this.consumeNewLines(); //Maybe not...
     const whileToken = this.getToken();
     if (whileToken.type !== this.lexerClass.RK_DO_UNTIL) {
-      throw SyntaxErrorFactory.token_missing_one(this.lexer.literalNames[this.lexerClass.RK_DO_UNTIL], whileToken);
+      throw SyntaxErrorFactory.token_missing_one(
+        this.lexer.literalNames[this.lexerClass.RK_DO_UNTIL],
+        whileToken
+      );
     }
     this.pos++;
     this.checkOpenParenthesis();
@@ -866,7 +956,7 @@ export class IVProgParser {
   }
 
   parseIfThenElse () {
-    if(this.insideScope(IVProgParser.BREAKABLE)) {
+    if (this.insideScope(IVProgParser.BREAKABLE)) {
       this.pushScope(IVProgParser.BREAKABLE);
     } else {
       this.pushScope(IVProgParser.COMMAND);
@@ -884,20 +974,27 @@ export class IVProgParser {
     const cmdBlocks = this.parseCommandBlock();
 
     const maybeElse = this.getToken();
-    if(maybeElse.type === this.lexerClass.RK_ELSE) {
+    if (maybeElse.type === this.lexerClass.RK_ELSE) {
       this.pos++;
       this.consumeNewLines();
       const maybeIf = this.getToken();
       let elseBlock = null;
-      if(this.checkOpenCurly(true)) {
+      if (this.checkOpenCurly(true)) {
         elseBlock = this.parseCommandBlock();
-      } else if(maybeIf.type === this.lexerClass.RK_IF) {
+      } else if (maybeIf.type === this.lexerClass.RK_IF) {
         elseBlock = this.parseIfThenElse();
       } else {
-        throw SyntaxErrorFactory.token_missing_list([this.lexer.literalNames[this.lexerClass.RK_IF], '{'], maybeIf);
+        throw SyntaxErrorFactory.token_missing_list(
+          [this.lexer.literalNames[this.lexerClass.RK_IF], "{"],
+          maybeIf
+        );
       }
       this.popScope();
-      const cmd = new Commands.IfThenElse(logicalExpression, cmdBlocks, elseBlock);
+      const cmd = new Commands.IfThenElse(
+        logicalExpression,
+        cmdBlocks,
+        elseBlock
+      );
       cmd.sourceInfo = SourceInfo.createSourceInfo(token);
       return cmd;
     }
@@ -924,7 +1021,13 @@ export class IVProgParser {
     this.consumeNewLines();
     const commandsBlock = this.parseCommandBlock();
     this.popScope();
-    const cmd = new Commands.For(for_id, for_from, for_to, maybePass, commandsBlock);
+    const cmd = new Commands.For(
+      for_id,
+      for_from,
+      for_to,
+      maybePass,
+      commandsBlock
+    );
     cmd.sourceInfo = SourceInfo.createSourceInfo(for_token);
     return cmd;
   }
@@ -949,16 +1052,19 @@ export class IVProgParser {
   }
 
   parseBreak () {
+    const token = this.getToken();
     this.pos++;
     this.checkEOS();
     this.pos++;
-    return new Commands.Break();
+    const command = new Commands.Break();
+    command.sourceInfo = SourceInfo.createSourceInfo(token);
+    return command;
   }
 
   parseReturn () {
     this.pos++;
     let exp = null;
-    if(!this.checkEOS(true)) {
+    if (!this.checkEOS(true)) {
       exp = this.parseExpressionOR();
       this.checkEOS();
     }
@@ -970,17 +1076,17 @@ export class IVProgParser {
     const refToken = this.getToken();
     const isID = refToken.type === this.lexerClass.ID;
     const id = this.parseMaybeLibID();
-    if(this.checkOpenBrace(true)) {
+    if (this.checkOpenBrace(true)) {
       this.pos++;
       let lineExpression = null;
       let columnExpression = null;
       this.consumeNewLines();
-      lineExpression = this.parseExpression()
+      lineExpression = this.parseExpression();
       this.consumeNewLines();
       this.checkCloseBrace();
       this.pos++;
       if (this.checkOpenBrace(true)) {
-        this.pos++
+        this.pos++;
         this.consumeNewLines();
         columnExpression = this.parseExpression();
         this.consumeNewLines();
@@ -989,19 +1095,24 @@ export class IVProgParser {
       }
       const equalToken = this.getToken();
       if (equalToken.type !== this.lexerClass.EQUAL) {
-        throw SyntaxErrorFactory.token_missing_one('=', equalToken);
+        throw SyntaxErrorFactory.token_missing_one("=", equalToken);
       }
       this.pos++;
       const exp = this.parseExpressionOR();
       this.checkEOS();
       this.pos++;
-      const cmd = new Commands.ArrayIndexAssign(id, lineExpression, columnExpression, exp);
+      const cmd = new Commands.ArrayIndexAssign(
+        id,
+        lineExpression,
+        columnExpression,
+        exp
+      );
       cmd.sourceInfo = SourceInfo.createSourceInfo(equalToken);
       return cmd;
     }
     const equalOrParenthesis = this.getToken();
     if (isID && equalOrParenthesis.type === this.lexerClass.EQUAL) {
-      this.pos++
+      this.pos++;
       const exp = this.parseExpressionOR();
       this.checkEOS();
       this.pos++;
@@ -1014,15 +1125,18 @@ export class IVProgParser {
       this.pos++;
       return funcCall;
     } else if (isID) {
-      throw SyntaxErrorFactory.token_missing_list(['=','('], equalOrParenthesis);
+      throw SyntaxErrorFactory.token_missing_list(
+        ["=", "("],
+        equalOrParenthesis
+      );
     } else {
       throw SyntaxErrorFactory.invalid_id_format(refToken);
     }
   }
 
   parseForParameters (keyword_code) {
-    if(keyword_code === this.lexerClass.RK_FOR_PASS) {
-      if(this.checkOpenCurly(true)) {
+    if (keyword_code === this.lexerClass.RK_FOR_PASS) {
+      if (this.checkOpenCurly(true)) {
         return null;
       }
     }
@@ -1030,13 +1144,18 @@ export class IVProgParser {
     if (from_token.type !== keyword_code) {
       // TODO better error message
       const keyword = this.lexer.literalNames[keyword_code];
-      throw new Error("Error de sintaxe no comando repita_para: esperava-se "+keyword+" mas encontrou "+from_token.text);
+      throw new Error(
+        "Error de sintaxe no comando repita_para: esperava-se " +
+          keyword +
+          " mas encontrou " +
+          from_token.text
+      );
     }
     this.pos += 1;
     let int_or_id = this.getToken();
     let is_unary_op = false;
     let op = null;
-    if(int_or_id.type === this.lexerClass.SUM_OP) {
+    if (int_or_id.type === this.lexerClass.SUM_OP) {
       is_unary_op = true;
       op = int_or_id.text;
       this.pos += 1;
@@ -1052,8 +1171,14 @@ export class IVProgParser {
     }
     if (for_from == null) {
       // TODO better error message
-      const keyword = this.lexer.literalNames[keyword_code];      
-      throw new Error("Error de sintaxe no comando repeita_para: "+ int_or_id.text + " não é compativel com o esperado para o paramentro "+ keyword + ". O valor deve ser um inteiro ou variável.");
+      const keyword = this.lexer.literalNames[keyword_code];
+      throw new Error(
+        "Error de sintaxe no comando repeita_para: " +
+          int_or_id.text +
+          " não é compativel com o esperado para o paramentro " +
+          keyword +
+          ". O valor deve ser um inteiro ou variável."
+      );
     }
     if (is_unary_op) {
       for_from = new Expressions.UnaryApp(convertFromString(op), for_from);
@@ -1063,16 +1188,19 @@ export class IVProgParser {
 
   parseCases () {
     const token = this.getToken();
-    if(token.type !== this.lexerClass.RK_CASE) {
-      throw SyntaxErrorFactory.token_missing_one(this.lexer.literalNames[this.lexerClass.RK_CASE], token);
+    if (token.type !== this.lexerClass.RK_CASE) {
+      throw SyntaxErrorFactory.token_missing_one(
+        this.lexer.literalNames[this.lexerClass.RK_CASE],
+        token
+      );
     }
     this.pos++;
     const nextToken = this.getToken();
-    if(nextToken.type === this.lexerClass.RK_DEFAULT) {
+    if (nextToken.type === this.lexerClass.RK_DEFAULT) {
       this.pos++;
       const colonToken = this.getToken();
       if (colonToken.type !== this.lexerClass.COLON) {
-        throw SyntaxErrorFactory.token_missing_one(':', colonToken);
+        throw SyntaxErrorFactory.token_missing_one(":", colonToken);
       }
       this.pos++;
       this.consumeNewLines();
@@ -1084,7 +1212,7 @@ export class IVProgParser {
       const exp = this.parseExpressionOR();
       const colonToken = this.getToken();
       if (colonToken.type !== this.lexerClass.COLON) {
-        throw SyntaxErrorFactory.token_missing_one(':', colonToken);
+        throw SyntaxErrorFactory.token_missing_one(":", colonToken);
       }
       this.pos++;
       this.consumeNewLines();
@@ -1092,7 +1220,7 @@ export class IVProgParser {
       const aCase = new Commands.Case(exp);
       aCase.setCommands(block.commands);
       const caseToken = this.getToken();
-      if(caseToken.type === this.lexerClass.RK_CASE) {
+      if (caseToken.type === this.lexerClass.RK_CASE) {
         return [aCase].concat(this.parseCases());
       } else {
         return [aCase];
@@ -1101,33 +1229,33 @@ export class IVProgParser {
   }
 
   /*
-  * Parses an Expression following the structure:
-  *
-  * EOR  => EAnd ( 'or' EOR)? #expression and
-  *
-  * EOR   => ENot ('and' EOR)? #expression or
-  *
-  * ENot  => 'not'? ER #expression not
-  *
-  * ER    => E ((>=, <=, ==, >, <) E)? #expression relational
-  *
-  * E     => factor ((+, -) E)? #expression
-  *
-  * factor=> term ((*, /, %) factor)?
-  *
-  * term  => literal || arrayAccess || FuncCall || ID || '('EAnd')'
-  **/
+   * Parses an Expression following the structure:
+   *
+   * EOR  => EAnd ( 'or' EOR)? #expression and
+   *
+   * EOR   => ENot ('and' EOR)? #expression or
+   *
+   * ENot  => 'not'? ER #expression not
+   *
+   * ER    => E ((>=, <=, ==, >, <) E)? #expression relational
+   *
+   * E     => factor ((+, -) E)? #expression
+   *
+   * factor=> term ((*, /, %) factor)?
+   *
+   * term  => literal || arrayAccess || FuncCall || ID || '('EAnd')'
+   **/
   parseExpressionOR () {
     let exp1 = this.parseExpressionAND();
     while (this.getToken().type === this.lexerClass.OR_OPERATOR) {
       const opToken = this.getToken();
       this.pos++;
-      const or = convertFromString('or');
+      const or = convertFromString("or");
       this.consumeNewLines();
       const exp2 = this.parseExpressionAND();
       const finalExp = new Expressions.InfixApp(or, exp1, exp2);
       finalExp.sourceInfo = SourceInfo.createSourceInfo(opToken);
-      exp1 = finalExp
+      exp1 = finalExp;
     }
     return exp1;
   }
@@ -1137,7 +1265,7 @@ export class IVProgParser {
     while (this.getToken().type === this.lexerClass.AND_OPERATOR) {
       const opToken = this.getToken();
       this.pos++;
-      const and = convertFromString('and');
+      const and = convertFromString("and");
       this.consumeNewLines();
       const exp2 = this.parseExpressionNot();
       const finalExp = new Expressions.InfixApp(and, exp1, exp2);
@@ -1152,12 +1280,11 @@ export class IVProgParser {
     if (maybeNotToken.type === this.lexerClass.NOT_OPERATOR) {
       const opToken = this.getToken();
       this.pos++;
-      const not = convertFromString('not');
+      const not = convertFromString("not");
       const exp1 = this.parseExpressionRel();
       const finalExp = new Expressions.UnaryApp(not, exp1);
       finalExp.sourceInfo = SourceInfo.createSourceInfo(opToken);
       return finalExp;
-      
     } else {
       return this.parseExpressionRel();
     }
@@ -1197,7 +1324,7 @@ export class IVProgParser {
       const multOpToken = this.getToken();
       this.pos++;
       const op = convertFromString(multOpToken.text);
-      const term2 =this.parseTerm();
+      const term2 = this.parseTerm();
       const finalExp = new Expressions.InfixApp(op, term, term2);
       finalExp.sourceInfo = SourceInfo.createSourceInfo(multOpToken);
       term = finalExp;
@@ -1209,11 +1336,14 @@ export class IVProgParser {
     const token = this.getToken();
     let sourceInfo = null;
     let exp = null;
-    switch(token.type) {
+    switch (token.type) {
       case this.lexerClass.SUM_OP:
         this.pos++;
         sourceInfo = SourceInfo.createSourceInfo(token);
-        exp = new Expressions.UnaryApp(convertFromString(token.text), this.parseTerm());
+        exp = new Expressions.UnaryApp(
+          convertFromString(token.text),
+          this.parseTerm()
+        );
         exp.sourceInfo = sourceInfo;
         return exp;
       case this.lexerClass.INTEGER:
@@ -1250,7 +1380,7 @@ export class IVProgParser {
     const tokenA = this.getToken();
     const id = this.parseMaybeLibID();
     const isID = tokenA.type === this.lexerClass.ID;
-    if(isID && this.checkOpenBrace(true)) {
+    if (isID && this.checkOpenBrace(true)) {
       let tokenB = null;
       this.pos++;
       const firstIndex = this.parseExpression();
@@ -1259,7 +1389,7 @@ export class IVProgParser {
       this.checkCloseBrace();
       tokenB = this.getToken();
       this.pos++;
-      if(this.checkOpenBrace(true)){
+      if (this.checkOpenBrace(true)) {
         this.pos++;
         secondIndex = this.parseExpression();
         this.consumeNewLines();
@@ -1267,11 +1397,10 @@ export class IVProgParser {
         tokenB = this.getToken();
         this.pos++;
       }
-      const sourceInfo = SourceInfo.createSourceInfoFromList(tokenA, tokenB); 
+      const sourceInfo = SourceInfo.createSourceInfoFromList(tokenA, tokenB);
       const exp = new Expressions.ArrayAccess(id, firstIndex, secondIndex);
       exp.sourceInfo = sourceInfo;
       return exp;
-
     } else if (this.checkOpenParenthesis(true)) {
       return this.parseFunctionCallExpression(id);
     } else if (isID) {
@@ -1329,7 +1458,7 @@ export class IVProgParser {
   parseActualParameters () {
     this.checkOpenParenthesis();
     this.pos++;
-    if(this.checkCloseParenthesis(true)) {
+    if (this.checkCloseParenthesis(true)) {
       this.pos++;
       return [];
     }
@@ -1343,7 +1472,7 @@ export class IVProgParser {
 
   parseExpressionList () {
     const list = [];
-    for(;;) {
+    for (;;) {
       const exp = this.parseExpressionOR();
       list.push(exp);
       const maybeToken = this.getToken();
@@ -1358,7 +1487,9 @@ export class IVProgParser {
   }
 
   getTypeArray () {
-    const types = this.insideScope(IVProgParser.FUNCTION) ? this.functionTypes : this.variableTypes;
-    return types.map( x => this.lexer.literalNames[x]);
+    const types = this.insideScope(IVProgParser.FUNCTION)
+      ? this.functionTypes
+      : this.variableTypes;
+    return types.map((x) => this.lexer.literalNames[x]);
   }
 }
