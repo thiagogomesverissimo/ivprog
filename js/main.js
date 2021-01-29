@@ -23,6 +23,7 @@ import {
 } from "./util/iassignHelpers";
 import { openAssessmentDetail } from "./util/utils";
 import { Config } from "./util/config";
+import { parseExpression } from "./util/parseFromVisual";
 import * as CodeEditorAll from "./visualUI/text_editor";
 import { autoGenerateTestCaseOutput } from "./util/auto_gen_output";
 
@@ -59,5 +60,5 @@ export {
   openAssessmentDetail,
   autoGenerateTestCaseOutput,
   Config,
+  parseExpression,
 };
-
