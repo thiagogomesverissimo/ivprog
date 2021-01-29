@@ -12,7 +12,7 @@ export function createFloatingCommand () {
 
 export function renderCommand (command, function_obj) {
 	var el = $('<div class="ui attribution command_container"><i class="ui icon small arrow left command_drag"></i> <i class="ui icon times red button_remove_command"></i> <div class="var_attributed"></div> <span class="text_attr_receives span_command_spec">'+LocalizedStrings.getUI('text_receives')+'</span> '
-		 + '<div class="expression_elements"></div>  <span class="textual_expression"></span> <i class="ui icon unlock button_alternate_expression"></i> </div>');
+		 + '<div class="expression_elements"></div>  <span class="textual_expression"></span> <i class="ui icon i cursor button_write_expression"></i> <i class="ui icon unlock button_alternate_expression"></i> </div>');
 	el.data('command', command);
 
 	VariableValueMenu.renderMenu(command, command.variable, el.find('.var_attributed'), function_obj);
@@ -427,6 +427,10 @@ function addMenuItens (command, function_obj, expression_div) {
 
 
 function addHandlers (command, function_obj, attribution_dom) {
+
+	attribution_dom.find('.button_write_expression').on('click', function() {
+		console.log(ivprogCore.parseExpression("5+3"));
+	});
 
 	$(attribution_dom.find('.textual_expression')[0]).toggle();
 	
