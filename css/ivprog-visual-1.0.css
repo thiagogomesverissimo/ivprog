@@ -1141,3 +1141,8 @@ i.button_alternate_expression {
 	cursor: pointer;
 	margin-top: .15rem;
 }
+
+.button_write_expression {
+	cursor: pointer;
+	margin-left: 1rem !important;
+}
