@@ -443,34 +443,53 @@ function addHandlers (command, function_obj, attribution_dom) {
 
 		var text = "";
 		if (command.expression) {
-			try {
-				text = CodeGenerator.elementExpressionCode(command.expression);
-			} catch(ex) {
+			if (command.expression.length == 1 && command.expression[0].content == null && !command.expression[0].function_called) {
 				text = "";
+			} else {
+				try {
+					text = CodeGenerator.elementExpressionCode(command.expression);
+				} catch(ex) {
+					text = "";
+				}
 			}
 		}
 
-		var input = $('<input type="text" value="'+text+'" spellcheck="false" autocomplete="off" >');
+		var ok_button = $('<i class="ui icon check circle expression-edit-confirm"></i>');
+		var cancel_button = $('<i class="ui icon undo expression-edit-cancel"></i>');
+		var input = $('<input type="text" spellcheck="false" autocomplete="off" class="input-expression-field" >');
+		input.val(text);
 		
 		input.keyup(function(evt) {
 			if (evt.keyCode == 27) { // esc
-				input.remove();
-				afterWhichElement.css('display', 'inline');
-				lockButton.css('display', 'inline');
-				editButton.css('display', 'inline');
+				cancel_button.click();
 			} 
 			if (evt.keyCode == 13) { // enter
-				var parsed = null;
-				parsed = ExpressionManagement.expressionParserToVisual(input.val(), function_obj, input);
-				if (parsed) {
-					command.expression = parsed;
-					renderAlgorithm();
-				}
+				ok_button.click();
 			}
+		});
+
+		ok_button.click(function() {
+			var parsed = null;
+			parsed = ExpressionManagement.expressionParserToVisual(input.val(), function_obj, input);
+			if (parsed) {
+				command.expression = parsed;
+				renderAlgorithm();
+			}
+		});
+
+		cancel_button.click(function() {
+			input.remove();
+			cancel_button.remove();
+			ok_button.remove();
+			afterWhichElement.css('display', 'inline');
+			lockButton.css('display', 'inline');
+			editButton.css('display', 'inline');
 		});
 
 		input.insertAfter(afterWhichElement);
 		input.focus();
+		cancel_button.insertAfter(input);
+		ok_button.insertAfter(input);
 		var len = text.length; 
 		input[0].setSelectionRange(len, len); 
 
