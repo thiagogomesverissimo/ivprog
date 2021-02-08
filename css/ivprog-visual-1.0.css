@@ -1145,7 +1145,6 @@ i.button_alternate_expression {
 .button_write_expression {
 	cursor: pointer;
 	margin-left: 1rem !important;
-<<<<<<< HEAD
 }
 
 .input-expression-field {
@@ -1162,6 +1161,4 @@ i.button_alternate_expression {
 
 .expression-edit-cancel {
 	cursor: pointer;
-=======
->>>>>>> 4987846b7aa9a436f8051a02f172c75b5a6fafc0
 }
