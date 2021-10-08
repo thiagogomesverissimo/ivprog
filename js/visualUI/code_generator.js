@@ -820,6 +820,9 @@ function parametersCode (parameter_obj) {
       ret += " " + LocalizedStrings.getUI("type_char") + " ";
       break;
   }
+  if (parameter_obj.reference)
+    ret += "&";
+
   ret += parameter_obj.name + "";
 
   if (parameter_obj.dimensions == 1) {

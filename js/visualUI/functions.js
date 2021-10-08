@@ -1259,6 +1259,11 @@ function renderParameter (function_obj, parameter_obj, function_container) {
 
   ret += '<div class="ui label function_name_parameter pink"><i class="ui icon ellipsis vertical inverted"></i>';
 
+  if (parameter_obj.reference)
+    ret += '<input type="checkbox" checked>';
+  else 
+    ret += '<input type="checkbox">';
+
   ret += '<div class="ui dropdown parameter_type">';
 
   if (parameter_obj.dimensions > 0) {
@@ -1282,7 +1287,6 @@ function renderParameter (function_obj, parameter_obj, function_container) {
       }
       ret += '<div class="item ' + (parameter_obj.type == tm.toLowerCase() && parameter_obj.dimensions == 0 ? ' selected ' : '') + '" data-type="'+tm+'" >'+LocalizedStrings.getUI(`type_${tm.toLowerCase()}`)+'</div>';
   }
-
 
   ret += '<div class="item ' + (parameter_obj.dimensions == 1 ? ' selected ' : '') + '">'
     + '<i class="dropdown icon"></i>' + LocalizedStrings.getUI('vector')
@@ -1339,6 +1343,10 @@ function renderParameter (function_obj, parameter_obj, function_container) {
   ret.find('.parameter_div_edit').on('click', function(e){
     registerUserEvent(function_obj.name, ActionTypes.ENTER_CHANGE_PARAM_NAME, parameter_obj.name);
     enableNameParameterUpdate(parameter_obj, ret, function_obj);
+  });
+
+  ret.find('input:checkbox').change(function() {
+    parameter_obj.reference = this.checked
   });
 
   return ret;
@@ -1645,10 +1653,8 @@ function uploadFile (evt) {
 
         previousContent = txt;
         prepareActivityToStudent(txt);
-
-        // window.algorithm_in_ilm = txt;
-        // window.program_obj = JSON.parse(txt);
         window.renderAlgorithm();
+        $('.assessment_button').addClass('disabled');
       }
       catch (e) {
         showInvalidFile();
