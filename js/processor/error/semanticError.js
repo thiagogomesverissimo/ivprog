@@ -1,7 +1,8 @@
 export class SemanticError extends Error {
   constructor (msg, id) {
-    super(...msg);
+    super(msg);
     this.id = id;
+    this._context = {};
     if (Error.captureStackTrace) Error.captureStackTrace(this, SemanticError);
   }
 
@@ -13,4 +14,3 @@ export class SemanticError extends Error {
     this._context = contextObj;
   }
 }
-
