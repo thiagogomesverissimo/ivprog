@@ -96,6 +96,7 @@ module.exports = {
       { from: "js/jquery.min.js", to: path.resolve(__dirname, "build/js") },
       { from: "js/jquery-ui.min.js", to: path.resolve(__dirname, "build/js") },
       { from: "js/semantic.min.js", to: path.resolve(__dirname, "build/js") },
+      { from: "js/filesaver.min.js", to: path.resolve(__dirname, "build/js") },
       {
         from: "css/semantic.min.css",
         to: path.resolve(__dirname, "build/css"),

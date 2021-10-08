@@ -395,8 +395,132 @@ export function renderFunction (function_obj) {
   for (var j = 0; j < function_obj.commands.length; j++) {
     CommandsManagement.renderCommand(function_obj.commands[j], $(appender.find('.commands_list_div')[0]), 3, function_obj);
   }
-  $('.minimize_function_button').popup({
+
+  appender.find('.minimize_function_button').popup({
     content : LocalizedStrings.getUI("tooltip_hide_function"),
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+  appender.find('.move_function').popup({
+    content : LocalizedStrings.getUI("btn_drag_and_drop_function"),
+    delay: {
+      show: 1000,
+      hide: 0
+    }
+  });
+
+  appender.find('.remove_function_button').popup({
+    content : LocalizedStrings.getUI("btn_delete_function"),
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+  
+  appender.find('.add_var_button_function').popup({
+    content : LocalizedStrings.getUI("btn_add_var"),
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+  appender.find('a[data-command="attribution"]').popup({
+    content : LocalizedStrings.getUI("tooltip_menu_attribution"),
+    position: 'right center',
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+  appender.find('a[data-command="functioncall"]').popup({
+    content : LocalizedStrings.getUI("tooltip_menu_call_function"),
+    position: 'right center',
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+  appender.find('a[data-command="iftrue"]').popup({
+    content : LocalizedStrings.getUI("tooltip_menu_if_else"),
+    position: 'right center',
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+  appender.find('a[data-command="comment"]').popup({
+    content : LocalizedStrings.getUI("tooltip_menu_comments"),
+    position: 'right center',
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+  appender.find('a[data-command="reader"]').popup({
+    content : LocalizedStrings.getUI("tooltip_menu_read"),
+    position: 'right center',
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+  appender.find('a[data-command="writer"]').popup({
+    content : LocalizedStrings.getUI("tooltip_menu_write"),
+    position: 'right center',
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+  appender.find('a[data-command="repeatNtimes"]').popup({
+    content : LocalizedStrings.getUI("tooltip_menu_repeat_n_times"),
+    position: 'right center',
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+  appender.find('a[data-command="whiletrue"]').popup({
+    content : LocalizedStrings.getUI("tooltip_menu_repeat_whiletrue"),
+    position: 'right center',
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+  appender.find('a[data-command="dowhiletrue"]').popup({
+    content : LocalizedStrings.getUI("tooltip_menu_repeat_dowhiletrue"),
+    position: 'right center',
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+  appender.find('a[data-command="switch"]').popup({
+    content : LocalizedStrings.getUI("tooltip_menu_repeat_switch"),
+    position: 'right center',
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+  appender.find('a[data-command="return"]').popup({
+    content : LocalizedStrings.getUI("tooltip_menu_repeat_return"),
+    position: 'right center',
     delay: {
       show: 750,
       hide: 0
@@ -738,6 +862,14 @@ export function initVisualUI () {
   $('#run_button').on('click', function () {
     showStopButton();
     runCode();
+  });
+
+  $('#download_file_button').on('click', function () {
+    downloadFile();
+  });
+
+  $('#upload_file_button').on('click', function () {
+    $('#ivph_file').click().off('change').change(uploadFile);
   });
 
   $('#stop_button').on('click', function () {
@@ -1480,3 +1612,41 @@ function stopExecution () {
   }
   proc.mode = Modes.ABORT;
 }
+
+function downloadFile() {
+  
+  var contentToSend = '';
+
+  if (settingsProgrammingTypes == "textual") {
+    contentToSend +=  ivprogCore.CodeEditor.getCode();
+  } else {
+    contentToSend += JSON.stringify(window.program_obj, function(key, value) {
+      if (key == 'dom_object') {
+          return;
+      }
+      return value;
+    });
+  }
+
+  var date = new Date(); 
+  var temp = date.toISOString().split('T')[0] + "_" + date.toTimeString().split(' ')[0].replaceAll(':', '-');
+  var blob = new Blob([contentToSend],
+                { type: "text/plain;charset=utf-8" });
+  
+  saveAs(blob, "ivprog-exported_" + temp + ".ivph");
+}
+
+function uploadFile (evt) {
+    var oFReader = new FileReader();
+    oFReader.readAsText(document.getElementById("ivph_file").files[0]);
+    oFReader.onload = function (oFREvent) {
+      var txt = oFREvent.target.result;
+      try {
+        window.program_obj = JSON.parse(txt);
+        window.renderAlgorithm();
+      }
+      catch (e) {
+        showInvalidFile();
+      }
+    };
+  }

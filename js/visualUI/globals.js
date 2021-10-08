@@ -490,6 +490,22 @@ function addHandlers (global_container) {
 		removeGlobal(global_var, global_container);
 	});
 
+	global_container.find( ".ellipsis" ).popup({
+    content : LocalizedStrings.getUI("tooltip_move_var"),
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+	global_container.find( ".remove_global" ).popup({
+    content : LocalizedStrings.getUI("tooltip_remove_var"),
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
 }
 
 function updateColumnsAndRowsText (global_container, global_var) {
