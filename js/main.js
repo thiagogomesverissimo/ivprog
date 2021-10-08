@@ -21,11 +21,13 @@ import {
   prepareActivityToStudentHelper,
   autoEval,
 } from "./util/iassignHelpers";
-import { openAssessmentDetail } from "./util/utils";
+import { openAssessmentDetail, levenshteinDistance } from "./util/utils";
 import { Config } from "./util/config";
+import { processData } from "./util/dataProcess";
 import { parseExpression } from "./util/parseFromVisual";
 import * as CodeEditorAll from "./visualUI/text_editor";
 import { autoGenerateTestCaseOutput } from "./util/auto_gen_output";
+import { generate } from "./visualUI/code_generator";
 
 const CodeEditor = {
   initTextEditor: CodeEditorAll.initTextEditor,
@@ -61,4 +63,7 @@ export {
   autoGenerateTestCaseOutput,
   Config,
   parseExpression,
+  generate as generateCode,
+  levenshteinDistance,
+  processData,
 };

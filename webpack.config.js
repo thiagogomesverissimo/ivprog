@@ -71,6 +71,10 @@ module.exports = {
       template: "templates/runner.html",
       filename: path.resolve(__dirname, "build", "runner.html"),
     }),
+    new HtmlWebpackPlugin({
+      template: "templates/process.html",
+      filename: path.resolve(__dirname, "build", "process.html"),
+    }),
     /*new ChangeScriptSourcePlugin(),*/
     new CopyPlugin([
       {
