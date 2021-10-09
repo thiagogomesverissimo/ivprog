@@ -597,7 +597,6 @@ export function elementExpressionCode (expression_obj) {
     if (expression_obj[i].type) {
       ret += variableValueMenuCode(expression_obj[i]);
     } else if (expression_obj[i].type_op) {
-      console.log('veja', expression_obj[i].item)
       switch (expression_obj[i].item) {
         case Models.ARITHMETIC_TYPES.plus:
           ret += " + ";
@@ -720,10 +719,16 @@ export function variableValueMenuCode (variable_obj, is_return = false) {
         variable_obj.content.dimensions == 1 &&
         variable_obj.dimensions != 1
       ) {
-        ret += " [ " + variableValueMenuCode(variable_obj.column) + " ] ";
+          ret += " [ " + variableValueMenuCode(variable_obj.column) + " ] ";
       }
 
       if (
+        variable_obj.content.dimensions == 2 &&
+        variable_obj.dimensions != 2 && 
+        variable_obj.reference_dimensions == 1
+      ) {
+        ret += " [ " + variableValueMenuCode(variable_obj.row) + " ] ";
+      } else if (
         variable_obj.content.dimensions == 2 &&
         variable_obj.dimensions != 2
       ) {

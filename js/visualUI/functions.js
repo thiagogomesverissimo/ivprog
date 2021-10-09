@@ -1260,9 +1260,9 @@ function renderParameter (function_obj, parameter_obj, function_container) {
   ret += '<div class="ui label function_name_parameter pink"><i class="ui icon ellipsis vertical inverted"></i>';
 
   if (parameter_obj.reference)
-    ret += '<input type="checkbox" checked>';
+    ret += '<input type="checkbox" checked class="by_reference">';
   else 
-    ret += '<input type="checkbox">';
+    ret += '<input type="checkbox" class="by_copy">';
 
   ret += '<div class="ui dropdown parameter_type">';
 
@@ -1347,6 +1347,23 @@ function renderParameter (function_obj, parameter_obj, function_container) {
 
   ret.find('input:checkbox').change(function() {
     parameter_obj.reference = this.checked
+    AlgorithmManagement.renderAlgorithm();
+  });
+
+  ret.find('.by_reference').popup({
+    content : LocalizedStrings.getUI("text_parameter_reference"),
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+  ret.find('.by_copy').popup({
+    content : LocalizedStrings.getUI("text_parameter_copy"),
+    delay: {
+      show: 750,
+      hide: 0
+    }
   });
 
   return ret;
