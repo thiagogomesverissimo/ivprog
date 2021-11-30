@@ -374,7 +374,7 @@ export class IVProgProcessor {
     this.instruction_count += 1;
     if (this.instruction_count % Config.suspend_threshold == 0) {
       //every Config.suspend_threshold instruction should briefly delay its execution in order to allow the browser to process other things
-      await Utils.sleep(5);
+      await Utils.sleep(3);
     }
 
     // Checks if it must interrupt the execution for some reason
@@ -1038,7 +1038,7 @@ export class IVProgProcessor {
     this.instruction_count += 1;
     if (this.instruction_count % Config.suspend_threshold == 0) {
       //every Config.suspend_threshold instruction should briefly delay its execution in order to allow the browser to process other things
-      await Utils.sleep(5);
+      await Utils.sleep(3);
     }
     if (this.mode === Modes.ABORT) {
       throw LocalizedStrings.getMessage("aborted_execution");
