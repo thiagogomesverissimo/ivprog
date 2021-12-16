@@ -1,6 +1,6 @@
 export class SyntaxError extends Error {
   constructor (msg, id) {
-    super(...msg);
+    super(msg);
     this.id = id;
     this._context = {};
     if (Error.captureStackTrace) Error.captureStackTrace(this, SyntaxError);

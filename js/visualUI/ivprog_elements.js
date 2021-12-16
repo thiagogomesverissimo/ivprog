@@ -74,7 +74,8 @@ export class Variable {
     dimensions = 0,
     is_constant = false,
     rows = 0,
-    columns = 0
+    columns = 0,
+    reference = false
   ) {
     this.type = type;
     this.name = name;
@@ -83,6 +84,7 @@ export class Variable {
     this.is_constant = is_constant;
     this.rows = rows;
     this.columns = columns;
+    this.reference = reference;
   }
 }
 

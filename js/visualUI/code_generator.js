@@ -650,7 +650,7 @@ export function elementExpressionCode (expression_obj) {
           ret += " <= ";
           break;
         case Models.EXPRESSION_TYPES.write_sep:
-          ret += ", ";
+          ret += ', " ", ';
           break;
       }
     } else {
@@ -719,10 +719,16 @@ export function variableValueMenuCode (variable_obj, is_return = false) {
         variable_obj.content.dimensions == 1 &&
         variable_obj.dimensions != 1
       ) {
-        ret += " [ " + variableValueMenuCode(variable_obj.column) + " ] ";
+          ret += " [ " + variableValueMenuCode(variable_obj.column) + " ] ";
       }
 
       if (
+        variable_obj.content.dimensions == 2 &&
+        variable_obj.dimensions != 2 && 
+        variable_obj.reference_dimensions == 1
+      ) {
+        ret += " [ " + variableValueMenuCode(variable_obj.row) + " ] ";
+      } else if (
         variable_obj.content.dimensions == 2 &&
         variable_obj.dimensions != 2
       ) {
@@ -819,6 +825,9 @@ function parametersCode (parameter_obj) {
       ret += " " + LocalizedStrings.getUI("type_char") + " ";
       break;
   }
+  if (parameter_obj.reference)
+    ret += "&";
+
   ret += parameter_obj.name + "";
 
   if (parameter_obj.dimensions == 1) {

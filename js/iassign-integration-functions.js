@@ -818,4 +818,22 @@ function showInvalidData () {
   $('.dimmer_content_message').css('display', 'block');
   $('.ui.height_100.add_accordion').dimmer('add content', '.dimmer_content_message');
   $('.ui.height_100.add_accordion').dimmer('show');
+  $('.dimmer_content_message button').on('click', function(e) {
+    window.parent.location.reload()
+  })
+}
+
+
+function showInvalidFile () {
+  $('.ui.height_100.add_accordion').dimmer({
+    closable: true
+  });
+  $('.dimmer_content_message h3').html(LocalizedStrings.getUI('text_message_error_upload_file'));
+  $('.dimmer_content_message button').text(LocalizedStrings.getUI('text_message_error_upload_close'));
+  $('.dimmer_content_message').css('display', 'block');
+  $('.ui.height_100.add_accordion').dimmer('add content', '.dimmer_content_message');
+  $('.ui.height_100.add_accordion').dimmer('show');
+  $('.dimmer_content_message button').on('click', function(e) {
+    $('.ui.height_100.add_accordion').dimmer('hide');
+  })
 }

@@ -195,7 +195,7 @@ export class DOMConsole {
     // console.debug("Caling appendText");
     const write_time = Date.now();
     this.pending_writes.push(0);
-    await Utils.sleep(5);
+    await Utils.sleep(3);
     this.pending_writes.pop();
     if (this.last_clear >= write_time) {
       return;
@@ -219,7 +219,7 @@ export class DOMConsole {
   async _appendTextLn (text, type, filter = true) {
     const write_time = Date.now();
     this.pending_writes.push(0);
-    await Utils.sleep(5);
+    await Utils.sleep(3);
     this.pending_writes.pop();
     if (this.last_clear >= write_time) {
       return;
@@ -240,7 +240,7 @@ export class DOMConsole {
   async _appendUserInput (text) {
     const write_time = Date.now();
     this.pending_writes.push(0);
-    await Utils.sleep(5);
+    await Utils.sleep(3);
     this.pending_writes.pop();
     if (this.last_clear >= write_time) {
       return;

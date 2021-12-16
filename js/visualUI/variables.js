@@ -5,7 +5,7 @@ import * as Utils from './utils';
 import { registerUserEvent, registerSystemEvent, ActionTypes } from "./../services/userLog";
 import { isValidIdentifier } from "./../util/utils";
 
-var counter_new_variables = 0;
+var counter_new_variables = 0;	
 
 export function addVariable (function_obj, function_container, is_in_click = false) {
 	var new_var = new Models.Variable(Types.INTEGER, LocalizedStrings.getUI('new_variable') + '_' + counter_new_variables, 0);
@@ -119,6 +119,22 @@ function addHandlers (variable_obj, variable_container, function_obj) {
 	variable_container.find( ".remove_variable" ).on('click', function(e){
 		removeVariable(variable_obj, variable_container, function_obj.name);
 	});
+
+	variable_container.find( ".ellipsis" ).popup({
+    content : LocalizedStrings.getUI("tooltip_move_var"),
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
+
+	variable_container.find( ".remove_variable" ).popup({
+    content : LocalizedStrings.getUI("tooltip_remove_var"),
+    delay: {
+      show: 750,
+      hide: 0
+    }
+  });
 
 }
 
