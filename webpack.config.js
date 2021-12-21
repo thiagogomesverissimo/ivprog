@@ -29,13 +29,6 @@ module.exports = {
         },
       },
       {
-        test: /\.g4$/,
-        exclude: /(node_modules)/,
-        use: {
-          loader: "antlr4-webpack-loader",
-        },
-      },
-      {
         test: /\.tsx?$/,
         use: "ts-loader",
         exclude: /node_modules/,
