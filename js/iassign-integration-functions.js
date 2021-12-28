@@ -48,18 +48,13 @@ function removeCollapseValue (command) {
 // O retorno é um JSON com os dados do exercício ou da resolução
 // Esse retorno será armazenado no banco de dados do Moodle, pelo iTarefa
 function getAnswer () {
-  // Remover o colapsar usado localmente:
-  if (window.program_obj) {
-    for (var i = 0; i < window.program_obj.functions.length; i++) {
-      for (var j = 0; j < window.program_obj.functions[i].commands.length; j++) {
-        removeCollapseValue(window.program_obj.functions[i].commands[j]);
-      }
-    }
-  }
   // Se o parâmetro "iLM_PARAM_SendAnswer" for false,
   // então trata-se de resolução de atividade
   if (iLMparameters.iLM_PARAM_SendAnswer == 'false') {
     // Montar o retorno com a resposta do aluno
+
+    
+
     var contentToSend = previousContent.split("\n::algorithm::")[0];
     contentToSend += '\n::algorithm::';
 
