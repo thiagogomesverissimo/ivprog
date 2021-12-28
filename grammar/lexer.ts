@@ -4,7 +4,6 @@ import { combineRegex } from "./helper";
 export interface I18N_LEXER_TYPES {
   RK_INTEGER: string;
   RK_REAL: string;
-  RK_VOID: string;
   RK_CHARACTER: string;
   RK_STRING: string;
   RK_BOOLEAN: string;
@@ -23,6 +22,7 @@ export interface I18N_LEXER_LOGICOP {
 
 export interface I18N_LEXER_COMMANDS {
   RK_PROGRAM: string;
+  RK_VOID: string;
   RK_SWITCH: string;
   RK_CASE: string;
   RK_DEFAULT: string;
@@ -95,6 +95,65 @@ export interface I18nLexer {
   langFuncs: I18N_LANG_FUNCS;
 }
 
+export class IVProgLexer {
+  constructor (
+    private RKs: Record<string, string>,
+    public lexer: moo.Lexer,
+    private rules: I18N_LEXER_RULES,
+    private i18nLexer: I18nLexer
+  ) {}
+
+  getReservedKeys (): Record<string, string> {
+    return this.RKs;
+  }
+
+  getRules (): I18N_LEXER_RULES {
+    return this.rules;
+  }
+
+  getTypeKeys (): I18N_LEXER_TYPES {
+    return this.i18nLexer.types;
+  }
+
+  getLangLibs (): I18N_LANG_LIBS {
+    return this.i18nLexer.langLibs;
+  }
+
+  getLangFuncs (): I18N_LANG_FUNCS {
+    return this.i18nLexer.langFuncs;
+  }
+}
+
+export interface I18N_LEXER_RULES
+  extends I18N_LEXER_TYPES,
+    I18N_LEXER_COMMANDS,
+    I18N_LEXER_BOOLVAL,
+    I18N_LEXER_LOGICOP {
+  OPEN_BRACE: string;
+  CLOSE_BRACE: string;
+  OPEN_PARENTHESIS: string;
+  CLOSE_PARENTHESIS: string;
+  OPEN_CURLY: string;
+  CLOSE_CURLY: string;
+  COMMA: string;
+  ASSIGNMENT: string;
+  REAL: string;
+  INTEGER: string;
+  SUM_OP: string;
+  MULTI_OP: string;
+  RELATIONAL_OPERATOR: string;
+  COLON: string;
+  STRING: string;
+  CHARACTER: string;
+  EOS: string;
+  WHITESPACE: string;
+  COMMENTS: string;
+  RK_REFERENCE: string;
+  ID: string;
+  DOT: string;
+  ERROR: string;
+}
+
 // General Regex Rules
 const ID = "[a-zA-Z_][a-zA-Z0-9_]*";
 const HEX_DIGIT = "[0-9a-fA-F]";
@@ -109,42 +168,29 @@ const ESC_SEQ_BASE = /\\[b,t,n,f,r,",',\\]|/;
 const ESC_SEQ = combineRegex`${ESC_SEQ_BASE}|${ESC_UNICODE}|${ESC_OCTAL}`;
 const STRING_CHARACTER = combineRegex`${ESC_SEQ}|[^"\\\\]`;
 
-export class IVProgLexer {
-  constructor(
-    private RKs: Record<string, string>,
-    public lexer: moo.Lexer,
-    private i18nLexer: I18nLexer
-  ) {}
-
-  getReservedKeys(): Record<string, string> {
-    return this.RKs;
-  }
-
-  getTypeKeys() {
-    return this.i18nLexer.types;
-  }
-
-  getLangLibs() {
-    return this.i18nLexer.langLibs;
-  }
-
-  getLangFuncs() {
-    return this.i18nLexer.langFuncs;
-  }
-}
-
-export function makeLexer(lexer: I18nLexer): IVProgLexer {
+export function makeLexer (lexer: I18nLexer): IVProgLexer {
   const RKs: Record<string, string> = {};
-  Object.entries(lexer.types).forEach(([key, value]) => (RKs[key] = value));
-  Object.entries(lexer.boolVal).forEach(([key, value]) => (RKs[key] = value));
-  Object.entries(lexer.commands).forEach(([key, value]) => (RKs[key] = value));
+  const rules: Record<string, string> = {};
+  Object.entries(lexer.types).forEach(([key, value]) => {
+    RKs[key] = value;
+    rules[key] = key;
+  });
+  Object.entries(lexer.boolVal).forEach(([key, value]) => {
+    RKs[key] = value;
+    rules[key] = key;
+  });
+  Object.entries(lexer.commands).forEach(([key, value]) => {
+    RKs[key] = value;
+    rules[key] = key;
+  });
   RKs["AND_OPERATOR"] = lexer.logicOp.RK_LOGICAL_AND;
   RKs["OR_OPERATOR"] = lexer.logicOp.RK_LOGICAL_OR;
   RKs["NOT_OPERATOR"] = lexer.logicOp.RK_LOGICAL_NOT;
 
   const RESERVED_KEYS = moo.keywords(RKs);
 
-  const moolexer = moo.compile({
+  const lexerRules: moo.Rules = {
+    COMMENTS: { match: /\/\/[^$]*?$|\/\*[^$]*?\*\//, lineBreaks: true },
     OPEN_BRACE: /\[/,
     CLOSE_BRACE: /\]/,
     OPEN_PARENTHESIS: /\(/,
@@ -161,13 +207,14 @@ export function makeLexer(lexer: I18nLexer): IVProgLexer {
     COLON: /:/,
     STRING: combineRegex`"(?:${STRING_CHARACTER})*?"`,
     CHARACTER: combineRegex`'(?:${ESC_SEQ}|[^'\\\\])'`,
-    // LIB_ID: RegExp(`${ID}\.${ID}`), cannot filter keywords here
     EOS: { match: /;\r?\n?|[\r\n]+/, lineBreaks: true },
     WHITESPACE: /(?: |\t)+/,
-    COMMENTS: { match: /\/\/[^$]*?$|\/\*[^$]*?\*\//, lineBreaks: true },
-    RK_REFERENCE: /&/,
+    RK_REFERENCE: RegExp(lexer.commands.RK_REFERENCE),
     ID: { match: RegExp(ID), type: RESERVED_KEYS },
     DOT: /\./,
-  });
-  return new IVProgLexer(RKs, moolexer, lexer);
+    ERROR: { match: /[\$?`]/, error: true },
+  };
+  Object.entries(lexerRules).forEach(([key, _]) => (rules[key] = key));
+  const moolexer = moo.compile(lexerRules);
+  return new IVProgLexer(RKs, moolexer, rules as unknown as I18N_LEXER_RULES, lexer);
 }

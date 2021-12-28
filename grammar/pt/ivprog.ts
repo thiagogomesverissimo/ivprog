@@ -16,9 +16,10 @@ const types: I18N_LEXER_TYPES = {
   RK_BOOLEAN: "logico",
   RK_CHARACTER: "caractere",
   RK_STRING: "cadeia",
-  RK_VOID: "vazio",
 };
 const commands: I18N_LEXER_COMMANDS = {
+  // RK_VOID is not formally part of Types since it doesn't have a valid value/instance
+  RK_VOID: "vazio",
   // commands
   RK_PROGRAM: "programa",
   RK_SWITCH: "escolha",

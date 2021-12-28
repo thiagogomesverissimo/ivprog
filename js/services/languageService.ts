@@ -1,4 +1,4 @@
-declare var iLMparameters: any; // Tell Typescript iLMparameters is a global
+declare const iLMparameters: any; // Tell Typescript iLMparameters is a global
 
 import Lexers from "./../../grammar/";
 import line_i18n from "line-i18n";
@@ -10,7 +10,7 @@ import {
 } from "../../grammar/lexer";
 
 class LanguageServiceExtended extends line_i18n.LanguageServiceNoLS {
-  constructor() {
+  constructor () {
     super(
       typeof iLMparameters === "undefined"
         ? Config.default_lang
@@ -18,11 +18,11 @@ class LanguageServiceExtended extends line_i18n.LanguageServiceNoLS {
     );
   }
 
-  getDefaultLang(): string {
+  getDefaultLang (): string {
     return "en";
   }
 
-  getCurrentLexer(): IVProgLexer {
+  getCurrentLexer (): IVProgLexer {
     const langLexer = Lexers[this.getLang()];
     if (langLexer === null || langLexer === undefined) {
       return Lexers[this.getDefaultLang()];
@@ -31,7 +31,7 @@ class LanguageServiceExtended extends line_i18n.LanguageServiceNoLS {
     }
   }
 
-  getCurrentLangFuncs(): I18N_LANG_FUNCS {
+  getCurrentLangFuncs (): I18N_LANG_FUNCS {
     const langInfo = Lexers[this.getLang()];
     if (langInfo === null || langInfo === undefined) {
       return Lexers[this.getDefaultLang()].getLangFuncs();
@@ -40,7 +40,7 @@ class LanguageServiceExtended extends line_i18n.LanguageServiceNoLS {
     }
   }
 
-  getCurrentLangLibs(): I18N_LANG_LIBS {
+  getCurrentLangLibs (): I18N_LANG_LIBS {
     const langInfo = Lexers[this.getLang()];
     if (langInfo === null || langInfo === undefined) {
       return Lexers[this.getDefaultLang()].getLangLibs();
