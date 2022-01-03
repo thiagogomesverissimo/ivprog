@@ -5,6 +5,7 @@ import { TestConsole } from "./testConsole";
 import { parseLogs } from "./../services/userLog";
 import { SemanticAnalyser } from "../processor/semantic/semanticAnalyser";
 import { Maybe } from "./maybe";
+import { parserCodeVisual } from "./codeParser";
 
 function parseActivityData (data) {
   let algorithm_in_ilm = null;
@@ -29,13 +30,12 @@ function parseActivityData (data) {
 function configAuxiliar (obj_config) {
 
   return new Map(
-    Object
+      Object
         .keys(obj_config)
         .map(
             key => [key, obj_config[key]]
         )
-  )
-
+    )
 }
     
 function setActivityConfig (config_json) {
@@ -51,6 +51,17 @@ function setActivityConfig (config_json) {
 function setPreviousAlgorithm (code) {
   console.log('conteúdo: ')
   console.log(code)
+  
+  var code_obj = null;
+  try {
+    code_obj = ivprogCore.parseCode(code)
+    parserCodeVisual(code_obj)
+  }
+  catch(e) {
+    showInvalidData()
+    console.log(e)
+    return
+  }
 }
 
 export function prepareActivityToStudentHelperJSON (ilm_cont) {
