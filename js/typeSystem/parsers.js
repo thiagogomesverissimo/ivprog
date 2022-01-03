@@ -39,9 +39,8 @@ export function toReal (value) {
 }
 
 export function toBool (str) {
-  const val = "'" + str + "'";
+  const val = str;
   const lexer = LanguageService.getCurrentLexer();
-
   if (lexer.getReservedKeys()[lexer.getRules().RK_TRUE] === val) {
     return true;
   } else if (lexer.getReservedKeys()[lexer.getRules().RK_FALSE] === val) {

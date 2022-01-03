@@ -33,6 +33,18 @@ export class IVProgParser {
     return 4;
   }
   // </ END scope consts>
+  //
+  static get EOF_TOKEN () {
+    return {
+      text: null,
+      line: -1,
+      col: -1,
+      value: null,
+      offset: -1,
+      lineBreaks: false,
+      type: "EOF",
+    }
+  }
 
   /**
    * @param {string} input
@@ -90,6 +102,9 @@ export class IVProgParser {
   getToken (index = this.pos) {
     // if(index === null)
     //   index = this.pos;
+    if (index >= this.tokenStream.length) {
+      return IVProgParser.EOF_TOKEN
+    }
     return this.tokenStream[index];
   }
 
@@ -122,7 +137,7 @@ export class IVProgParser {
   }
 
   isEOF () {
-    return this.getToken(this.pos) == null;
+    return this.getToken(this.pos).type === IVProgParser.EOF_TOKEN.type;
   }
 
   parseProgram () {
@@ -158,6 +173,7 @@ export class IVProgParser {
       this.pos++;
       this.consumeNewLines();
       if (!this.isEOF()) {
+        console.log(this.getToken())
         throw SyntaxErrorFactory.extra_lines();
       }
       this.popVariableStack();
