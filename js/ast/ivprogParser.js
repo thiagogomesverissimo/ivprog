@@ -14,9 +14,9 @@ export class IVProgParser {
     const lexer = LanguageService.getCurrentLexer();
     const parser = new IVProgParser(input, lexer);
     if (fill) {
-      parser.fill()
+      parser.fill();
     }
-    return parser
+    return parser;
   }
 
   // <BEGIN scope consts>
@@ -43,7 +43,7 @@ export class IVProgParser {
       offset: -1,
       lineBreaks: false,
       type: "EOF",
-    }
+    };
   }
 
   /**
@@ -103,7 +103,7 @@ export class IVProgParser {
     // if(index === null)
     //   index = this.pos;
     if (index >= this.tokenStream.length) {
-      return IVProgParser.EOF_TOKEN
+      return IVProgParser.EOF_TOKEN;
     }
     return this.tokenStream[index];
   }
@@ -173,7 +173,7 @@ export class IVProgParser {
       this.pos++;
       this.consumeNewLines();
       if (!this.isEOF()) {
-        console.log(this.getToken())
+        console.log(this.getToken());
         throw SyntaxErrorFactory.extra_lines();
       }
       this.popVariableStack();
@@ -757,6 +757,7 @@ export class IVProgParser {
       throw SyntaxErrorFactory.main_parameters();
     }
     this.popScope();
+    func.sourceInfo = SourceInfo.createSourceInfo(funcIDToken);
     return func;
   }
 
@@ -1125,6 +1126,7 @@ export class IVProgParser {
   }
 
   parseReturn () {
+    const token = this.getToken();
     this.pos++;
     let exp = null;
     if (!this.checkEOS(true)) {
@@ -1132,7 +1134,9 @@ export class IVProgParser {
       this.checkEOS();
     }
     this.pos++;
-    return new Commands.Return(exp);
+    const returnCommand =  new Commands.Return(exp);
+    returnCommand.sourceInfo = SourceInfo.createSourceInfo(token);
+    return returnCommand;
   }
 
   parseIDCommand () {
