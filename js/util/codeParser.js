@@ -1,5 +1,29 @@
 
 import * as Models from '../visualUI/ivprog_elements';
+import { LocalizedStrings } from "./../services/localizedStringsService";
+
+function parseBoolean (var_value, dimensions) {
+  if (dimensions == 0)
+    return var_value == LocalizedStrings.getUI("logic_value_true");
+  if (dimensions == 1) {
+    var final_array = [];
+    var_value.forEach(function(el){
+      final_array.push(el == LocalizedStrings.getUI("logic_value_true"));
+    });
+    return final_array;
+  }
+  if (dimensions == 2) {
+    var final_array = [];
+    var_value.forEach(function(row){
+      var temp = [];
+      row.forEach(function(el){
+        temp.push(el == LocalizedStrings.getUI("logic_value_true"));
+      });
+      final_array.push(temp);
+    });
+    return final_array;
+  }
+}
 
 function parseGlobal (global_obj) {
 
@@ -10,8 +34,11 @@ function parseGlobal (global_obj) {
   
   new_global.is_constant = global_obj.is_const;
   new_global.columns = global_obj.columns;
-  new_global.dimension = global_obj.dimension;
+  new_global.dimensions = global_obj.dimension;
   new_global.rows = global_obj.rows;
+
+  if (global_obj.type == "boolean")
+    new_global.value = parseBoolean(global_obj.value, global_obj.dimension);
 	
 	window.program_obj.addGlobal(new_global);
 }
@@ -28,6 +55,11 @@ function parseParameter (parameter_obj) {
     parameter_obj.columns,
     parameter_obj.reference
   );
+
+  new_parameter.value = parameter_obj.value;
+
+  if (parameter_obj.type == "boolean" && parameter_obj.value)
+    new_parameter.value = parseBoolean(parameter_obj.value, parameter_obj.dimension);
 
   return new_parameter;
 }
@@ -53,6 +85,12 @@ function parseFunction (function_obj) {
   if (function_obj.parameters_list) {
     function_obj.parameters_list.forEach(function(el){
       new_function.parameters_list.push(parseParameter(el));
+    });
+  }
+
+  if (function_obj.variables_list) {
+    function_obj.variables_list.forEach(function(el){
+      new_function.variables_list.push(parseParameter(el));
     });
   }
 
