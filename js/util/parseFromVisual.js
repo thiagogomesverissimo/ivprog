@@ -63,6 +63,7 @@ function switchCaseWalker (switchCase) {
     : expressionWalker(switchCase.expression);
   return {
     type: "switchcase",
+    line: switchCase.sourceInfo.line,
     expression,
     commands,
   };
