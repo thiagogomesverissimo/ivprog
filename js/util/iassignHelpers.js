@@ -49,8 +49,6 @@ function setActivityConfig (config_json) {
 }
 
 function setPreviousAlgorithm (code) {
-  console.log('conteúdo: ')
-  console.log(code)
   
   var code_obj = null;
   try {

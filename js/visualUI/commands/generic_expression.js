@@ -1654,11 +1654,6 @@ export function searchFunction (function_name) {
 
 export function expressionParserCodeVisual (parsed, function_obj) {
 
-  console.log('\nparsed')
-  console.log(parsed)
-  console.log('\n\n')
-  
-
   if (!parsed) return null;
 
   var var_not_found = [];
