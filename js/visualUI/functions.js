@@ -1698,10 +1698,9 @@ function uploadFile (evt) {
       var txt = oFREvent.target.result;
       try {
 
-        previousContent = txt;
-        prepareActivityToStudent(txt);
+        ivprogCore.setPreviousAlgorithm(txt);
         window.renderAlgorithm();
-        $('.assessment_button').addClass('disabled');
+
       }
       catch (e) {
         showInvalidFile();

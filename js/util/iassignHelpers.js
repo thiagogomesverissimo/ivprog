@@ -48,7 +48,7 @@ function setActivityConfig (config_json) {
 
 }
 
-function setPreviousAlgorithm (code) {
+export function setPreviousAlgorithm (code) {
   
   var code_obj = null;
   try {
