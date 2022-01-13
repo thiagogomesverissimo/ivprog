@@ -1696,14 +1696,20 @@ function uploadFile (evt) {
     oFReader.readAsText(document.getElementById("ivph_file").files[0]);
     oFReader.onload = function (oFREvent) {
       var txt = oFREvent.target.result;
+
       try {
 
-        ivprogCore.setPreviousAlgorithm(txt);
-        window.renderAlgorithm();
+        if (txt.indexOf("::algorithm::") >= 0) {
+          prepareActivityToStudent(txt, true);
+        }
+        else {
+          ivprogCore.setPreviousAlgorithm(txt);
+          window.renderAlgorithm();
+        }
 
       }
       catch (e) {
-        showInvalidFile();
+        console.log(e)
       }
     };
   }

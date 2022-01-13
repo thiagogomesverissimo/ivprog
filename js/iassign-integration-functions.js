@@ -291,7 +291,7 @@ function includePreviousAlgorithm () {
   }, 1);
 }
 
-function prepareActivityToStudent (ilm_cont) {
+function prepareActivityToStudent (ilm_cont, ignore_logs = false) {
 
     // File version (1.0):
     try {
@@ -313,7 +313,7 @@ function prepareActivityToStudent (ilm_cont) {
 
     // Previous file format:
     // Ver arquivo js/util/iassignHelpers.js
-    var content = ivprogCore.prepareActivityToStudentHelper(ilm_cont).getOrElse(null);
+    var content = ivprogCore.prepareActivityToStudentHelper(ilm_cont, ignore_logs).getOrElse(null);
     if(!content) {
       $('.ivprog_visual_panel').removeClass("loading");
       showInvalidData();
