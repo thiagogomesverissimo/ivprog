@@ -19,12 +19,14 @@ import {
 } from "./services/userLog";
 import {
   prepareActivityToStudentHelper,
+  prepareActivityToStudentHelperJSON,
   autoEval,
+  setPreviousAlgorithm
 } from "./util/iassignHelpers";
 import { openAssessmentDetail, levenshteinDistance } from "./util/utils";
 import { Config } from "./util/config";
 import { processData } from "./util/dataProcess";
-import { parseExpression } from "./util/parseFromVisual";
+import { parseExpression, parseCode } from "./util/parseFromVisual";
 import * as CodeEditorAll from "./visualUI/text_editor";
 import { autoGenerateTestCaseOutput } from "./util/auto_gen_output";
 import { generate } from "./visualUI/code_generator";
@@ -36,6 +38,14 @@ const CodeEditor = {
   updateEditor: CodeEditorAll.updateEditor,
   disable: CodeEditorAll.disable,
 };
+
+const Settings = {
+  programming: [],
+  functions: [],
+  datatypes: [],
+  commands: [],
+  filter: []
+}
 
 const i18n = i18nHelper.i18n;
 const LocalizedStrings = LocalizedStringsService.getInstance();
@@ -50,6 +60,7 @@ export {
   getTestCases,
   autoEval,
   prepareActivityToStudentHelper,
+  prepareActivityToStudentHelperJSON,
   LocalizedStrings,
   i18n,
   getLogs,
@@ -63,7 +74,10 @@ export {
   autoGenerateTestCaseOutput,
   Config,
   parseExpression,
+  parseCode,
   generate as generateCode,
   levenshteinDistance,
   processData,
+  Settings,
+  setPreviousAlgorithm
 };

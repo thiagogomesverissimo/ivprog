@@ -13,9 +13,6 @@ module.exports = {
     library: "ivprogCore",
     libraryTarget: "umd",
   },
-  node: {
-    fs: "empty",
-  },
   module: {
     rules: [
       {
@@ -26,13 +23,6 @@ module.exports = {
           options: {
             presets: ["@babel/preset-env"],
           },
-        },
-      },
-      {
-        test: /\.g4$/,
-        exclude: /(node_modules)/,
-        use: {
-          loader: "antlr4-webpack-loader",
         },
       },
       {
@@ -53,6 +43,9 @@ module.exports = {
   },
   resolve: {
     extensions: [".tsx", ".ts", ".js", ".csv"],
+    fallback: {
+      fs: false,
+    },
   },
   stats: {
     colors: true,
@@ -64,71 +57,91 @@ module.exports = {
     }),
     new UpdateVersionPlugin(),
     new HtmlWebpackPlugin({
-      template: "templates/index.html",
+      template: "./templates/index.html",
       filename: path.resolve(__dirname, "build", "index.html"),
     }),
     new HtmlWebpackPlugin({
-      template: "templates/runner.html",
+      template: "./templates/runner.html",
       filename: path.resolve(__dirname, "build", "runner.html"),
     }),
     new HtmlWebpackPlugin({
-      template: "templates/process.html",
+      template: "./templates/process.html",
       filename: path.resolve(__dirname, "build", "process.html"),
     }),
     /*new ChangeScriptSourcePlugin(),*/
-    new CopyPlugin([
-      {
-        from: "js/iassign-integration-functions.js",
-        to: path.resolve(__dirname, "build/js"),
-      },
-      {
-        from: "css/ivprog-visual-1.0.css",
-        to: path.resolve(__dirname, "build/css"),
-      },
-      { from: "css/ivprog-term.css", to: path.resolve(__dirname, "build/css") },
-      {
-        from: "css/ivprog-assessment.css",
-        to: path.resolve(__dirname, "build/css"),
-      },
-      {
-        from: "css/ivprog-editor.css",
-        to: path.resolve(__dirname, "build/css"),
-      },
-      { from: "css/roboto.css", to: path.resolve(__dirname, "build/css") },
-      { from: "css/fonts/", to: path.resolve(__dirname, "build/css/fonts") },
-      { from: "js/Sortable.js", to: path.resolve(__dirname, "build/js") },
-      { from: "js/jquery.min.js", to: path.resolve(__dirname, "build/js") },
-      { from: "js/jquery-ui.min.js", to: path.resolve(__dirname, "build/js") },
-      { from: "js/semantic.min.js", to: path.resolve(__dirname, "build/js") },
-      { from: "js/filesaver.min.js", to: path.resolve(__dirname, "build/js") },
-      {
-        from: "css/semantic.min.css",
-        to: path.resolve(__dirname, "build/css"),
-      },
-      { from: "css/themes/", to: path.resolve(__dirname, "build/css/themes") },
-      { from: "img/trash-icon.png", to: path.resolve(__dirname, "build/img") },
-      { from: "img/empty.svg", to: path.resolve(__dirname, "build/img") },
-      { from: "img/new_line.svg", to: path.resolve(__dirname, "build/img") },
-      { from: "img/no_new_line.svg", to: path.resolve(__dirname, "build/img") },
-      {
-        from: "js/jquery.json-editor.min.js",
-        to: path.resolve(__dirname, "build/js"),
-      },
-      {
-        from: "node_modules/codemirror/lib/codemirror.css",
-        to: path.resolve(__dirname, "build/css"),
-      },
-      {
-        from: "node_modules/codemirror/addon/hint/show-hint.css",
-        to: path.resolve(__dirname, "build/css"),
-      },
-      {
-        from: "node_modules/codemirror/theme/ttcn.css",
-        to: path.resolve(__dirname, "build/css"),
-      },
-      /*{from:'index.html', to:path.resolve(__dirname, 'build')},
+    new CopyPlugin({
+      patterns: [
+        {
+          from: "js/iassign-integration-functions.js",
+          to: path.resolve(__dirname, "build/js"),
+        },
+        {
+          from: "css/ivprog-visual-1.0.css",
+          to: path.resolve(__dirname, "build/css"),
+        },
+        {
+          from: "css/ivprog-term.css",
+          to: path.resolve(__dirname, "build/css"),
+        },
+        {
+          from: "css/ivprog-assessment.css",
+          to: path.resolve(__dirname, "build/css"),
+        },
+        {
+          from: "css/ivprog-editor.css",
+          to: path.resolve(__dirname, "build/css"),
+        },
+        { from: "css/roboto.css", to: path.resolve(__dirname, "build/css") },
+        { from: "css/fonts/", to: path.resolve(__dirname, "build/css/fonts") },
+        { from: "js/Sortable.js", to: path.resolve(__dirname, "build/js") },
+        { from: "js/jquery.min.js", to: path.resolve(__dirname, "build/js") },
+        {
+          from: "js/jquery-ui.min.js",
+          to: path.resolve(__dirname, "build/js"),
+        },
+        { from: "js/semantic.min.js", to: path.resolve(__dirname, "build/js") },
+        {
+          from: "js/filesaver.min.js",
+          to: path.resolve(__dirname, "build/js"),
+        },
+        {
+          from: "css/semantic.min.css",
+          to: path.resolve(__dirname, "build/css"),
+        },
+        {
+          from: "css/themes/",
+          to: path.resolve(__dirname, "build/css/themes"),
+        },
+        {
+          from: "img/trash-icon.png",
+          to: path.resolve(__dirname, "build/img"),
+        },
+        { from: "img/empty.svg", to: path.resolve(__dirname, "build/img") },
+        { from: "img/new_line.svg", to: path.resolve(__dirname, "build/img") },
+        {
+          from: "img/no_new_line.svg",
+          to: path.resolve(__dirname, "build/img"),
+        },
+        {
+          from: "js/jquery.json-editor.min.js",
+          to: path.resolve(__dirname, "build/js"),
+        },
+        {
+          from: "node_modules/codemirror/lib/codemirror.css",
+          to: path.resolve(__dirname, "build/css"),
+        },
+        {
+          from: "node_modules/codemirror/addon/hint/show-hint.css",
+          to: path.resolve(__dirname, "build/css"),
+        },
+        {
+          from: "node_modules/codemirror/theme/ttcn.css",
+          to: path.resolve(__dirname, "build/css"),
+        },
+        /*{from:'index.html', to:path.resolve(__dirname, 'build')},
         {from:'runner.html', to:path.resolve(__dirname, 'build')},*/
-    ]),
+      ],
+    }),
   ],
   optimization: {
     splitChunks: {

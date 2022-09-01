@@ -1,11 +1,10 @@
 import { IType } from "./itype";
 
 export class Type implements IType {
-
   public value: string;
   public ord: number;
 
-  constructor(value: string, ord: number) {
+  constructor (value: string, ord: number) {
     this.value = value;
     this.ord = ord;
   }

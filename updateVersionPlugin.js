@@ -12,7 +12,7 @@ function writeVersionFile () {
 function UpdateVersionPlugin () { }
 
 UpdateVersionPlugin.prototype.apply  = function (compiler) {
-  compiler.hooks.beforeCompile.tap("UpdateVersionPlugin", function() {
+  compiler.hooks.beforeCompile.tap("UpdateVersionPlugin", function () {
     writeVersionFile();
   });
 }

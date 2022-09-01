@@ -23,7 +23,8 @@
       { "argsIgnorePattern": "^_" }
     ],
     "@typescript-eslint/camelcase": "off",
-    "space-before-function-paren": ["error", "always"]
+    "space-before-function-paren": "off",
+    "@typescript-eslint/space-before-function-paren": ["error", "always"]
   },
   "overrides": [
     {
