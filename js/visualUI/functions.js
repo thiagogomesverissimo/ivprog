@@ -1703,7 +1703,7 @@ function uploadFile (evt) {
         if (txt.indexOf("::algorithm::") >= 0 || txt.indexOf("\"test_cases\"") >= 0) {
           //leo/lucas Version with "test-cases": { "version": "x.y",\n "code": ... \n "test_cases":...
           prepareActivityToStudent(txt, true);
-          console.debug("code=" + txt.code):
+          console.debug("code=" + txt.code);
         } else {
           ivprogCore.setPreviousAlgorithm(txt);
           window.renderAlgorithm();
