@@ -183,9 +183,13 @@ export function makeLexer (lexer: I18nLexer): IVProgLexer {
     RKs[key] = value;
     rules[key] = key;
   });
-  RKs["AND_OPERATOR"] = lexer.logicOp.RK_LOGICAL_AND;
-  RKs["OR_OPERATOR"] = lexer.logicOp.RK_LOGICAL_OR;
-  RKs["NOT_OPERATOR"] = lexer.logicOp.RK_LOGICAL_NOT;
+  RKs["RK_LOGICAL_AND"] = lexer.logicOp.RK_LOGICAL_AND;
+  RKs["RK_LOGICAL_OR"] = lexer.logicOp.RK_LOGICAL_OR;
+  RKs["RK_LOGICAL_NOT"] = lexer.logicOp.RK_LOGICAL_NOT;
+
+  rules["RK_LOGICAL_AND"] = "RK_LOGICAL_AND";
+  rules["RK_LOGICAL_OR"] = "RK_LOGICAL_OR";
+  rules["RK_LOGICAL_NOT"] = "RK_LOGICAL_NOT";
 
   const RESERVED_KEYS = moo.keywords(RKs);
 
