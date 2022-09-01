@@ -10,8 +10,8 @@ btn_arithmetic_module,Módulo,Remainder,Resto
 btn_break,Pare,break,break
 btn_case,Caso,Case,Caso
 btn_add_var,Adicionar variável,Add a variable,Add a variable
-btn_drag_and_drop_function,Mover função,Move function,Mover función 
-btn_delete_function,Excluir função,Delete function,Borrar función 
+btn_drag_and_drop_function,Mover função,Move function,Mover función
+btn_delete_function,Excluir função,Delete function,Borrar función
 expression_invalid,Expressão inválida. Verifique a sintáxe antes de continuar.,Invalid expression. Check the syntax before proceeding.,Expresión no válida. Verifique la sintaxis antes de continuar.
 expression_undelcared_variable,Variáveis não declaradas:,Undeclared variables:,Variables no declaradas:
 expression_undeclared_function,Funções não definidas:,Undefined functions:,Funcíon no declaradas:
@@ -36,9 +36,9 @@ new_global,global,global,global
 new_function,nova_funcao,new_function,nueva_función
 matrix,matriz,matrix,matriz
 vector,vetor,vector,vector
-text_lock_expression,Bloquear expressão,Block expression,Expresión de bloque 
-text_unlock_expression,Desbloquear expressão,Unlock expression,Desbloquear expresión 
-text_edit_expression,Editar expressão manualmente,Edit expression manually,Editar expresión manualmente 
+text_lock_expression,Bloquear expressão,Block expression,Expresión de bloque
+text_unlock_expression,Desbloquear expressão,Unlock expression,Desbloquear expresión
+text_edit_expression,Editar expressão manualmente,Edit expression manually,Editar expresión manualmente
 text_edit_expression_confirm,Confirmar edição,Confirm edition,Confirmar edición
 text_edit_expression_cancel,Cancelar edição,Cancel edition,Cancelar edición
 text_add_function,Adicionar uma nova função ao programa,Add a new function to the program,Agregar una nueva función al programa
@@ -157,7 +157,7 @@ assessment-detail-input-label,Entradas,Inputs,Inputs
 assessment-detail-output-label,Saídas,Outputs,Outputs
 assessment-detail-expected-label,Esperava,Expected,Expected
 assessment-detail-generated-label,Gerou,Generated,Generated
-assessment-detail-result-label,Resultado,Result,Result
+assessment-detail-result-label,Correção,Correction,Correction
 assessment-detail-title,Caso de Teste $0,Test Case $0,Test Case $0
 text_teacher_generate_outputs,Gerar saídas,Generate outputs,Generate outputs
 text_teacher_generate_outputs_algorithm,"Antes de gerar as saídas, elabore um algoritmo!",Before generating the outputs you need to create an algorithm,Antes de generar las salidas necesita crear un algoritmo
