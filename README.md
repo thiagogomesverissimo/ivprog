@@ -1,14 +1,12 @@
 # iVProg
 
-Módulo interativo de aprendizagem para o ensino de lógica de programação desenvolvido pelo [LInE](https://usp.br/line)
+Módulo interativo de aprendizagem para o ensino de lógica de programação desenvolvido pelo [LInE](https://www.usp.br/line)
+Free Education, Private Data!
 
 # Downloads
 
 As versões estáveis podem ser baixadas através do seguinte [link](http://200.144.254.107/release/ivprog). O projeto usa uma numeração de versão seguindo a formatação: YYYY-MM-DD_HH-MM-SS.
 
-# Credits
-
-- "Empty" icon by amante de icono, from thenounproject.com
 
 # Desenvolvimento
 
@@ -23,3 +21,5 @@ npm run start
 
 Após a execução desses comandos, você poderá acessar o localhost na porta 8080 para acessar a sua versão local do iVProg.
 Existem também o comando _npm run watch_ para compilar os arquivos enquanto você faz modificações no código
+
+If you have Apache, go to the source code run "npm run build" and copy the content of directory "build/" to your "localhost/ivprog/".
