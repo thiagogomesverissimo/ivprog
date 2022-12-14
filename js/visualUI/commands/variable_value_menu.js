@@ -1,3 +1,6 @@
+// iVProg - www.usp.br/line/ivprog
+// LInE - Free Education, Private Data
+
 import * as Models from "../ivprog_elements";
 import { LocalizedStrings } from "../../services/localizedStringsService";
 import * as AttribuitionsManagement from "./attribution";
@@ -11,47 +14,25 @@ export const VAR_OR_VALUE_TYPES = Object.freeze({
   variable_and_value_opt: 5,
   value_and_function: 6,
   all: 7,
-});
+  });
 
-export function renderMenu (
-  command,
-  ref_object,
-  dom_object,
-  function_obj,
-  size_field = 2,
-  expression_element
-) {
-
-  // Verificar se o objeto atual trata-se de uma chamada de função e conferir se possui a quantidade correta de parâmetros
-  // Caso não possua, tem que adicionar as variáveis que servirão de parâmetros:
+export function renderMenu (command, ref_object, dom_object, function_obj, size_field = 2, expression_element) {
+  // Verificar se o objeto atual trata-se de uma chamada de funcao e conferir se possui a quantidade correta de parametros
+  // Caso nao possua, tem que adicionar as variaveis que servirao de parametros:
   if (ref_object.function_called) {
     if (ref_object.function_called.parameters_list) {
-      while (
-        ref_object.function_called.parameters_list.length !=
-        ref_object.parameters_list.length
-      ) {
-        if (
-          ref_object.parameters_list.length >
-          ref_object.function_called.parameters_list.length
-        ) {
+      while (ref_object.function_called.parameters_list.length != ref_object.parameters_list.length) {
+        if (ref_object.parameters_list.length > ref_object.function_called.parameters_list.length) {
           ref_object.parameters_list.pop();
         } else {
-          ref_object.parameters_list.push(
-            new Models.VariableValueMenu(
-              VAR_OR_VALUE_TYPES.all,
-              null,
-              null,
-              null,
-              true
-            )
-          );
+          ref_object.parameters_list.push(new Models.VariableValueMenu(VAR_OR_VALUE_TYPES.all, null, null, null, true));
+          }
         }
       }
     }
-  }
 
-  // Verificar agora, quando trata-se de chamada de função, se a passagem de parâmetro é
-  // por referência ou por cópia:
+  // Verificar agora, quando trata-se de chamada de funcao, se a passagem de parametro e'
+  // por referencia ou por copia:
   var index_references = [];
   if (ref_object.function_called) {
     if (ref_object.function_called.parameters_list) {
@@ -64,7 +45,7 @@ export function renderMenu (
             ref_object.parameters_list[i].column.reference_parent = true
           if (ref_object.parameters_list[i].row)
             ref_object.parameters_list[i].row.reference_parent = true
-        }
+          }
         else {
           ref_object.parameters_list[i].reference = false;
           ref_object.parameters_list[i].variable_and_value = VAR_OR_VALUE_TYPES.all;
@@ -72,28 +53,24 @@ export function renderMenu (
             ref_object.parameters_list[i].column.reference_parent = false
           if (ref_object.parameters_list[i].row)
             ref_object.parameters_list[i].row.reference_parent = false
-        }
+          }
 
         ref_object.parameters_list[i].reference_dimensions = ref_object.function_called.parameters_list[i].dimensions
-      } 
+        } 
+      }
     }
-  }
 
-  let menu_var_or_value =
-    '<div class="ui dropdown menu_var_or_value_dom" data-varmenu="true"><div class="text"></div><i class="dropdown icon"></i><div class="menu">';
+  let menu_var_or_value = '<div class="ui dropdown menu_var_or_value_dom" data-varmenu="true"><div class="text"></div><i class="dropdown icon"></i><div class="menu">';
 
   if (ref_object.variable_and_value == VAR_OR_VALUE_TYPES.only_variable) {
-    menu_var_or_value =
-      '<div class="ui dropdown menu_var_or_value_dom" data-varmenu="true"><div class="text"></div><i class="dropdown icon"></i><div class="menu menu_only_vars">';
+    menu_var_or_value = '<div class="ui dropdown menu_var_or_value_dom" data-varmenu="true"><div class="text"></div><i class="dropdown icon"></i><div class="menu menu_only_vars">';
     menu_var_or_value += "</div>";
-  }
+    }
 
-  if (
-    ref_object.variable_and_value == VAR_OR_VALUE_TYPES.variable_and_function ||
-    ref_object.variable_and_value ==
+  if (ref_object.variable_and_value == VAR_OR_VALUE_TYPES.variable_and_function ||
+      ref_object.variable_and_value ==
       VAR_OR_VALUE_TYPES.variable_and_value_opt ||
-    ref_object.variable_and_value == VAR_OR_VALUE_TYPES.all
-  ) {
+      ref_object.variable_and_value == VAR_OR_VALUE_TYPES.all) {
     menu_var_or_value +=
       '<div class="item" data-option="' +
       VAR_OR_VALUE_TYPES.only_variable +
@@ -101,40 +78,34 @@ export function renderMenu (
       LocalizedStrings.getUI("variable");
     menu_var_or_value += '<div class="menu menu_only_vars">';
     menu_var_or_value += "</div></div>";
-  }
+    }
 
   if (ref_object.variable_and_value == VAR_OR_VALUE_TYPES.only_value) {
     menu_var_or_value =
       '<input type="text" class="width-dynamic" size="' +
       size_field +
       '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />';
-  }
+    }
 
-  if (
-    ref_object.variable_and_value ==
-      VAR_OR_VALUE_TYPES.variable_and_value_opt ||
-    ref_object.variable_and_value == VAR_OR_VALUE_TYPES.value_and_function ||
-    ref_object.variable_and_value == VAR_OR_VALUE_TYPES.all
-  ) {
+  if (ref_object.variable_and_value ==VAR_OR_VALUE_TYPES.variable_and_value_opt ||
+      ref_object.variable_and_value == VAR_OR_VALUE_TYPES.value_and_function ||
+      ref_object.variable_and_value == VAR_OR_VALUE_TYPES.all) {
     menu_var_or_value +=
       '<div class="item" data-option="' +
       VAR_OR_VALUE_TYPES.only_value +
       '">' +
       LocalizedStrings.getUI("text_value") +
       "</div>";
-  }
+    }
 
   if (ref_object.variable_and_value == VAR_OR_VALUE_TYPES.only_function) {
-    menu_var_or_value =
-      '<div class="ui dropdown menu_var_or_value_dom" data-varmenu="true"><div class="text"></div><i class="dropdown icon"></i><div class="menu menu_only_functions">';
+    menu_var_or_value = '<div class="ui dropdown menu_var_or_value_dom" data-varmenu="true"><div class="text"></div><i class="dropdown icon"></i><div class="menu menu_only_functions">';
     menu_var_or_value += "</div>";
-  }
+    }
 
-  if (
-    ref_object.variable_and_value == VAR_OR_VALUE_TYPES.variable_and_function ||
-    ref_object.variable_and_value == VAR_OR_VALUE_TYPES.value_and_function ||
-    ref_object.variable_and_value == VAR_OR_VALUE_TYPES.all
-  ) {
+  if (ref_object.variable_and_value == VAR_OR_VALUE_TYPES.variable_and_function ||
+      ref_object.variable_and_value == VAR_OR_VALUE_TYPES.value_and_function ||
+      ref_object.variable_and_value == VAR_OR_VALUE_TYPES.all) {
     menu_var_or_value +=
       '<div class="item" data-option="' +
       VAR_OR_VALUE_TYPES.only_function +
@@ -143,15 +114,15 @@ export function renderMenu (
     menu_var_or_value += '<div class="menu menu_only_functions">';
     menu_var_or_value += "</div></div>";
 
-    /*          if (command.type == Models.COMMAND_TYPES.attribution) {
-                        menu_var_or_value += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
-                        menu_var_or_value += '<div class="menu">';
-                        menu_var_or_value += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
-                        menu_var_or_value += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
-                        menu_var_or_value += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
-                        menu_var_or_value += '</div></div>';
-                }*/
-  }
+    /*if (command.type == Models.COMMAND_TYPES.attribution) {
+      menu_var_or_value += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
+      menu_var_or_value += '<div class="menu">';
+      menu_var_or_value += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
+      menu_var_or_value += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
+      menu_var_or_value += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
+      menu_var_or_value += '</div></div>';
+      }*/
+    }
 
   menu_var_or_value += "</div></div>";
 
@@ -161,87 +132,44 @@ export function renderMenu (
     var input_field = $(this);
     var inputWidth = input_field.textWidth()+10;
     inputWidth = inputWidth<50?50:inputWidth;
-      input_field.css({
-          width: inputWidth
-      })
-  }).trigger('input');
+    input_field.css({width: inputWidth})
+    }).trigger('input');
 
   dom_object.append(menu_var_or_value);
 
   ref_object.dom_object = menu_var_or_value;
 
-  addHandlers(
-    command,
-    ref_object,
-    dom_object,
-    menu_var_or_value,
-    function_obj,
-    expression_element
-  );
+  addHandlers(command,   ref_object,   dom_object,   menu_var_or_value,   function_obj,   expression_element);
 
-  addVariablesToMenu(
-    function_obj,
-    menu_var_or_value,
-    ref_object,
-    expression_element
-  );
+  addVariablesToMenu(function_obj,   menu_var_or_value,   ref_object,   expression_element);
 
-  addFunctionsToMenu(
-    function_obj,
-    menu_var_or_value,
-    ref_object,
-    expression_element
-  );
+  addFunctionsToMenu(function_obj,   menu_var_or_value,   ref_object,   expression_element);
 
-  addIVProgFunctionsToMenu(
-    function_obj,
-    menu_var_or_value,
-    ref_object,
-    expression_element
-  );
+  addIVProgFunctionsToMenu(function_obj,   menu_var_or_value,   ref_object,   expression_element);
 
-  if (ref_object.content || ref_object.function_called) {
-    if (ref_object.content) {
-      // Verificar se a variável ainda existe:
+  //D console.log("./ivprog/js/visualUI/commands/variable_value_menu.js: renderMenu(.): ref_object.content=" + ref_object.content);
+  //leo ATTENTION: if constant with value 0 does not pass in "if ((ref_object.content)"
+  if (ref_object.content || ref_object.content==0 || ref_object.function_called) {
+    if (ref_object.content || ref_object.content==0) { //leo
+      // Verificar se a variavel ainda existe:
       const variable_fun = isVarInProgram(ref_object.content, function_obj);
       if (variable_fun) {
         ref_object.content = variable_fun;
-        renderPreviousContent(
-          function_obj,
-          menu_var_or_value,
-          ref_object,
-          dom_object,
-          command,
-          expression_element
-        );
+        renderPreviousContent(function_obj, menu_var_or_value, ref_object, dom_object, command, expression_element);
       } else {
-        if (ref_object.content && ref_object.content.type) {
+        if ((ref_object.content || ref_object.content==0) && ref_object.content.type) { //leo
           ref_object.content = null;
           appendSelectText(ref_object, menu_var_or_value);
         } else {
-          renderPreviousContent(
-            function_obj,
-            menu_var_or_value,
-            ref_object,
-            dom_object,
-            command,
-            expression_element
-          );
+          renderPreviousContent(function_obj, menu_var_or_value, ref_object, dom_object, command, expression_element);
         }
       }
     } else if (ref_object.function_called) {
-      // Verificar se a função ainda existe:
+      // Verificar se a funcao ainda existe:
       const ret_function = isFunctionInProgram(ref_object.function_called);
       if (ret_function) {
         ref_object.function_called = ret_function;
-        renderPreviousContent(
-          function_obj,
-          menu_var_or_value,
-          ref_object,
-          dom_object,
-          command,
-          expression_element
-        );
+        renderPreviousContent(function_obj, menu_var_or_value, ref_object, dom_object, command, expression_element);
       } else {
         ref_object.content = null;
         ref_object.row = null;
@@ -249,45 +177,33 @@ export function renderMenu (
         delete ref_object.function_called;
         delete ref_object.parameters_list;
         appendSelectText(ref_object, menu_var_or_value);
+        }
       }
-    }
-  } else {
+    } // if (ref_object.content || ref_object.content==0)
+  else {
     appendSelectText(ref_object, menu_var_or_value);
+    }
   }
-}
+
 
 function appendSelectText (ref_object, menu_var_or_value) {
-  // if (ref_object.reference_parent) {
-  //   menu_var_or_value
-  //       .find(".text")
-  //       .append("<i>Opcional</i>");
-  //   return;
-  // }
+  // if (ref_object.reference_parent) { menu_var_or_value.find(".text").append("<i>Opcional</i>"); return; }
   switch (ref_object.variable_and_value) {
     case VAR_OR_VALUE_TYPES.only_variable:
-      menu_var_or_value
-        .find(".text")
-        .append("<i>" + LocalizedStrings.getUI("var_menu_select_var") + "</i>");
+      menu_var_or_value.find(".text").append("<i>" + LocalizedStrings.getUI("var_menu_select_var") + "</i>");
       break;
     case VAR_OR_VALUE_TYPES.all:
-      menu_var_or_value
-        .find(".text")
-        .append("<i>" + LocalizedStrings.getUI("var_menu_select_all") + "</i>");
+      menu_var_or_value.find(".text").append("<i>" + LocalizedStrings.getUI("var_menu_select_all") + "</i>");
       break;
     case VAR_OR_VALUE_TYPES.variable_and_function:
-      menu_var_or_value
-        .find(".text")
-        .append("<i>" + LocalizedStrings.getUI("var_menu_select_all") + "</i>");
+      menu_var_or_value.find(".text").append("<i>" + LocalizedStrings.getUI("var_menu_select_all") + "</i>");
       break;
     case VAR_OR_VALUE_TYPES.only_function:
-      menu_var_or_value
-        .find(".text")
-        .append(
-          "<i>" + LocalizedStrings.getUI("var_menu_select_function") + "</i>"
-        );
+      menu_var_or_value.find(".text").append("<i>" + LocalizedStrings.getUI("var_menu_select_function") + "</i>");
       break;
-  }
-}
+    }
+  } // function appendSelectText(ref_object, menu_var_or_value)
+
 
 function isFunctionInProgram (function_called_obj) {
   if (function_called_obj.name) {
@@ -295,26 +211,25 @@ function isFunctionInProgram (function_called_obj) {
       for (var i = 0; i < window.program_obj.functions.length; i++) {
         if (window.program_obj.functions[i] == function_called_obj) {
           return window.program_obj.functions[i];
+          }
         }
-      }
       for (var i = 0; i < window.program_obj.functions.length; i++) {
         if (window.program_obj.functions[i].name == function_called_obj.name) {
           return window.program_obj.functions[i];
+          }
+        }
+      }
+  } else if (function_called_obj.identifier) {
+    for (var i = 0; i < window.system_functions.length; i++) {
+      if (window.system_functions[i].identifier == function_called_obj.identifier) {
+        return window.system_functions[i];
         }
       }
     }
-  } else if (function_called_obj.identifier) {
-    for (var i = 0; i < window.system_functions.length; i++) {
-      if (
-        window.system_functions[i].identifier == function_called_obj.identifier
-      ) {
-        return window.system_functions[i];
-      }
-    }
-  }
 
   return null;
-}
+  } // function isFunctionInProgram(function_called_obj)
+
 
 function isVarInProgram (var_obj, function_obj) {
   // Verify in locals:
@@ -362,65 +277,32 @@ function isVarInProgram (var_obj, function_obj) {
       for (var i = 0; i < window.program_obj.globals.length; i++) {
         if (window.program_obj.globals[i].name == var_obj.name) {
           return window.program_obj.globals[i];
+          }
         }
       }
     }
-  }
 
   return null;
-}
+  }
 
-function renderPreviousContent (
-  function_obj,
-  menu_var_or_value,
-  ref_object,
-  dom_object,
-  command,
-  expression_element
-) {
+
+function renderPreviousContent (function_obj, menu_var_or_value, ref_object, dom_object, command, expression_element) {
   if (ref_object.function_called) {
     menu_var_or_value.remove();
-    variableValueMenuCode(
-      command,
-      ref_object,
-      dom_object,
-      function_obj,
-      menu_var_or_value,
-      expression_element
-    );
+    variableValueMenuCode(command, ref_object, dom_object, function_obj, menu_var_or_value, expression_element);
   } else if (ref_object.content.type) {
     menu_var_or_value.remove();
-    variableValueMenuCode(
-      command,
-      ref_object,
-      dom_object,
-      function_obj,
-      menu_var_or_value,
-      expression_element
-    );
+    variableValueMenuCode(command, ref_object, dom_object, function_obj, menu_var_or_value, expression_element);
   } else {
     menu_var_or_value.remove();
-    variableValueMenuCode(
-      command,
-      ref_object,
-      dom_object,
-      function_obj,
-      menu_var_or_value,
-      expression_element
-    );
+    variableValueMenuCode(command, ref_object, dom_object, function_obj, menu_var_or_value, expression_element);
+    }
   }
-}
 
-function variableValueMenuCode (
-  command,
-  variable_obj,
-  dom_object,
-  function_obj,
-  menu_var_or_value,
-  expression_element
-) {
+
+function variableValueMenuCode (command, variable_obj, dom_object, function_obj, menu_var_or_value, expression_element) {
   if (variable_obj.content || variable_obj.function_called) {
-    // Verificar se a variável ainda existe:
+    // Verificar se a variavel ainda existe:
     const var_fun = isVarInProgram(variable_obj.content, function_obj);
 
     if (var_fun) {
@@ -436,23 +318,13 @@ function variableValueMenuCode (
   }
 
   if (variable_obj.content == null && variable_obj.function_called == null) {
-    renderMenu(
-      command,
-      variable_obj,
-      dom_object,
-      function_obj,
-      2,
-      expression_element
-    );
+    renderMenu(command, variable_obj, dom_object, function_obj, 2, expression_element);
     return;
-  }
+    }
 
   const ret = "";
   if (variable_obj.function_called) {
-    if (
-      variable_obj.function_called.parameters_list == null ||
-      variable_obj.function_called.length == 0
-    ) {
+    if (variable_obj.function_called.parameters_list == null || variable_obj.function_called.length == 0) {
       menu_var_or_value.find(".text").text(" ");
       dom_object.find(".menu_var_or_value_dom").remove();
 
@@ -466,12 +338,9 @@ function variableValueMenuCode (
       } else {
         parameters_menu =
           '<div class="parameters_function_called"> <i>' +
-          LocalizedStrings.translateInternalFunction(
-            variable_obj.function_called.identifier,
-            variable_obj.function_called.category
-          ) +
+          LocalizedStrings.translateInternalFunction(variable_obj.function_called.identifier, variable_obj.function_called.category) +
           "</i> <span> ( </span>";
-      }
+        }
 
       parameters_menu += "<span> ) </span></div>";
 
@@ -479,21 +348,17 @@ function variableValueMenuCode (
 
       dom_object.append(parameters_menu);
 
-      var context_menu =
-        '<div class="ui dropdown context_menu_clear"><div class="text"></div><i class="dropdown icon"></i><div class="menu">';
-      context_menu +=
-        '<div class="item" data-clear="true">' +
-        LocalizedStrings.getUI("btn_clear") +
-        "</div>";
+      var context_menu = '<div class="ui dropdown context_menu_clear"><div class="text"></div><i class="dropdown icon"></i><div class="menu">';
+      context_menu += '<div class="item" data-clear="true">' + LocalizedStrings.getUI("btn_clear") + "</div>"; // Clear
 
       /*if (command.type == Models.COMMAND_TYPES.attribution) {
-                                context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
-                                context_menu += '<div class="menu">';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
-                                context_menu += '</div></div>';
-                        }*/
+        context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
+        context_menu += '<div class="menu">';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
+        context_menu += '</div></div>';
+	}*/
 
       context_menu += "</div></div>";
 
@@ -512,27 +377,12 @@ function variableValueMenuCode (
             delete variable_obj.function_called;
             delete variable_obj.parameters_list;
 
-            renderMenu(
-              command,
-              variable_obj,
-              dom_object,
-              function_obj,
-              2,
-              expression_element
-            );
-          }
+            renderMenu(command, variable_obj, dom_object, function_obj, 2, expression_element);
+            }
 
           if ($selectedItem.data("exp")) {
-            AttribuitionsManagement.manageExpressionElements(
-              command,
-              variable_obj,
-              dom_object,
-              menu_var_or_value,
-              function_obj,
-              $selectedItem,
-              expression_element
-            );
-          }
+            AttribuitionsManagement.manageExpressionElements(command, variable_obj, dom_object, menu_var_or_value, function_obj, $selectedItem, expression_element);
+            }
         },
         selectOnKeydown: false,
       });
@@ -550,20 +400,12 @@ function variableValueMenuCode (
       } else {
         parameters_menu =
           '<div class="parameters_function_called"> <i>' +
-          LocalizedStrings.translateInternalFunction(
-            variable_obj.function_called.identifier,
-            variable_obj.function_called.category
-          ) +
+          LocalizedStrings.translateInternalFunction(variable_obj.function_called.identifier, variable_obj.function_called.category) +
           "</i> <span> ( </span>";
       }
 
-      for (
-        let j = 0;
-        j < variable_obj.function_called.parameters_list.length;
-        j++
-      ) {
-        parameters_menu +=
-          '<div class="render_style_param parameter_' + j + '"></div>';
+      for (let j = 0; j < variable_obj.function_called.parameters_list.length; j++) {
+        parameters_menu += '<div class="render_style_param parameter_' + j + '"></div>';
         if (j + 1 != variable_obj.function_called.parameters_list.length) {
           parameters_menu += " , ";
         }
@@ -574,20 +416,9 @@ function variableValueMenuCode (
 
       dom_object.append(parameters_menu);
 
-      for (
-        let j = 0;
-        j < variable_obj.function_called.parameters_list.length;
-        j++
-      ) {
-        renderMenu(
-          command,
-          variable_obj.parameters_list[j],
-          parameters_menu.find(".parameter_" + j),
-          function_obj,
-          2,
-          expression_element
-        );
-      }
+      for (let j = 0; j < variable_obj.function_called.parameters_list.length; j++) {
+        renderMenu(command, variable_obj.parameters_list[j], parameters_menu.find(".parameter_" + j), function_obj, 2, expression_element);
+        }
 
       let context_menu =
         '<div class="ui dropdown context_menu_clear"><div class="text"></div><i class="dropdown icon"></i><div class="menu">';
@@ -597,13 +428,13 @@ function variableValueMenuCode (
         "</div>";
 
       /*if (command.type == Models.COMMAND_TYPES.attribution) {
-                                context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
-                                context_menu += '<div class="menu">';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
-                                context_menu += '</div></div>';
-                        }*/
+        context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
+        context_menu += '<div class="menu">';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
+        context_menu += '</div></div>';
+	}*/
 
       context_menu += "</div></div>";
 
@@ -622,31 +453,16 @@ function variableValueMenuCode (
             delete variable_obj.function_called;
             delete variable_obj.parameters_list;
 
-            renderMenu(
-              command,
-              variable_obj,
-              dom_object,
-              function_obj,
-              2,
-              expression_element
-            );
-          }
+            renderMenu(command, variable_obj, dom_object, function_obj, 2, expression_element);
+            }
 
           if ($selectedItem.data("exp")) {
-            AttribuitionsManagement.manageExpressionElements(
-              command,
-              variable_obj,
-              dom_object,
-              menu_var_or_value,
-              function_obj,
-              $selectedItem,
-              expression_element
-            );
-          }
-        },
-        selectOnKeydown: false,
-      });
-    }
+            AttribuitionsManagement.manageExpressionElements(command, variable_obj, dom_object, menu_var_or_value, function_obj, $selectedItem, expression_element);
+            }
+          },
+          selectOnKeydown: false,
+        });
+      }
   } else if (variable_obj.content.type) {
     let variable_render = "";
 
@@ -676,13 +492,13 @@ function variableValueMenuCode (
         "</div>";
 
       /*if (command.type == Models.COMMAND_TYPES.attribution) {
-                                context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
-                                context_menu += '<div class="menu">';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
-                                context_menu += '</div></div>';
-                        }*/
+        context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
+        context_menu += '<div class="menu">';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
+        context_menu += '</div></div>';
+	}*/
 
       context_menu += "</div></div>";
 
@@ -700,53 +516,24 @@ function variableValueMenuCode (
             variable_obj.column = null;
             delete variable_obj.function_called;
             delete variable_obj.parameters_list;
-
-            renderMenu(
-              command,
-              variable_obj,
-              dom_object,
-              function_obj,
-              2,
-              expression_element
-            );
-          }
+            renderMenu(command, variable_obj, dom_object, function_obj, 2, expression_element);
+            }
 
           if ($selectedItem.data("exp")) {
-            AttribuitionsManagement.manageExpressionElements(
-              command,
-              variable_obj,
-              dom_object,
-              menu_var_or_value,
-              function_obj,
-              $selectedItem,
-              expression_element
-            );
-          }
-        },
+            AttribuitionsManagement.manageExpressionElements(command, variable_obj, dom_object, menu_var_or_value, function_obj, $selectedItem, expression_element);
+            }
+          },
         selectOnKeydown: false,
-      });
+        });
 
       if (!variable_obj.column) {
-        var temp = new Models.VariableValueMenu(
-          VAR_OR_VALUE_TYPES.all,
-          null,
-          null,
-          null,
-          true
-        );
+        var temp = new Models.VariableValueMenu(VAR_OR_VALUE_TYPES.all, null, null, null, true);
         if (variable_obj.reference)
           temp.reference_parent = true
         variable_obj.column = temp;
-      }
+        }
 
-      variableValueMenuCode(
-        command,
-        variable_obj.column,
-        $(variable_render.find(".column_container")),
-        function_obj,
-        menu_var_or_value,
-        expression_element
-      );
+      variableValueMenuCode(command, variable_obj.column, $(variable_render.find(".column_container")), function_obj, menu_var_or_value, expression_element);
     } else if (
       variable_obj.content.dimensions == 2 &&
       variable_obj.dimensions != 2
@@ -777,13 +564,13 @@ function variableValueMenuCode (
         "</div>";
 
       /*if (command.type == Models.COMMAND_TYPES.attribution) {
-                                context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
-                                context_menu += '<div class="menu">';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
-                                context_menu += '</div></div>';
-                        }*/
+        context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
+        context_menu += '<div class="menu">';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
+        context_menu += '</div></div>';
+	}*/
 
       context_menu += "</div></div>";
 
@@ -802,14 +589,7 @@ function variableValueMenuCode (
             delete variable_obj.function_called;
             delete variable_obj.parameters_list;
 
-            renderMenu(
-              command,
-              variable_obj,
-              dom_object,
-              function_obj,
-              2,
-              expression_element
-            );
+            renderMenu(command, variable_obj, dom_object, function_obj, 2, expression_element);
           }
 
           if ($selectedItem.data("exp")) {
@@ -897,15 +677,15 @@ function variableValueMenuCode (
         "</div>";
 
       /*if (command.type == Models.COMMAND_TYPES.attribution && !dom_object.hasClass('var_attributed')) {
-                                console.log('dom_object6');
-                                console.log(dom_object);
-                                context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
-                                context_menu += '<div class="menu">';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
-                                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
-                                context_menu += '</div></div>';
-                        }*/
+        console.log('dom_object6');
+        console.log(dom_object);
+        context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
+        context_menu += '<div class="menu">';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
+        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
+        context_menu += '</div></div>';
+	}*/
 
       context_menu += "</div></div>";
 
@@ -925,27 +705,12 @@ function variableValueMenuCode (
             delete variable_obj.function_called;
             delete variable_obj.parameters_list;
 
-            renderMenu(
-              command,
-              variable_obj,
-              dom_object,
-              function_obj,
-              2,
-              expression_element
-            );
-          }
+            renderMenu(command, variable_obj, dom_object, function_obj, 2, expression_element);
+            }
 
           if ($selectedItem.data("exp")) {
-            AttribuitionsManagement.manageExpressionElements(
-              command,
-              variable_obj,
-              dom_object,
-              menu_var_or_value,
-              function_obj,
-              $selectedItem,
-              expression_element
-            );
-          }
+            AttribuitionsManagement.manageExpressionElements(command, variable_obj, dom_object, menu_var_or_value, function_obj, $selectedItem, expression_element);
+            }
         },
         selectOnKeydown: false,
       });
@@ -977,13 +742,13 @@ function variableValueMenuCode (
       "</div>";
 
     /*if (command.type == Models.COMMAND_TYPES.attribution) {
-                        context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
-                        context_menu += '<div class="menu">';
-                        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
-                        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
-                        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
-                        context_menu += '</div></div>';
-                }*/
+      context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
+      context_menu += '<div class="menu">';
+      context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
+      context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
+      context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
+      context_menu += '</div></div>';
+      }*/
 
     context_menu += "</div></div>";
 
@@ -1009,15 +774,8 @@ function variableValueMenuCode (
           dom_object.find(".context_menu_clear").remove();
           dom_object.find(".width-dynamic-minus").remove();
 
-          renderMenu(
-            command,
-            variable_obj,
-            dom_object,
-            function_obj,
-            2,
-            expression_element
-          );
-        }
+          renderMenu(command, variable_obj, dom_object, function_obj, 2, expression_element);
+          }
 
         if ($selectedItem.data("exp")) {
           AttribuitionsManagement.manageExpressionElements(
@@ -1091,11 +849,7 @@ function addIVProgFunctionsToMenu (
     const t = $('<div class="item"></div>');
     t.data("function_reference", window.system_functions[i]);
     t.data("option", VAR_OR_VALUE_TYPES.only_function);
-    t.text(
-      LocalizedStrings.translateInternalFunction(
-        window.system_functions[i].identifier
-      )
-    );
+    t.text(LocalizedStrings.translateInternalFunction(window.system_functions[i].identifier));
 
     switch (window.system_functions[i].category) {
       case Models.SYSTEM_FUNCTIONS_CATEGORIES.math:
@@ -1366,20 +1120,16 @@ function openInputToFunction (
     } else {
       parameters_menu =
         '<div class="parameters_function_called"> <i>' +
-        LocalizedStrings.translateInternalFunction(
-          function_selected.identifier,
-          function_selected.category
-        ) +
-        "</i> <span> ( </span>";
-    }
+        LocalizedStrings.translateInternalFunction(function_selected.identifier, function_selected.category) +
+        "</i> <span> ( </span>\n";
+      }
     for (var j = 0; j < function_selected.parameters_list.length; j++) {
-      parameters_menu +=
-        '<div class="render_style_param parameter_' + j + '"></div>';
+      parameters_menu += '<div class="render_style_param parameter_' + j + '"></div>';
       if (j + 1 != function_selected.parameters_list.length) {
         parameters_menu += " , ";
-      }
+        }
     }
-    parameters_menu += "<span> ) </span></div>";
+    parameters_menu += "<span> ) </span></div>\n";
 
     parameters_menu = $(parameters_menu);
 
@@ -1388,23 +1138,10 @@ function openInputToFunction (
     for (var j = 0; j < function_selected.parameters_list.length; j++) {
       var temp;
       if (function_selected.parameters_list[j].dimensions > 0) {
-        temp = new Models.VariableValueMenu(
-          VAR_OR_VALUE_TYPES.variable_and_function,
-          null,
-          null,
-          null,
-          true,
-          function_selected.parameters_list[j].dimensions
-        );
+        temp = new Models.VariableValueMenu(VAR_OR_VALUE_TYPES.variable_and_function, null, null, null, true, function_selected.parameters_list[j].dimensions);
       } else {
-        temp = new Models.VariableValueMenu(
-          VAR_OR_VALUE_TYPES.all,
-          null,
-          null,
-          null,
-          true
-        );
-      }
+        temp = new Models.VariableValueMenu(VAR_OR_VALUE_TYPES.all, null, null, null, true);
+        }
 
       if (function_selected.parameters_list[j].reference == true) {
         temp.reference = true;
@@ -1412,37 +1149,29 @@ function openInputToFunction (
       } else {
         temp.reference = false;
         temp.variable_and_value = VAR_OR_VALUE_TYPES.all;
-      }
+        }
       temp.reference_dimensions = function_selected.parameters_list[j].dimensions
       
       ref_object.parameters_list.push(temp);
-      renderMenu(
-        command,
-        temp,
-        parameters_menu.find(".parameter_" + j),
-        function_obj,
-        2,
-        expression_element
-      );
+      renderMenu(command, temp, parameters_menu.find(".parameter_" + j), function_obj, 2, expression_element);
     }
 
-    var context_menu =
-      '<div class="ui dropdown context_menu_clear"><div class="text"></div><i class="dropdown icon"></i><div class="menu">';
+    var context_menu = '<div class="ui dropdown context_menu_clear"><div class="text"></div><i class="dropdown icon"></i><div class="menu">';
     context_menu +=
       '<div class="item" data-clear="true">' +
       LocalizedStrings.getUI("btn_clear") +
       "</div>";
 
     /*if (command.type == Models.COMMAND_TYPES.attribution) {
-                        context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
-                        context_menu += '<div class="menu">';
-                        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
-                        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
-                        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
-                        context_menu += '</div></div>';
-                }*/
+      context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
+      context_menu += '<div class="menu">';
+      context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
+      context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
+      context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
+      context_menu += '</div></div>';
+      }*/
 
-    context_menu += "</div></div>";
+    context_menu += "</div></div>\n";
 
     context_menu = $(context_menu);
 
@@ -1459,26 +1188,11 @@ function openInputToFunction (
           delete ref_object.function_called;
           delete ref_object.parameters_list;
 
-          renderMenu(
-            command,
-            ref_object,
-            dom_object,
-            function_obj,
-            2,
-            expression_element
-          );
-        }
+          renderMenu(command, ref_object, dom_object, function_obj, 2, expression_element);
+          }
 
         if ($selectedItem.data("exp")) {
-          AttribuitionsManagement.manageExpressionElements(
-            command,
-            ref_object,
-            dom_object,
-            menu_var_or_value,
-            function_obj,
-            $selectedItem,
-            expression_element
-          );
+          AttribuitionsManagement.manageExpressionElements(command, ref_object, dom_object, menu_var_or_value, function_obj, $selectedItem, expression_element);
         }
       },
       selectOnKeydown: false,
@@ -1497,10 +1211,7 @@ function openInputToFunction (
     } else {
       parameters_menu =
         '<div class="parameters_function_called"> <i>' +
-        LocalizedStrings.translateInternalFunction(
-          function_selected.identifier,
-          function_selected.category
-        ) +
+        LocalizedStrings.translateInternalFunction(function_selected.identifier, function_selected.category) +
         "</i> <span> ( </span>";
     }
 
@@ -1510,21 +1221,20 @@ function openInputToFunction (
 
     dom_object.append(parameters_menu);
 
-    var context_menu =
-      '<div class="ui dropdown context_menu_clear"><div class="text"></div><i class="dropdown icon"></i><div class="menu">';
+    var context_menu = '<div class="ui dropdown context_menu_clear"><div class="text"></div><i class="dropdown icon"></i><div class="menu">';
     context_menu +=
       '<div class="item" data-clear="true">' +
       LocalizedStrings.getUI("btn_clear") +
       "</div>";
 
     /*if (command.type == Models.COMMAND_TYPES.attribution) {
-                        context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
-                        context_menu += '<div class="menu">';
-                        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
-                        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
-                        context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
-                        context_menu += '</div></div>';
-                }*/
+      context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
+      context_menu += '<div class="menu">';
+      context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
+      context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
+      context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
+      context_menu += '</div></div>';
+      }*/
 
     context_menu += "</div></div>";
 
@@ -1543,46 +1253,23 @@ function openInputToFunction (
           delete ref_object.function_called;
           delete ref_object.parameters_list;
 
-          renderMenu(
-            command,
-            ref_object,
-            dom_object,
-            function_obj,
-            2,
-            expression_element
-          );
-        }
+          renderMenu(command, ref_object, dom_object, function_obj, 2, expression_element);
+          }
 
         if ($selectedItem.data("exp")) {
-          AttribuitionsManagement.manageExpressionElements(
-            command,
-            ref_object,
-            dom_object,
-            menu_var_or_value,
-            function_obj,
-            $selectedItem,
-            expression_element
-          );
-        }
-      },
+          AttribuitionsManagement.manageExpressionElements(command, ref_object, dom_object, menu_var_or_value, function_obj, $selectedItem, expression_element);
+          }
+        },
       selectOnKeydown: false,
-    });
-  }
+      });
+    }
 
   /*if (command.type == Models.COMMAND_TYPES.attribution) {
-                AttribuitionsManagement.renderMenuOperations(command, ref_object, dom_object, menu_var_or_value, function_obj);
-        }*/
-}
+      AttribuitionsManagement.renderMenuOperations(command, ref_object, dom_object, menu_var_or_value, function_obj);
+      }*/
+  }
 
-function openInputToVariable (
-  command,
-  ref_object,
-  dom_object,
-  menu_var_or_value,
-  function_obj,
-  variable_selected,
-  expression_element
-) {
+function openInputToVariable (command, ref_object, dom_object, menu_var_or_value, function_obj, variable_selected, expression_element) {
   ref_object.content = variable_selected;
 
   menu_var_or_value.find(".text").text(" ");
@@ -1593,111 +1280,63 @@ function openInputToVariable (
     variable_selected.name +
     "</span>";
 
-  if (variable_selected.dimensions == 1 && ref_object.dimensions != 1) {
-    
-    variable_render +=
-      ' <span>[ </span> <div class="column_container"></div> <span> ]</span>';
-  }
+  if (variable_selected.dimensions == 1 && ref_object.dimensions != 1) {    
+    variable_render += ' <span>[ </span> <div class="column_container"></div> <span> ]</span>';
+    }
   if (variable_selected.dimensions == 2 && ref_object.dimensions != 2) {
-    variable_render +=
-      ' <span>[ </span> <div class="row_container"></div> <span> ]</span> ';
-    
-    variable_render +=
-      ' <span>[ </span> <div class="column_container"></div> <span> ]</span>';
-    
-  }
+    variable_render += ' <span>[ </span> <div class="row_container"></div> <span> ]</span> ';
+    variable_render += ' <span>[ </span> <div class="column_container"></div> <span> ]</span>';
+    }
 
   variable_render += "</div>";
-
   variable_render = $(variable_render);
-
   dom_object.append(variable_render);
 
   if (variable_selected.dimensions == 1 && ref_object.dimensions != 1) {
-    var temp = new Models.VariableValueMenu(
-      VAR_OR_VALUE_TYPES.all,
-      null,
-      null,
-      null,
-      true
-    );
+    var temp = new Models.VariableValueMenu(VAR_OR_VALUE_TYPES.all, null, null, null, true);
     if (ref_object.reference)
-          temp.reference_parent = true
+      temp.reference_parent = true
 
     ref_object.column = temp
 
-    renderMenu(
-      command,
-      ref_object.column,
-      variable_render.find(".column_container"),
-      function_obj,
-      2,
-      expression_element
-    );
+    renderMenu(command, ref_object.column, variable_render.find(".column_container"), function_obj, 2, expression_element);
   }
   if (variable_selected.dimensions == 2 && ref_object.dimensions != 2) {
-    var temp = new Models.VariableValueMenu(
-      VAR_OR_VALUE_TYPES.all,
-      null,
-      null,
-      null,
-      true
-    );
+    var temp = new Models.VariableValueMenu(VAR_OR_VALUE_TYPES.all, null, null, null, true);
 
     if (ref_object.reference)
-          temp.reference_parent = true
+      temp.reference_parent = true
 
     ref_object.row = temp
 
-    renderMenu(
-      command,
-      ref_object.row,
-      variable_render.find(".row_container"),
-      function_obj,
-      2,
-      expression_element
-    );
+    renderMenu(command, ref_object.row, variable_render.find(".row_container"), function_obj, 2, expression_element);
 
-    var temp = new Models.VariableValueMenu(
-      VAR_OR_VALUE_TYPES.all,
-      null,
-      null,
-      null,
-      true
-    );
+    var temp = new Models.VariableValueMenu(VAR_OR_VALUE_TYPES.all, null, null, null, true);
 
     if (ref_object.reference)
-          temp.reference_parent = true
+      temp.reference_parent = true
 
     ref_object.column = temp
     
-    renderMenu(
-      command,
-      ref_object.column,
-      variable_render.find(".column_container"),
-      function_obj,
-      2,
-      expression_element
-    );
-  }
+    renderMenu(command, ref_object.column, variable_render.find(".column_container"), function_obj, 2, expression_element);
+    }
 
-  let context_menu =
-    '<div class="ui dropdown context_menu_clear"><div class="text"></div><i class="dropdown icon"></i><div class="menu">';
+  let context_menu = '<div class="ui dropdown context_menu_clear"><div class="text"></div><i class="dropdown icon"></i><div class="menu">';
   context_menu +=
     '<div class="item" data-clear="true">' +
     LocalizedStrings.getUI("btn_clear") +
     "</div>";
 
   /*if (command.type == Models.COMMAND_TYPES.attribution && !dom_object.hasClass('var_attributed')) {
-                console.log("dom_object 10: ");
-                console.log(dom_object);
-                context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
-                context_menu += '<div class="menu">';
-                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
-                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
-                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
-                context_menu += '</div></div>';
-        }*/
+    console.log("dom_object 10: ");
+    console.log(dom_object);
+    context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
+    context_menu += '<div class="menu">';
+    context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
+    context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
+    context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
+    context_menu += '</div></div>';
+    }*/
 
   context_menu += "</div></div>";
 
@@ -1717,46 +1356,23 @@ function openInputToVariable (
         delete ref_object.function_called;
         delete ref_object.parameters_list;
 
-        renderMenu(
-          command,
-          ref_object,
-          dom_object,
-          function_obj,
-          2,
-          expression_element
-        );
+        renderMenu(command, ref_object, dom_object, function_obj, 2, expression_element);
       }
 
       if ($selectedItem.data("exp")) {
-        AttribuitionsManagement.manageExpressionElements(
-          command,
-          ref_object,
-          dom_object,
-          menu_var_or_value,
-          function_obj,
-          $selectedItem,
-          expression_element
-        );
-      }
+        AttribuitionsManagement.manageExpressionElements( command, ref_object, dom_object, menu_var_or_value, function_obj, $selectedItem, expression_element);
+        }
 
       if (command.type == Models.COMMAND_TYPES.repeatNtimes) {
-        RepeatNTimesManagement.manageClearExpressionElements(
-          command,
-          ref_object,
-          dom_object,
-          menu_var_or_value,
-          function_obj,
-          $selectedItem,
-          expression_element
-        );
-      }
-    },
+        RepeatNTimesManagement.manageClearExpressionElements( command, ref_object, dom_object, menu_var_or_value, function_obj, $selectedItem, expression_element);
+        }
+      },
     selectOnKeydown: false,
-  });
+    });
 
   /*if (command.type == Models.COMMAND_TYPES.attribution) {
-                AttribuitionsManagement.renderMenuOperations(command, ref_object, dom_object, menu_var_or_value, function_obj, variable_selected);
-        }*/
+      AttribuitionsManagement.renderMenuOperations(command, ref_object, dom_object, menu_var_or_value, function_obj, variable_selected);
+      }*/
 }
 
 function openInputToValue (
@@ -1782,8 +1398,7 @@ function openInputToValue (
     var input_field = $(this);
     var inputWidth = input_field.textWidth()+10;
     inputWidth = inputWidth<50?50:inputWidth;
-      input_field.css({
-          width: inputWidth
+      input_field.css({ width: inputWidth
       })
   }).trigger('input');
 
@@ -1801,13 +1416,13 @@ function openInputToValue (
     "</div>";
 
   /*if (command.type == Models.COMMAND_TYPES.attribution) {
-                context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
-                context_menu += '<div class="menu">';
-                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
-                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
-                context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
-                context_menu += '</div></div>';
-        }*/
+    context_menu += '<div class="item"><i class="dropdown icon"></i>' + LocalizedStrings.getUI('text_change');
+    context_menu += '<div class="menu">';
+    context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.exp_op_exp+'">EXP OP EXP</div>';
+    context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.op_exp+'">OP EXP</div>';
+    context_menu += '<div class="item" data-exp="'+Models.EXPRESSION_ELEMENTS.par_exp_par+'">( EXP )</div>';
+    context_menu += '</div></div>';
+    }*/
 
   context_menu += "</div></div>";
 
@@ -1835,25 +1450,11 @@ function openInputToValue (
         delete ref_object.function_called;
         delete ref_object.parameters_list;
 
-        renderMenu(
-          command,
-          ref_object,
-          dom_object,
-          function_obj,
-          2,
-          expression_element
-        );
-      }
+        renderMenu(command, ref_object, dom_object, function_obj, 2, expression_element);
+        }
 
       if ($selectedItem.data("exp")) {
-        AttribuitionsManagement.manageExpressionElements(
-          command,
-          ref_object,
-          dom_object,
-          menu_var_or_value,
-          function_obj,
-          $selectedItem,
-          expression_element
+        AttribuitionsManagement.manageExpressionElements(command, ref_object, dom_object, menu_var_or_value, function_obj, $selectedItem, expression_element
         );
       }
     },
@@ -1861,15 +1462,7 @@ function openInputToValue (
   });
 
   dom_object.find(".width-dynamic-minus").focusout(function () {
-    /*if (
-      $(this)
-        .val()
-        .trim()
-    ) {
-      ref_object.content = $(this)
-        .val()
-        .trim();
-    }*/
+    //if ($(this).val().trim()) { ref_object.content = $(this).val().trim();}
     ref_object.content = $(this)
         .val();
 
@@ -1884,17 +1477,8 @@ function openInputToValue (
   dom_object.find(".width-dynamic-minus").on("keydown", function (e) {
     const code = e.keyCode || e.which;
     if (code == 13) {
-      /*if (
-        $(this)
-          .val()
-          .trim()
-      ) {
-        ref_object.content = $(this)
-          .val()
-          .trim();
-      }*/
-      ref_object.content = $(this)
-          .val();
+      //if ($(this).val().trim()) { ref_object.content = $(this).val().trim();}
+      ref_object.content = $(this).val();
 
       if (isNaN(ref_object.content)) {
         rendered.html(ref_object.content.split(" ").join("&nbsp;"));
@@ -1917,16 +1501,15 @@ function openInputToValue (
 
   if (command.type == Models.COMMAND_TYPES.comment) {
     /*rendered.parent().on('click', function(e) {
-                        rendered.parent().off();
-                        console.log("TTT14");
-                        rendered.remove();
-                        rendered.empty();
-                        rendered.remove();
-                        dom_object.empty();
-                        dom_object.append('<span class="menu_var_or_value_dom"> </span>');
-
-                        openInputToValue(command, ref_object, dom_object, menu_var_or_value, function_obj, expression_element)
-                });*/
+      rendered.parent().off();
+      console.log("TTT14");
+      rendered.remove();
+      rendered.empty();
+      rendered.remove();
+      dom_object.empty();
+      dom_object.append('<span class="menu_var_or_value_dom"> </span>');
+      openInputToValue(command, ref_object, dom_object, menu_var_or_value, function_obj, expression_element)
+      });*/
   }
 
   rendered.on("click", function (e) {
@@ -1934,31 +1517,19 @@ function openInputToValue (
     rendered.remove();
     dom_object.empty();
     dom_object.append('<span class="menu_var_or_value_dom"> </span>');
-
-    openInputToValue(
-      command,
-      ref_object,
-      dom_object,
-      menu_var_or_value,
-      function_obj,
-      expression_element
-    );
-  });
+    openInputToValue(command, ref_object, dom_object, menu_var_or_value, function_obj, expression_element);
+    });
 
   /*if (command.type == Models.COMMAND_TYPES.attribution) {
-                AttribuitionsManagement.renderMenuOperations(command, ref_object, dom_object, menu_var_or_value, function_obj);
-        }*/
+    AttribuitionsManagement.renderMenuOperations(command, ref_object, dom_object, menu_var_or_value, function_obj);
+    }*/
 }
 
 $.fn.textWidth = function (text, font) {
   if (!$.fn.textWidth.fakeEl)
-    $.fn.textWidth.fakeEl = $("<span>")
-      .hide()
-      .appendTo(document.body);
+    $.fn.textWidth.fakeEl = $("<span>").hide().appendTo(document.body);
 
-  $.fn.textWidth.fakeEl
-    .text(text || this.val() || this.text() || this.attr("placeholder"))
-    .css("font", font || this.css("font"));
+  $.fn.textWidth.fakeEl.text(text || this.val() || this.text() || this.attr("placeholder")).css("font", font || this.css("font"));
 
   return $.fn.textWidth.fakeEl.width();
-};
+  };
