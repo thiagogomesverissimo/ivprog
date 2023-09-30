@@ -960,7 +960,7 @@ function getArithmeticOperators () {
 
 function getLogicOperators () {
   let logic_operators;
-  logic_operators =
+/*   logic_operators =
     '<div class="item" data-type="' +
     Models.EXPRESSION_TYPES.exp_logic +
     '" data-value="' +
@@ -969,8 +969,8 @@ function getLogicOperators () {
     '<div class="item" data-type="' +
     Models.EXPRESSION_TYPES.exp_logic +
     '" data-value="' +
-    Models.LOGIC_COMPARISON.not_equals_to + '">!=</div>';
-  logic_operators +=
+    Models.LOGIC_COMPARISON.not_equals_to + '">!=</div>'; */
+  logic_operators =
     '<div class="item" data-type="' +
     Models.EXPRESSION_TYPES.exp_logic +
     '" data-value="' +
