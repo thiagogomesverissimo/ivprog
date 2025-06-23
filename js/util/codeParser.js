@@ -110,7 +110,7 @@ function printCommandText (code) {
 // @calledby Each parser command as "function parseIfTrue(command,function_obj)": "ifTrueBlock=parseCommands(command.ifTrue,function_obj)" and "ifFalseBlock=parseCommands(command.ifFalse,function_obj)"
 export function parserCodeVisual (code_obj = null) {
   console.log("codeParser.js!parserCodeVisual(.): code_obj has " + printCommandText(code_obj)); // JSON.stringify(code_obj));
-  console.trace();
+  //D console.trace();
   window.conteudo = code_obj
 
   // Globals:
