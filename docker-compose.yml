@@ -1,24 +1,12 @@
-# Ambiente de desenvolvimento local
-#
-#   docker compose up --build
-#   -> http://localhost:8080  (recompila automaticamente ao salvar)
-
 services:
   ivprog:
-    build:
-      context: .
-      target: dev
-    image: ivprog:dev
+    image: node:18
     user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /app
+    command: sh -c "npm install && { npx webpack --watch --mode=development & npx http-server ./build -p 8080 -c-1; }"
     ports:
       - "8080:8080"
     volumes:
       - ./:/app
-      # mantém o node_modules instalado na imagem (não sobrescrito pelo bind mount)
-      - node_modules:/app/node_modules
     environment:
-      # necessário para o webpack --watch perceber mudanças em alguns sistemas
-      WATCHPACK_POLLING: "true"
-
-volumes:
-  node_modules:
+      npm_config_cache: /tmp/.npm
