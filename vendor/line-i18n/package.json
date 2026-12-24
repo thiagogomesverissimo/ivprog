@@ -1,0 +1,9 @@
+{
+  "name": "line-i18n",
+  "version": "1.2.0",
+  "description": "Helper library used along side all LInE projects to enable i18n functionalities",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "author": "Lucas de Souza",
+  "license": "MIT"
+}
