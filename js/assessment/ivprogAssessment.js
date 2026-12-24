@@ -21,7 +21,7 @@ export class IVProgAssessment {
     this.ast_code = ast_code;
     this.testCases = testCases;
     this.domConsole = domConsole;
-    this.old_config = JSON.parse(JSON.stringify(Config));
+    this.old_config = Object.assign({}, Config); // JSON would lose the 'Map' with the activity settings
     Config.setConfig(AssessmentConfig);
   }
 

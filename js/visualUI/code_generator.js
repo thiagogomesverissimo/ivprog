@@ -21,7 +21,12 @@ export function generate () {
   let has_error = false;
 
   for (let i = 0; i < window.program_obj.functions.length; i++) {
-    const n_code = functionsCode(window.program_obj.functions[i]);
+    let n_code = null;
+    try {
+      n_code = functionsCode(window.program_obj.functions[i]);
+    } catch (err) { // incomplete command, already highlighted to the user (Utils.renderErrorMessage)
+      console.error(err.message);
+      }
     if (n_code == null) {
       has_error = true;
       }

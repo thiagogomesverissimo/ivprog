@@ -21,6 +21,7 @@ import * as AlgorithmManagement from './algorithm';
 import * as Utils from './utils';
 import { registerUserEvent, ActionTypes } from "./../services/userLog";
 import VersionInfo from './../../.ima_version.json';
+import PackageInfo from './../../package.json';
 import * as TextEditor from "./text_editor";
 import { isValidIdentifier } from "./../util/utils";
 import { Modes } from '../processor/modes';
@@ -31,7 +32,8 @@ const URLHELP = 'https://www.usp.br/line/ivprog/manual_pt/index.html'; // to be 
 
 var counter_new_functions = 0;
 var counter_new_parameters = 0;
-var ivprog_version = VersionInfo.version;
+var ivprog_version = PackageInfo.version; // release, e.g. 4.4.4
+var ivprog_build = VersionInfo.version; // build date
 
 const globalChangeListeners = [];
 const functionsChangeListeners = [];
@@ -770,7 +772,7 @@ export function initVisualUI () {
   // const mainDiv = $('#visual-main-div');
   // fill mainDiv with functions and globals...
   // renderAlgorithm()...
-  console.log("functions.js!initVisualUI(): VersionInfo.version = " + ivprog_version); //leo
+  console.log("functions.js!initVisualUI(): version = " + ivprog_version + " (" + ivprog_build + ")"); //leo
   domConsole = new DOMConsole("ivprog-term-div");
   domConsole.hide();
   $(document.getElementById("ivprog-term-div")).draggable()
@@ -826,6 +828,7 @@ export function initVisualUI () {
 
     });
   $('.main_title h2').prop('title', LocalizedStrings.getUI('text_ivprog_description'));
+  $('.ivprog_version').text('v' + ivprog_version).prop('title', LocalizedStrings.getUI('text_ivprog_version') + ' ' + ivprog_version + ' (' + ivprog_build + ')');
 
   var time_show = 750;
   $('.visual_coding_button').popup({
@@ -856,7 +859,7 @@ export function initVisualUI () {
     delay: { show: time_show, hide: 0 }
     });
   $('.help_button').popup({
-    content : LocalizedStrings.getUI("tooltip_help") + ' - ' + LocalizedStrings.getUI("text_ivprog_version") + ' ' + ivprog_version,
+    content : LocalizedStrings.getUI("tooltip_help") + ' - ' + LocalizedStrings.getUI("text_ivprog_version") + ' ' + ivprog_version + ' (' + ivprog_build + ')',
     delay: { show: time_show, hide: 0 }
     });
   $('.add_global_button').popup({
@@ -1498,6 +1501,9 @@ function downloadFile () {
   var contentToSend = '{}\n::algorithm::';
 
   contentToSend = generator();
+  if (contentToSend == null) { // incomplete program, already highlighted to the user
+    return;
+    }
 
   var date = new Date();
   var temp = date.toISOString().split('T')[0] + "_" + date.toTimeString().split(' ')[0].replaceAll(':', '-');

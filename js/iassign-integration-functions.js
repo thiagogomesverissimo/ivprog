@@ -63,6 +63,35 @@ function configAuxiliarProgrammingType (form_element) {
   return temp;
   }
 
+// The code being edited: in textual activities it is in the text editor, otherwise in the visual blocks
+function getCurrentCode () {
+  if (settingsProgrammingTypes == "textual") {
+    return ivprogCore.CodeEditor.getCode();
+    }
+  return generator();
+  }
+
+// The code to be registered: an incomplete visual program (e.g. with an empty expression) has no valid equivalent
+// in Portugol, then the blocks are registered (as in the previous format) to not lose the work already done
+function getCodeToSave () {
+  var code = getCurrentCode();
+  if (settingsProgrammingTypes == "textual") {
+    return code;
+    }
+  var parsed = null;
+  try {
+    parsed = code == null ? null : ivprogCore.parseCode(code);
+  } catch (e) {
+    console.log(e);
+    }
+  if (parsed == null) {
+    code = JSON.stringify(window.program_obj, function(key, value) {
+      return key == 'dom_object' ? undefined : value;
+      });
+    }
+  return code;
+  }
+
 // This is one of 2 essencial funcions to any iLM
 // This function allow iAssign to call iLM (here iVProg) to return the student answer
 // It is also used when teacher is finishing the iAssign activity
@@ -77,7 +106,7 @@ function getAnswer () {
   if (iLMparameters.iLM_PARAM_SendAnswer == 'false') {
     // Build the text with the student answer
 
-    objAnswer.code = generator();
+    objAnswer.code = getCodeToSave();
     objAnswer.test_cases = ivprogCore.getTestCases();
     objAnswer.logs = ivprogCore.getLogs();
     try {
@@ -113,7 +142,7 @@ function getAnswer () {
       };
 
     if ($("input[name='include_algo']").is(':checked')) {
-      objAnswer.algorithm = generator();
+      objAnswer.algorithm = getCodeToSave();
       }
 
     return JSON.stringify(objAnswer, null, 4);
@@ -220,6 +249,8 @@ function prepareActivityToEdit (ilm_cont) {
     for (var i = 0; i < testCases.length; i++) { addTestCase(testCases[i]); }
     }
 
+  restoreSettingsForm();
+
   if (content.algorithmInIlm != null) {
     algorithm_in_ilm = content.algorithmInIlm;
     $("input[name='include_algo']").prop('checked', true);
@@ -233,7 +264,29 @@ function prepareActivityToEdit (ilm_cont) {
     }
   }
 
+// Teacher is editing one activity: the form must present the settings already registered
+function restoreSettingsForm () {
+  $('form[name="settings_programming_type"] input[value="' + settingsProgrammingTypes + '"]').prop('checked', true);
+  var forms = {
+    settings_data_types: settingsDataTypes,
+    settings_commands: settingsCommands,
+    settings_functions: settingsFunctions,
+    settings_filter: settingsFilter
+    };
+  Object.keys(forms).forEach(function(form_name) {
+    if (!forms[form_name]) return; // activity without these settings
+    var checked = forms[form_name].map(function(item) { return item.name; });
+    $('form[name="' + form_name + '"] input[type="checkbox"]').each(function() {
+      $(this).prop('checked', checked.indexOf(this.name) >= 0);
+      });
+    });
+  }
+
 function parsePreviousAlgorithm () {
+  if (algorithm_in_ilm.trim().charAt(0) != '{') { // format 1.0: the algorithm is in Portugol
+    ivprogCore.setPreviousAlgorithm(algorithm_in_ilm);
+    return;
+    }
   window.program_obj.functions = JSON.parse(algorithm_in_ilm).functions;
   window.program_obj.globals = JSON.parse(algorithm_in_ilm).globals;
   }
@@ -289,49 +342,18 @@ function includePreviousAlgorithm () {
   }
 
 function prepareActivityToStudent (ilm_cont, ignore_logs = false) {
-  // File version (1.0):
-  try {
-    var jsonObj = JSON.parse(ilm_cont);
-    ivprogCore.prepareActivityToStudentHelperJSON(jsonObj);
-
-    if (ivprogCore.getTestCases()) {
-      //D console.log("iassign-integration-functions.js!prepareActivityToStudent(.): ivprogCore.getTestCases");
-      $('.assessment_button').removeClass('disabled'); // remove 'disable' from evaluation button
-      }
-
-    renderAlgorithm();
-
-    $('.ivprog_visual_panel').removeClass("loading");
-    return;
-  } catch (e) {
-    console.log('iassign-integration-functions.js: try Portugol syntax');
-    console.log(e);
-    console.log(ilm_cont); //D
-
-    // Try the plain Portugol algorithm
-    try {
-      console.log("prepareActivityToStudent(.): try plain language");
-      // var content = ivprogCore.prepareActivityToStudentHelper(ilm_cont, ignore_logs).getOrElse(null);
-      var result = ivprogCore.setPreviousAlgorithm(ilm_cont); // load "code_obj = ivprogCore.parseCode(code)" and "parserCodeVisual(code_obj)"
-      if (result) {
-        //D console.log("s/iassign-integration-functions.js!prepareActivityToStudent(.): ivprogCore.setPreviousAlgorithm " + result);
-        renderAlgorithm();
-        $('.ivprog_visual_panel').removeClass("loading");
-        return;
-        }
-      // otherwise try another format
-    } catch (e) {
-      console.log('iassign-integration-functions.js: not worked Portugal, try previou file format JSON!');
-      }
-    }
-
-  // Previous file format:
-  // Ver arquivo js/util/iassignHelpers.js
+  // File in the format 1.0 or in the previous one: see 'js/util/iassignHelpers.js'
   var content = ivprogCore.prepareActivityToStudentHelper(ilm_cont, ignore_logs).getOrElse(null);
   if (!content) {
+    // Otherwise it must be a plain Portugol algorithm
+    var result = ivprogCore.setPreviousAlgorithm(ilm_cont);
     $('.ivprog_visual_panel').removeClass("loading");
-    showInvalidData();
-    console.log('iassign-integration-functions.js: empty content!');
+    if (result) {
+      renderAlgorithm();
+    } else {
+      showInvalidData();
+      console.log('iassign-integration-functions.js: empty content!');
+      }
     return;
     }
 
@@ -575,12 +597,12 @@ function showAlert (msg) {
   }
 
 function generateOutputs () {
-  if (window.program_obj.functions.length == 1 && window.program_obj.functions[0].commands.length == 0) {
+  if (settingsProgrammingTypes != "textual" && window.program_obj.functions.length == 1 && window.program_obj.functions[0].commands.length == 0) {
     showAlert(LocalizedStrings.getUI('text_teacher_generate_outputs_algorithm'));
     return;
     }
   // To generate template code:
-  var code_teacher = window.generator();
+  var code_teacher = getCurrentCode();
   // array with the test-cases:
   var test_cases = prepareTestCases();
   ivprogCore.autoGenerateTestCaseOutput(code_teacher, test_cases).catch(function (error) {
@@ -806,9 +828,15 @@ function teacherAutoEval (data) {
 
   if (content.algorithmInIlm != null) {
     algorithm_in_ilm = content.algorithmInIlm;
-    parsePreviousAlgorithm();
     var originalData = getAutoEvalOriginalData();
-    ivprogCore.autoEval(originalData, parent.postResultAutoEval);
+    if (settingsProgrammingTypes == "textual") {
+      ivprogCore.autoEval(originalData, parent.postResultAutoEval, algorithm_in_ilm);
+    } else {
+      parsePreviousAlgorithm();
+      ivprogCore.autoEval(originalData, parent.postResultAutoEval);
+      }
+  } else {
+    parent.postResultAutoEval(-1); // answer without algorithm
     }
 
   ivprogTextualOrVisual();

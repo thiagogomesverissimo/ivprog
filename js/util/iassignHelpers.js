@@ -10,7 +10,54 @@ import { SemanticAnalyser } from "../processor/semantic/semanticAnalyser";
 import { Maybe } from "./maybe";
 import { parserCodeVisual } from "./codeParser";
 
+// Settings of the format 1.0 ({ name: true }) translated to the previous one ([{ name, value: "on" }], only the checked ones)
+function settingsToList (settings) {
+  return Object.keys(settings || {})
+    .filter((name) => settings[name])
+    .map((name) => ({ name: name, value: settings[name] === true ? "on" : settings[name] }));
+  }
+
+// Settings of the previous format translated to the format 1.0
+function settingsToObject (list) {
+  const settings = {};
+  (list || []).forEach((item) => { settings[item.name] = item.value === "on" ? true : item.value; });
+  return settings;
+  }
+
+// Read the format 1.0 (a single JSON): { version, code | algorithm, test_cases, logs, settings }
+// Returns null if 'data' is not in this format
+function parseActivityDataJSON (data, ignore_logs) {
+  let json;
+  try {
+    json = JSON.parse(data);
+  } catch (e) {
+    return null;
+    }
+  if (json === null || typeof json !== "object" || !("test_cases" in json || "code" in json || "algorithm" in json)) {
+    return null;
+    }
+  if (!ignore_logs && Array.isArray(json.logs)) {
+    parseLogs(JSON.stringify(json.logs));
+    }
+  const settings = json.settings || {};
+  const programming = settings.programming || {};
+  return {
+    testcases: json.test_cases || [],
+    settings_programming_type: [{ name: "programming_type", value: programming.programming_type || "visual" }],
+    settings_data_types: settingsToList(settings.datatypes),
+    settings_commands: settingsToList(settings.commands),
+    settings_functions: settingsToList(settings.functions),
+    settings_filter: settingsToList(settings.filter),
+    algorithm_in_ilm: json.code || json.algorithm || null,
+    };
+  }
+
+// Read the activity, in the format 1.0 or in the previous one (JSON + "::algorithm::" + "::logs::")
 function parseActivityData (data, ignore_logs=false) {
+  const content_json = parseActivityDataJSON(data, ignore_logs);
+  if (content_json) {
+    return Maybe.some(content_json);
+    }
   let algorithm_in_ilm = null;
   if (data.split("\n::algorithm::")[1]) {
     algorithm_in_ilm = data.split("\n::algorithm::")[1].split("\n::logs::")[0];
@@ -64,16 +111,6 @@ export function setPreviousAlgorithm (code) {
     }
   }
 
-export function prepareActivityToStudentHelperJSON (ilm_cont) {
-  setTestCases(ilm_cont.test_cases)
-  setActivityConfig(ilm_cont.settings)
-  if (ilm_cont.code)
-    setPreviousAlgorithm(ilm_cont.code)
-  else 
-    if (ilm_cont.algorithm)
-      setPreviousAlgorithm(ilm_cont.algorithm)
-  }
-
 export function prepareActivityToStudentHelper (ilm_cont, ignore_logs=false) {
   const maybe_content = parseActivityData(ilm_cont, ignore_logs);
   return maybe_content.map((content) => {
@@ -86,6 +123,14 @@ export function prepareActivityToStudentHelper (ilm_cont, ignore_logs=false) {
     } else {
       prog_type = "visual";
       }
+
+    setActivityConfig({
+      programming: { programming_type: prog_type },
+      functions: settingsToObject(content.settings_functions),
+      datatypes: settingsToObject(content.settings_data_types),
+      commands: settingsToObject(content.settings_commands),
+      filter: settingsToObject(content.settings_filter),
+      });
 
     return {
       settingsProgrammingType: prog_type,
@@ -126,10 +171,9 @@ function compareTestcases (original, student) {
   return true;
   }
 
-export function autoEval (originalData, callback) {
-  const code = generate();
+export function autoEval (originalData, callback, code = generate()) {
   //console.debug(code);
-  const original = parseActivityData(originalData).getOrElse(undefined);
+  const original = parseActivityData(originalData, true).getOrElse(undefined);
   if (original == null) {
     alert("iAssign did not provide the original activity data!");
     return callback(null);

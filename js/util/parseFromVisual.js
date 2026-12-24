@@ -241,7 +241,7 @@ function functionCallWalker (functionCall) {
   if (name === "$write") {
     const lastInput = parameters[parameters.length - 1][0];
     // if lastInput is an object with value === '\n', newLine is true
-    const newLine = lastInput.value && lastInput.value.match(/^\n$/) !== null;
+    const newLine = lastInput.value === "\n"; // the value could be a number
     const content = newLine ? parameters.slice(0, parameters.length - 1) : parameters;
     return {
       type: "writer",

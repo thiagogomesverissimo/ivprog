@@ -19,7 +19,6 @@ import {
 } from "./services/userLog";
 import {
   prepareActivityToStudentHelper,
-  prepareActivityToStudentHelperJSON,
   autoEval,
   setPreviousAlgorithm
 } from "./util/iassignHelpers";
@@ -60,7 +59,6 @@ export {
   getTestCases,
   autoEval,
   prepareActivityToStudentHelper,
-  prepareActivityToStudentHelperJSON,
   LocalizedStrings,
   i18n,
   getLogs,
