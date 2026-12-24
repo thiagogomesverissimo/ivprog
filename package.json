@@ -48,7 +48,7 @@
     "@babel/runtime": "^7.10.2",
     "codemirror": "^5.64.0",
     "decimal.js": "^10.2.0",
-    "line-i18n": "git+http://200.144.254.107/git/LInE/line-i18n.git",
+    "line-i18n": "git+https://gitlab.uspdigital.usp.br/LInE/line-i18n.git",
     "melanke-watchjs": "^1.5.0",
     "moo": "^0.5.1"
   }
