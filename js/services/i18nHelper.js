@@ -1,4 +1,4 @@
-import line_i18n from "line-i18n";
+import line_i18n from "../../i18n/line-i18n";
 import { LocalizedStrings } from "./localizedStringsService";
 
 const StringTypes = line_i18n.StringTypes;

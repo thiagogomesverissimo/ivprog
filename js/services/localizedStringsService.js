@@ -1,4 +1,4 @@
-import line_i18n from "line-i18n";
+import line_i18n from "../../i18n/line-i18n";
 import { LanguageService } from "./languageService";
 import { LanguageDefinedFunction } from "./../processor/definedFunctions";
 import Langs from "./../../i18n";

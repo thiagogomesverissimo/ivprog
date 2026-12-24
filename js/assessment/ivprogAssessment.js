@@ -1,4 +1,4 @@
-import line_i18n from 'line-i18n'
+import line_i18n from "../../i18n/line-i18n"
 import { IVProgProcessor } from "./../processor/ivprogProcessor";
 import { DOMConsole} from "./../io/domConsole";
 import * as LocalizedStringsService from "../services/localizedStringsService";

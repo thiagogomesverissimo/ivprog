@@ -1,7 +1,7 @@
 declare const iLMparameters: any; // Tell Typescript iLMparameters is a global
 
 import Lexers from "./../../grammar/";
-import line_i18n from "line-i18n";
+import line_i18n from "../../i18n/line-i18n";
 import { Config } from "./../util/config";
 import {
   IVProgLexer,
